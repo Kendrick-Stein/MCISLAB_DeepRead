@@ -1,9 +1,9 @@
 ---
 title: Embodied AI Survey
 tags: [survey, VLA, manipulation, navigation, embodied-ai, robotics, embodied-reasoning, mobile-manipulation]
-date_updated: "2026-11-13"
+date_updated: "2026-12-21"
 year_range: 2023-2026
-papers_analyzed: 140
+papers_analyzed: 145
 keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real]
 domain_map: EmbodiedAI
 ---
@@ -167,6 +167,8 @@ TurboVLA 的 task-ID 读数被 [[Papers/2609-MINERVA|MINERVA]]（2026）推到�
 **局限**：推理开销大；对 fine-grained manipulation（如 dexterous grasping）精度不足；real-time deployment 困难——但"大"是否为能力所必需，目前缺少能鉴别的评测（TurboVLA）。"VLM 编码器 + 独立动作专家"这一惯例本身也不再是唯一选项：[[Papers/2608-GalaxeaG05|G0.5]] 在同数据同算力的真机微调上以单条自回归流取得 76.7% 对 π0.5 的 53.3%，但其优势只在真机、BEHAVIOR 与 DROID 三个 regime 上有区分度，仿真两项落在饱和区。更极端的两种取法也各有真机数字：[[Papers/2609-ShowHarness|Show-Harness]] 用语义动作单元加确定性解释器在十个取放任务上拿到 86–89% 对 π₀.₅ 的 39%，而 [[Papers/2609-PhysBrain15|PhysBrain 1.5]] 把统一离散词表推到 8B 却没有给出任何闭环成功率——接口选择的收益目前只在低维离散化的任务族上被闭环验证过；把动作单元改成参数化原语、VLM 完全冻结的 [[Papers/2609-MotorMind|MotorMind]] 在 LIBERO-PRO 零样本 66.7% 对微调 π0.5 的 98.3%，说明冻结 VLM 这条线在干净设定上的代价仍是 30pp 量级，只在扰动设定下缩到 10pp 以内。训练过的代码策略（[[Papers/2610-CaPtain|CaPtain]]）在 LIBERO-PRO 三个 suite 上为 78.5，但在双臂 RoboTwin Hard 上不到 π0.5 的一半（22.6 对 46.0）；而 [[Papers/2609-MINERVA|MINERVA]] 的 0.54M task-ID 策略在 LIBERO 拿到 95.05，说明在这一基准上"大"不是能力所必需。
 
 ---
+
+跨数字和物理动作监督的 [[Papers/2502-Magma]] 用 Set-of-Mark 和 Trace-of-Mark 组织异质视觉标记，数字 GUI 和机械臂分别评估。其真机适配使用任务示范，不能当成跨执行器的单策略在线零样本证据。
 
 ### 2. Diffusion Policy / Flow Matching 路线
 
@@ -464,6 +466,8 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 
 ---
 
+执行侧的两类证据分别回答不同问题。[[Papers/2609-LIBERORecover]] 从仿真 rollout 保存自然失败中间状态并设置恢复条件，让恢复行为不再被总体成功率掩盖。[[Papers/2611-AMP1]] 对同一 harness 的细粒度动作和抓放辅助做跨基座对照，说明动作接口应与模型能力共同评估。[[Papers/2611-CUAEmbodiedGeneralists]] 则主要经软件包装具身任务，独立双臂仿真使用文本动作策略；软件调度不等于真实机械控制。
+
 ### 7. Human Video / 数据引擎路线（2026-07 新增）
 
 **代表论文**：EgoSteer (2026)、Do as I Do (2026)、Xiaomi-Robotics-1 (2026)、HiFi-UMI (2026)、RynnWorld-Teleop (2026)
@@ -497,6 +501,8 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 **局限**：human 视频缺触觉与力信息，contact-rich 任务受限；机器人 DoF 上限使高灵巧 human 知识不能完全迁移；生成数据路线仍需真机种子数据启动；轨迹验证成本（human verification）尚未入账。HiFi-UMI 的 “zero-robot post-training” 仅表示 target-task 阶段不用 real-robot teleoperation；base checkpoint 仍可能含 robot data，最终证据也来自 real-robot evaluation。
 
 ---
+
+[[Papers/2607-HarnessVLA]] 将检索的成功经验、失败模式和动作反馈输入任务级 Agent，用解析原语完成预接触/运输等阶段，再交由冻结 VLA 实现接触。它改变调用条件和恢复编排，并非直接更新 VLA 的局部动作能力。
 
 ### 8. Memory 机制路线（2026-07 新增）
 

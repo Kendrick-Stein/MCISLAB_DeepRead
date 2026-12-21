@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-11-12"
+date_updated: "2026-12-21"
 year_range: 1997-2026
-papers_analyzed: 265
+papers_analyzed: 272
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -451,6 +451,8 @@ Desktop 供给最先在大规模 VM 并行与可验证状态上成熟，随后�
 
 Trainer-facing 供给的下一步是连 app 本身也由 agent 合成。[[Papers/2610-SoftwareGym]] 用 coding agent 生成 app 源码，再由 GUI agent 在运行中的界面上执行测试、把失败回传给 coding agent 修复。关键对照是修复信号的来源：在同一批 36 个 app 上，带 GUI 测试反馈的修复把 pass rate 从 50.4% 提到 83.1%，只看源码的修复反而降到 48.8%，说明可执行界面而非代码审查才是合成软件质量的有效 verifier。用这批 app 上的轨迹对 Qwen3.5-9B 做 1 epoch full SFT，在不含任何 OSWorld app、任务或轨迹的条件下，OSWorld（8 domains、244 tasks、Pass@3、100 步）从 41.39 提到 56.97；与等量（3,715 条轨迹）的 OSWorld 同源数据相比低 4.5 分（61.48），两者拼接为 58.61。合成 app 因此已能提供接近同源数据的训练信号，但类别对齐 OSWorld、轨迹由 GPT-5.5 judge 过滤、只有单一 backbone 与单次训练，尚缺独立复现。
 
+将数字任务经由物理执行器完成的配对基准是另一种桌面设置。[[Papers/2611-ROSWORLD]] 保留真实 OSWorld 软件与官方终态评估，但把机器人和外设接触放在仿真中。原生键鼠与机械执行共享目标和 verifier，却同时改变了观测及动作接口；因此可测能力在物理执行约束下的保留，不能把差值直接归因于某一硬件变量（该笔记 C1–C4）。它不是实物机械臂测试。
+
 ### 4.5 Observation Spaces
 
 环境向 agent 暴露的 observation 有三种基本形态，对应一条清晰的发展线。最早的 web 环境依赖结构化输出——DOM / AXTree / element ID token-efficient 且便于精确操作，先解决了把自然语言目标转成可执行 navigation 的问题；但这一表示对 canvas、远程桌面和跨平台迁移脆弱，随着研究对象从 self-hosted web 扩展到 mobile 与 desktop，screenshot-only 取而代之成为通用路线：它与人类可见状态一致，跨平台性最强，代价是小目标、密集布局和动态页面使 grounding 成为显式瓶颈。工程实践因此收敛到 hybrid observation：screenshot + DOM/AXTree + bbox/SoM 兼顾语义和视觉，是工程上的主流折中。这条谱系的 pre-LLM 根基比通常认为的更早：[[Papers/0910-Sikuli]]（UIST 2009）已用 GUI 元素截图同时做检索与鼠标键盘定位，确立"看像素、按图操作、不依赖 API/坐标"路线，只是它是纯外观模板匹配、无语义泛化。[[Papers/2312-CogAgent]] 用 dual-resolution 视觉架构证明高分辨率 screenshot-only 输入可以超过 HTML-based 大模型；[[Papers/2408-OmniParser]] 代表把 detector、OCR 与 icon caption 组合成可插拔 perception layer 的路线。
@@ -525,6 +527,8 @@ flowchart LR
 
 统一 Agent 不等于统一动作 token。跨平台模型必须保留 platform convention 或显式路由，否则 mixed-SFT 会让 desktop/mobile 的交互规则相互污染；[[Papers/2607-UIMOPD]] 的 platform-conditioned distillation 就是在解决这一冲突——desktop teacher 与 mobile teacher 各自 SFT 后，再按 rollout 来自哪个平台施加对应的 on-policy 蒸馏监督，在 OSWorld / MobileWorld 上分别达 38.2% / 12.0%。[[Papers/2607-MAGA]] 给出这一冲突的量化下界：在三个 domain expert 判断分歧的样本上，Model Soup / TIES 类参数合并使动作成功率相对单个专家下降 10–24 个百分点，66 条高分歧 MobileWorld 任务（29 Click / 37 Swipe，三个 teacher 坐标两两最大距离 > 0.07）上准确率从 Weight Soup 的 71.2% 升到 84.8%——跨平台统一的代价并非均匀摊在所有样本上，而集中在专家分歧处（方法与边界见 §7.13）。长尾交互 modality 仍是这条线最薄弱的一环：[[Papers/2605-CUActSpot]] 的 206 eval + 50M synthetic 长尾 action grounding 数据上，最强的 Phi-Ground-Any-4B 也只有 44.4%；单篇工作 [[Papers/2601-SwipeGen- Bridging the Execution Gap in GUI Agents via Human-like Swipe Synthesis|SwipeGen]] 把 swipe 手势分解为多个可量化维度、自动合成 human-like swipe 数据，其 GUISwiper 达到 69.07% 的 swipe 执行准确率（较已有 VLM baseline +214%），指出当前 GUI action 覆盖的另一个缺口是执行层面的手势精细度，而非仅是定位精度。平台之间的冲突之外，同一物理通道内部也可能出现 regime 差异：[[Papers/2608-GameWAM]] 在游戏域把这一变体做成可消融的设计——gameplay 与游戏内 GUI 复用同一套键鼠维度却服从不同的条件分布，为二者各配一套动作分布并按 timestep 路由，明显优于压成单一动作分布（数字与适用边界见 §6.2；该证据产生在 Minecraft 而非 web/mobile/desktop 界面）。
 
+物理触屏是软件事件以外的另一条 GUI action 路径。[[Papers/2312-RoboTest]] 使用外部相机和真实触屏臂进行应用探索与异常测试，不以语言目标完成率为指标；[[Papers/2512-SeeControl]] 则用手机镜像作为视觉观测，经真实单点机械臂执行离散原语，镜像排除了相机眩光等干扰且不支持多点手势。[[Papers/2604-RFNIT]] 的物理 GUI 测试方案只提供局部识别和触点原型证据，完整长程闭环比较仍是评测计划。三者的执行证据强度不同，不能作为同口径 leaderboard 排序。
+
 ### 4.7 CLI, Code, API, and MCP Actions
 
 GUI 之外的 API、CLI/Code 与 MCP 通道以更高的工具选择、权限与副作用管理复杂度换取执行效率。
@@ -582,6 +586,8 @@ Web、Mobile 与 Desktop/OS 的执行环境经由 GUI、CLI、API 与 MCP 动作
 ![[cua-survey-fig3-hybrid-evidence.png]]
 
 *Hybrid 路由证据汇总：上条为三种路由范式；四个 panel 为本节引用的通道消融原始数字（各 panel y 轴量程独立），收敛于"GUI 与 CLI/API 互补而非替代"；WeaveBench 的 reward hacking 比例提示自由路由的风险面。*
+
+相邻的具身软件适配也可以经 GUI 或文本 API 使用同类底层动作。[[Papers/2611-CUAEmbodiedGeneralists]] 把导航和分割任务包裹在软件界面中比较两种交互路径；另设文本动作的双臂仿真实验。前者有直接界面使用证据，后者是另外训练的策略，不证明同一 GUI agent 能直接操作真实机器人。
 
 ### 4.9 Open Problems
 
@@ -807,6 +813,8 @@ CUA 与 embodied VLA 共享"视觉观察与语言目标条件化动作"的形式
 邻接域的一个数据点说明这条边界具体卡在哪里。[[Papers/2608-GameWAM]] 把 world model 与 policy 合进同一个生成过程——并行 Video/Action DiT 以 flow matching 联合生成未来观测与可执行的键鼠轨迹——并直接面对一个 CUA 内部同样存在的问题：同一套键鼠维度在不同交互 regime 下的语义、尺度与条件分布都不同。它的处理是让 action head 每个 timestep 同时预测 gameplay 与 GUI 两套动作分布加一个 routing logit，训练期按观察到的真实 mode 选监督分支，rollout 期用预测 route，允许单条轨迹内切换模式；压成单一动作分布后 MCU Mini 平均由 50.7 掉到 38.3。第二条结果与生成式 action head 本身有关：固定 conditioning 下，被采样的 action source 的低频成分系统性地控制生成轨迹的粗粒度相机运动（yaw 的 DCT0 分量上 source-output 相关 r=0.890，只替换 source 的 modes 0–2 就让 94.8% 的 trial 跟随 donor，把该频带置零消除 99.25% 的相关输出方差），闭环中复用同一 source 会让部分 realization 累积出持续的方向性偏转；作者采用的缓解是每次 replan 重采样 source，并明确指出底层敏感性未被消除。
 
 这两条都不进入本综述的 CUA 结论。该工作的环境是 Minecraft 与 ViZDoom，其 "GUI" 指游戏内的 inventory 与菜单而非 web/mobile/desktop 应用界面，到 OS 级 computer-use 的迁移未经测试，其 MCU 成功率也与本综述引用的任何 GUI benchmark 不可比。可迁移的是方法而非结论：关联—swap—置零这三步频域干预给任何带 flow/diffusion action head 的策略提供了一套可执行的 source-sensitivity 检查，而 §6.1 中那份 discrete diffusion GUI grounding 研究用的是离散 masking 而非连续噪声源，两者机制不同，非自回归 GUI policy 是否存在同类采样敏感性目前无人测量。
+
+跨域预训练中的直接 GUI 证据还包括 [[Papers/2502-Magma]]：Set-of-Mark 与 Trace-of-Mark 将视觉目标及运动的异质监督对齐，同模型分别评估数字界面和机器人；其 Table 3 显示朴素混合数据可使部分单域指标下降，而标记监督缓解这种干扰（笔记 C3）。机械臂真机另经任务内示范适配，未验证跨两类执行器的混合在线工作流。
 
 ### 6.3 Native End-to-End CUA Models
 

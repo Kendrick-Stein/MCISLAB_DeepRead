@@ -1,9 +1,9 @@
 ---
 title: Embodied AI Survey
 tags: [survey, VLA, manipulation, navigation, embodied-ai, robotics, embodied-reasoning, mobile-manipulation]
-date_updated: "2026-12-21"
+date_updated: "2026-12-22"
 year_range: 2023-2026
-papers_analyzed: 145
+papers_analyzed: 152
 keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real]
 domain_map: EmbodiedAI
 ---
@@ -614,6 +614,8 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 
 ---
 
+在长程仿真评测中，[[Papers/2610-RobotWorld|RobotWorld]] 用统一多模态协议比较多种本体，[[Papers/2611-RoboARCade|RoboARCade]] 提供可替换接口以拆开 agent 和环境约束。统一协议不代表不同本体面对的是同样难度，也不应将仿真结果上推为真机迁移。
+
 ## Key Takeaways
 
 1. **VLA Foundation Model 已成为主流范式**：RT-2 证明 web-scale VLM knowledge 可直接迁移到 robot policy，RT-X 建立 cross-embodiment training 的 positive transfer 现象，OpenVLA 开源生态使研究门槛大幅降低。
@@ -792,6 +794,9 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 - **[[Papers/2410-BUMBLE|BUMBLE]]**（2024）：building-scale，SoM prompting + 双层记忆；**73.7% 失败来自 VLM 推理错误**——spatial reasoning 是系统瓶颈。
 - **[[Papers/2602-UniPlan|UniPlan]]**（2026）：VLM grounding → PDDL + Fast Downward 符号规划，~84% SR、仅 2 次 LLM 调用、规划 <0.7s。
 - **[[Papers/2607-REAL|REAL]]**（ECCV 2026）：去 oracle 感知（仅 receptacle 先验 + RGB/SoM 多级探索 toolchain）+ simulated user 主动澄清意图，Qwen3-VL-8B 经 SFT+GSPO 训练；MCP 统一工具接口使 sim 策略零改动换 backend 迁移 Ark LIFT2 真机（60 episodes 78.3%、零崩溃）。把"特权感知不可部署"与"完整指令假设"两个被主流 benchmark 系统性回避的 deployment gap 作为一等公民；但泛化证据薄（单 held-out 场景），真机任务分布比仿真 benchmark 简单。
+
+- **通用 agent 的控制接口**：[[Papers/2209-CodeAsPolicies|Code as Policies]] 把自然语言操作要求编译为调用感知、动作函数的程序；[[Papers/2610-OpenRUA|OpenRUA]] 将 ROS 2 风格的机器人接口带进仿真，让 coding agent 自行组织观察和动作。[[Papers/2611-UniRobotAgent|uni-robot-agent]] 用统一适配器对比通用模型接入不同机器人运行时的表现。三者分别回答程序表示、工具接口和跨环境适配，不能合并看作同一个实机闭环实验。
+- **观察与任务间反馈**：[[Papers/2609-RoboHarnessK1|K1]] 把目标区域、几何、跨帧跟踪和抓取建议作为可请求的观测；[[Papers/2611-EmbodiedHarness|Embodied-Harness]] 让 reflector 从执行历史写回指导而不修改 actor 权重。前者改善当轮可获得的信息，后者将证据传到下一轮；两者不能替代对未见实例上的保持检验。
 
 ### B2. 端到端 VLA 适配 Mobile Manipulation
 

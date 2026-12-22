@@ -2,9 +2,9 @@
 title: Vision-Language-Action Models
 description: 从 2022 RT-1 到 2026 π0.7 / GEN-1 的 VLA 全景——按 action 表示与 data recipe 双轴组织，覆盖 AR token / 连续 flow matching / hierarchical / latent / reasoning-augmented / hybrid / world-model-conditioned / RL-post-trained 八类技术路线，重点分析 scaling law、cross-embodiment 统一、real-world RL、reasoning-action 融合、data engine 工学术分化等前沿议题
 tags: [VLA, manipulation, embodied-reasoning]
-date_updated: "2026-11-13"
+date_updated: "2026-12-22"
 year_range: 2022-2026
-papers_analyzed: 120
+papers_analyzed: 123
 keywords: [vla, vision-language-action, robot policy]
 domain_map: EmbodiedAI
 ---
@@ -255,6 +255,8 @@ ZETA 的设定边界必须一并记，否则很容易把它读成比实际更强
 最后一类把改进放回权重，但只放进部署期的一小块 LoRA，信号来自无需标注的自监督。[[Papers/2609-SelfCompVLA|SelfCompVLA]] 用 proprioception 测得的"指令动作 − 实际执行"残差构造伪目标，在线更新 π0 / π0.5 action expert 上的 rank-4 LoRA，让后续 chunk 预先补偿机器人自身的执行误差。消融把增益拆得干净：固定策略直接减去残差只有 23.6%（base 41.7），残差置零的在线更新 40.8%，两者组合才到 44.2——残差提供信号，参数更新提供随状态变化的补偿。但仿真增益小（自建 RoboStress 七场景平均 π0 41.7→44.2、π0.5 49.1→56.6，主表无误差棒），π0.5 在无扰动设置下反降 1.2；真机两台 Piper 上 π0.5 43→76 / 43→74，每任务 25 episode，而新机器人与用了一年的机器人归一化残差几乎相同（32.9% 对 35.0%），"磨损带来个体差异"的叙事没有被数据支撑，收益可能来自示教与部署之间的整体失配。[[Papers/2609-WorldAgen|WorldAgen]] 用的是另一种无标签信号：部署前在目标环境短时探索，只用不看语言指令的未来帧重建损失对共享 backbone 做一步 LoRA 更新，CALVIN Avg. Len. 3.87→3.93、LIBERO-10 75.5→79.0。这条证据弱得多：+0.06 与不同 LoRA rank 之间 0.012 的差异同一量级，LIBERO 的 +3.5 来自十个任务中的两个，全文无 seed 与方差，也没有报告更新前后 world head 的预测误差，所谓 sim-to-real 实验只是给仿真观测加高斯噪声。它只能作为"world model 损失可当部署期自监督"这一设想的存在性例子。
 
 这一族的共同形状是**改进不进权重，而进入权重之外一层可检查、可回滚的结构**——一段程序、一个调度器、一份可检索的记忆、一个 verifier 或一道放行门；SelfCompVLA 与 WorldAgen 是它的边界情形，更新的只是部署期的一小块 LoRA。它的吸引力在于底座可以随时换新而适配层的逻辑是可读的；它的举证责任也因此比常规方法更重：适配层几乎总是同时带来额外的执行步数或交互轮次，而 Zetta 与 Zeva 都没有让冻结底座拿到同样的预算再比一次，RobustExecAgenticRL 则缺一个规则阈值 baseline。Best-of-N 一支把选择规则之间配平了，但与单样本底座的比较仍隐含 N 倍采样，而 EmbodiedSkills 的 MT50 结果显示，配平后剩下的增益已能被一条免训练的几何一致性规则追平；VLA-Scope 不介入执行，是这一族里唯一没有预算混杂的，代价是它只回答"能否预警"。在这条对照补上之前，这一族的收益数字不能与"改权重"的方法直接并排读。
+
+在日志回看和接触恢复之间，[[Papers/2607-HarnessVLA|Harness VLA]] 将冻结执行策略放到带几何原语、记忆和反馈的上层 agent 中。[[Papers/2609-LIBERORecover|LIBERO-RECOVER]] 用保存后的失败状态作为共同起点，单独测从失败情境恢复的能力；其条件恢复表现不等于从任务初始状态出发的总成功率。[[Papers/2502-Magma|Magma]] 则在权重内统一数字定位与物理动作监督，两个域的评估分开；共享表征不能替代失败后闭环的验证。
 
 ### 8 条路线的实质 trade-off
 

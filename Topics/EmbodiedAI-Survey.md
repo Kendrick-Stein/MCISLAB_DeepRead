@@ -1,9 +1,9 @@
 ---
 title: Embodied AI Survey
 tags: [survey, VLA, manipulation, navigation, embodied-ai, robotics, embodied-reasoning, mobile-manipulation]
-date_updated: "2026-12-22"
+date_updated: "2026-12-23"
 year_range: 2023-2026
-papers_analyzed: 152
+papers_analyzed: 159
 keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real]
 domain_map: EmbodiedAI
 ---
@@ -537,6 +537,10 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 
 ---
 
+[[Papers/2612-ContinualRUA]] 在物理场景状态连续的仿真移动操作中报告持续会话 91.7→99.2%，清空会话与工作区但保留外部记忆 95.0%；后者仍处于同一物理世界。无记忆版本较 Vanilla 的 token 减少75.4%，路程反增13.7%，因此推理成本与行动效率不必同向。存活的对象证据不等于跨实例技能保持。
+
+[[Papers/2612-GrimoDex]] 利用本体物理知识与触觉闭环重用工具，最终将任务程序冻结执行；具体接触姿态仍需重新探索。此类程序复用与环境状态记忆具有不同的适用边界。
+
 ### 9. 触觉进入 VLA：预测式 vs 反应式（2026-08 新增）
 
 **代表论文**：N0-VTLA (2026)、N0-TWAM (2026)
@@ -745,6 +749,10 @@ SMA 把这一格的问题换了个提法。它的 environment split 就是目标
 
 一致结论：**给 MLLM 显式结构化空间信息远优于让它从像素"猜"空间关系**——这条在任务成功率口径上不受挑战，上述四项工作分属导航与长程操作，增益都是端到端的。但"显式"要精确到什么粒度是另一个问题：在两物体关系判断上，物体级精确定位可以大幅退化而不伤关系准确率，承重的是周边布局。两条读数不冲突——前者说的是给不给结构化信息，后者说的是结构化到哪一层为止；后者只测过 What's Up 这一个单帧、两物体、无遮挡的 benchmark，能否外推到需要 metric 距离与 3D 关系的导航/操作场景未知。SSpace 从另一侧补上同一判断：空间量在中层可线性读出，失败落在对它做视角旋转一类变换的环节，因此"显式"也可以指把变换本身外置，而不只是外置空间结构。
 
+[[Papers/2612-NativeRUA]] 将几何定位与代码子目标放进同一 post-trained VLM 的运行环。标定 RGB 多视角用于三维锚，运动异常/关键事件触发观测刷新。RoboDojo 51.3% 五维汇总（6300 episodes），RoboTwin clean/rand 70.8/55.6%，LIBERO/PRO/Plus 95.8/74.2/83.3%；后者标准 LIBERO 包含训练与验证初始状态，严格未见 inits 的 400 次是 95.3%。Long 去 context projection 93→70%，去 sandbox variables 为 32%；前一消融未隔离长度与内容。模型经 CPT/SFT/online RL 更新参数，不能据此证明冻结模型跨 episode 技能演化；真机为定性展示。
+
+[[Papers/2611-JustRUA]] 固定模型、逐步改变历史、动作长度、几何感知与经验，试图区分 RUA 的组件收益；[[Papers/2611-RUIBench]] 将动作抽象与交互形式交叉测试，为相同模型下接口比较提供基准。[[Papers/2611-PEAR]] 则使用仿真 RL 训练模型直接发机器人动作，涉及权重更新，不宜与冻结模型脚手架净收益混为一谈。
+
 ### A5. 主动感知与长时程探索（2026-09 新增）
 
 A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，推理是一次性的。2026-08/09 的三篇把观测的获取过程本身放回环里，共同的读数是**局部感知能力不随探索长度复合**。
@@ -758,6 +766,8 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 三篇合起来给专题一补了一条此前缺席的轴：**推理质量的评测需要覆盖观测获取、整合与终止三个环节，而现有 embodied reasoning benchmark 基本只测中间那一环**。
 
 [[Papers/2609-ReactHuman|ReactHuman]]（2026）把这条轴延伸到有反应时限的决策：MLLM 作 G1 人形机器人的决策层，面对 17 类家居危险在接住、躲开、不动三者中选一（Genesis 仿真，306 个场景，7 个模型，单次运行）。七个模型的平均情境适宜动作率（SAA）为 54.0，只比"一律躲开"的 51.0 高 3 点，三个模型低于这条基线；多数投票 62.1 低于最好的单模型（GPT-5.5 63.7）；Dodge 场景中 35.9% 的决策违反安全。推理与动作之间的断层不止在选择上：对抗设定下 280 次决策无一质疑场景材料；动作选对时手部到撞击点的中位距离仍有 0.48 m（89% 够不到），这是几何测量而非执行结果；速度只按快慢二值处理，最慢一档有 42% 的决策是原地不动。Safety 一项可由一律躲开打满，因此该分数反映的是模型倾向而非能力。
+
+[[Papers/2612-WorldWalker]] 将导航纳入通用 coding agent 的观察/移动接口并训练策略，四项导航成功率等权均值 83.4%（Astra 79.2%），但各基准 SPL 均低于 Astra。到达和高效到达需要分开；不是操作技能的跨任务迁移。
 
 ### 专题一 Benchmarks
 
@@ -998,6 +1008,10 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 ---
 
 ## 调研日志
+
+### 2026-12-23 survey-refresh 增量并入 7 篇
+
+- JustRUA、PEAR、RUIBench、NativeRUA → A4；WorldWalker → A5；ContinualRUA、GrimoDex → Memory。区分同模型接口、训练、物理状态保存、重用技能。原章节结构不变。
 
 ### 2026-11-13 survey-refresh 增量并入 15 篇
 - **来源**：[[Papers/2610-SSpace|SSpace]]、[[Papers/2610-WAVE0|WAVE-0]]、[[Papers/2610-CaPtain|CaPtain]]、[[Papers/2611-VLAGradientRouting|VLAGradientRouting]]、[[Papers/2609-SimpleMemVLA|SimpleMemVLA]]、[[Papers/2609-FOCAL-VLA|FOCAL-VLA]]、[[Papers/2610-DiVeR|DiVeR]]、[[Papers/2609-ReactHuman|ReactHuman]]、[[Papers/2609-DEXTERA|DEXTERA]]、[[Papers/2609-WISE|WISE]]、[[Papers/2609-EmbodiedSkills|EmbodiedSkills]]、[[Papers/2609-MINERVA|MINERVA]]、[[Papers/2609-WorldAgen|WorldAgen]]、[[Papers/2609-SyncWorld|SyncWorld]]（full-text / source-checked）；[[Papers/2610-UNITAS|UNITAS]]（full-text / partial）。

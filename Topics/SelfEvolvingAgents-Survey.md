@@ -1,9 +1,9 @@
 ---
 title: "Self-Evolving and Self-Improving Agents: A Unified Survey of Evolution Targets, Feedback, Gating, and Safety"
 tags: [survey, self-evolving-agents, self-improvement, recursive-self-improvement, agentic-RL, LLM, misevolution]
-date_updated: "2026-11-13"
+date_updated: "2026-12-23"
 year_range: 2022-2026
-papers_analyzed: 90
+papers_analyzed: 91
 keywords: [self-evolving, self-evolution, self-improving, self-improvement, recursive self-improvement, self-recursive improvement, misevolution, lifelong agent, skill evolution, memory evolution, operation-level memory, experience-driven, co-evolution, environment evolution, multi-agent evolution, skill optimization, skill library, skill libraries, self-training, memory poisoning, evolution gate, verifier gating, harness evolution, agent harnessing, harness self-improvement, streaming evaluation, evolution gain]
 domain_map: AgenticRL
 supersedes: "SelfEvolvingAgents-Survey 07-24 版（30 篇、4 路线）已并入本文并按 12 节 CUA 标准重排"
@@ -459,6 +459,8 @@ DGM 类架构自演化只搜索 frozen FM 之外的 scaffolding 空间——收�
 
 兑现它需要一个能在执行前按任务挑出配置的机制，而 [[Papers/2608-JITAgent]] 是这类机制的第一个学习式实例：生成器读到任务描述与可用能力后现场产出一份 harness，不依赖任何事后挑选（§7.2）。它在九个 benchmark 上把 18 个 backbone–benchmark 配对全部推高、平均 +7.7 分，量级与"操作天花板到激发天花板"那一个数量级的差距完全不可比——但两者从未在同一套任务上被测过，Macaron 的 122 个任务是按"冻结基座全部得 0"筛出来的，JIT-Agent 的九个 benchmark 则是常规难度。**因此这个夹层到底有多少可被非 oracle 机制兑现，目前没有任何数字**。把 Macaron 的 122 任务集交给一个按任务生成配置的生成器跑一遍，是这条线上最直接的判别实验：单配置 11/122 是下界、事后挑选 122/122 是上界，学习式选择器落在哪里决定 scaffold 演化的收益空间究竟是一个数量级还是几个百分点。
 
+[[Papers/2611-EmbodiedHarness]] 将冻结 Actor 与 Reflector 的外部指导迭代放到机械臂闭环中。Piper 三任务各十次，完整系统 29/30、π0.5 12/30；仿真从第0至4轮 RoboTwin C2R 59.2→82.4%，RoboSPA-Long 43.0→59.5%。多轮指导更新是 scaffold 层证据，真机对比跨系统；这组结果不单独验证在学习新技能后对历史任务的保持与迁移。
+
 ### 7.5 Open Problems
 
 "自我改进能否复利"（recursive self-improvement）在两个层次都有明确收敛边界：scaffold 层受 frozen FM 天花板约束，weight 层受 reversal 约束。AGI 叙事下的无界 RSI 在现有证据下不成立。credit assignment 的信号质量（HGM 的 CMP 0.778 vs DGM 0.285）说明谱系的下一步瓶颈已从"改法"转向"选法"。
@@ -823,6 +825,10 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 | §12 其三更正：以 RSI 为题的工作中三项判据全中的为零（原表述"generation ≥2 为零"与 §7.5 表中 DreamRSI 的"是"冲突） | 作者综合论断 [11-13 并入] | §7.5 表 | 依据 §7.5 八行逐项判定；RRSI / Harness2 / Memento3 的判定为本文归位，非原文自述 |
 
 ## 调研日志
+
+### 2026-12-23 survey-refresh
+
+- EmbodiedHarness → §7.4；补冻结模型的物理操作反馈修订证据，不升格为跨任务保留结论。
 
 ### 2026-11-13 survey-refresh 增量并入 14 篇
 

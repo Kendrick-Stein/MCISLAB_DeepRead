@@ -2,9 +2,9 @@
 title: "Agentic Robot Arm：GUI、VLA 与机械臂闭环控制"
 description: "从机械臂控制接口、具身 Agent 到数字—物理任务闭环，梳理真机证据、评测边界与开放问题。"
 tags: [manipulation, VLA, embodied-reasoning, gui-agent]
-date_updated: "2026-11-25"
+date_updated: "2026-12-23"
 year_range: "2022-2026"
-papers_analyzed: 20
+papers_analyzed: 21
 keywords: [agentic manipulation, agentic robot, robotic arm, robot arm, gui manipulation, physical gui, robotic computer use]
 domain_map: EmbodiedAI
 ---
@@ -127,10 +127,12 @@ ROSWORLD 的全量分母给出绝对成功率。若在原生桌面已经成功�
 | [[Papers/2609-LIBERORecover\|LIBERO-RECOVER]] | 用策略执行中的失败构造仿真恢复初态与历史 | 从失败态重启能否完成，在常规运行中是否能恢复 | 区分已告知失败、从历史自检和在线实际触发 |
 | [SimplerEnv](https://simpler-env.github.io/) / [RoboTwin 2.0](https://arxiv.org/abs/2506.18088) | 以真机策略为参照的仿真 / 双臂仿真及随机化 | 受控仿真评测、环境或外观变化 | 机器人、视觉匹配或随机化配置、是仿真还是硬件成绩 |
 | [[Papers/2611-AMP1\|RoboLab-120 / AMP1]] | 作者定义的操作任务与 AMP1 harness 消融 | 感知通路、模型选择、辅助接口对表现的作用 | 单独报告 benchmark 与真机试验，不把消融方向外推到不同硬件 |
-| [RoboARCade](https://arxiv.org/html/2611.08209v2) | 22 项长程操作、3 种仿真 embodiment | 更换 Agent 接口，比较视觉、推理、精细执行与经验利用 | 同顶层目标也要报告相机接口、模型开销与设备动作预算 |
+| [[Papers/2611-RoboARCade|RoboARCade]] | 22 项长程操作、3 种仿真 embodiment | 更换 Agent 接口，比较视觉、推理、精细执行与经验利用 | 同顶层目标也要报告相机接口、模型开销与设备动作预算 |
 | [[Papers/2512-SeeControl\|ESO]] / [[Papers/2611-ROSWORLD\|ROSWORLD]] | 真机械臂手机操作 / 仿真机械臂与真实桌面软件 | 屏幕任务通过物理接触能完成多少 | 观测来源、接触模拟或真机、动作预算、独立软件终态 verifier |
 
 对真机混合任务，一个最小报告单元包括终态成功、子目标完成、定位/接触/语义失败数、恢复后成功、人工干预、耗时与停止原因。每个任务应尽可能用同一初始状态做配对试验，并给出分母和区间。仅报告最终成功率会把「没触发输入」「输入触发但软件响应未达目标」「Agent 判断错误」混到一起。[[Papers/2611-ROSWORLD]] · [[Papers/2609-LIBERORecover]]
+
+RoboARCade 的 VIA 接口下，Astra、Opus 对已尝试子任务的错误完成声明比例为 24% 与 39%（Fig.3D）。丰富观察可提高部分模型 rubric 分数，也增加成本；评分聚合子任务，不能直接读作整任务成功率 [[Papers/2611-RoboARCade]]。
 
 ## 6. 失败模式与负证据
 
@@ -191,6 +193,10 @@ ROSWORLD 的全量分母给出绝对成功率。若在原生桌面已经成功�
 | 失败恢复测量 | [[Papers/2609-LIBERORecover\|LIBERO-RECOVER]] [2026](https://arxiv.org/html/2609.05178v4) |
 
 ## 调研日志
+
+### 2026-12-23 survey-refresh
+
+- RoboARCade 原文链接替换为已核查笔记，并补错误完成声明分母；其余结构保留。
 
 - **调研日期** 2026-11-25。
 - **覆盖缺口** 既有 VLA 笔记已覆盖动作生成和策略学习。新增检索优先处理物理 GUI、软件前端控制与失败恢复。证据正文以全文为主。

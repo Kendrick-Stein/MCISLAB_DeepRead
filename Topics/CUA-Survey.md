@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-21"
+date_updated: "2026-12-23"
 year_range: 1997-2026
-papers_analyzed: 272
+papers_analyzed: 274
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -806,6 +806,8 @@ GUI-AIMA 提供了本文所覆盖工作中这一方向最完整的定量证据�
 
 三条边界必须与数字同列。其一，非自回归解码在四个数据集的三个上仍落后于同语料 AR baseline，正文"把与 AR 的差距从约 25 分收窄到 15 分以内"的表述无法由其 Table 4 得出——按最强 AR 逐 benchmark 取差，linear 为 −0.5 / 27.6 / 9.5 / 27.5（均值 16.0）、hybrid 为 −2.0 / 22.3 / 8.2 / 21.4（均值 12.5，负号表示反超），本节只采用后一组，原表述不可引用。其二，增益与解码预算未解耦：Qwen2.5-VL-7B 单次推理 1.10 s，hybrid 需 4.20–6.50 s；把 hybrid 的收敛步数压到 11–15 步以逼近 linear 的延迟后，四个数据集 SSR 全面回落，VisualWebArena 跌到 59.20、低于 linear 的 61.40，即两种 masking 的排序本身也依赖于允许多少解码步。其三，8B 非自回归对 3B/7B 自回归的比较跨越了参数量与预训练语料，作者在 Limitations 中亦承认 AR 领先可能来自 grounding-specific pretraining 与优化过的解码，因此增益无法归因到 diffusion 目标本身。真正可迁移的一条反而落在数据侧：对高分辨率截图做保证目标可见的 random cropping、并把 icon 的紧框标注扩到 OCR text region，值 +2.64 SSR——与整个 masking 改动在 Mind2Web 上的 +1.50 同量级甚至更大，其机制是紧框会让模型频繁定位到图标周边的说明文字。这与 §5.9 中标注密度优先于数据规模的判断同向，也说明这一方向的瓶颈可能更多在标注口径而非解码范式。该文全部结果为离线单步预测，无执行闭环，其评测口径的可比性问题见 §8.1。
 
+[[Papers/2612-ManinaHD]] 增加了固定视觉预算的证据：Qwen3.5-4B 在 1280 merged visual tokens 下用单次空间 head 和候选框 KL 支撑排序代替坐标文本生成，ScreenSpot-v2 mobile 95.21→96.81%，图标 189/211→197/211，文字 288/290 不变。全 1272 例为 93.08→94.18%（另一评分变体 94.34%）。iOSWorld 133 个 Vision-Only 任务上与 GPT-4o 配对得 35/133、rubric 65.5%，不是同 planner/harness 替换 grounder 的对照；静态框内增益不能直接折成任务成功率或端到端延迟。约 300ms 的 warm latency 也无同设置基线。
+
 ### 6.2 Vision-Language-Action Models
 
 CUA 与 embodied VLA 共享"视觉观察与语言目标条件化动作"的形式，但数字环境的动作包含坐标、element ID、键盘快捷键、API/CLI 调用和 terminal action，不能直接套用连续机器人控制的 VLA taxonomy。GUI-specific VLA 方向本文尚缺乏完整、经一手核验的文献覆盖；本节暂不使用 embodied VLA 结果替代 CUA 证据。
@@ -934,6 +936,8 @@ Web reduction 的独立结果进一步强化这一边界。Prune4Web 将候选�
 #### 6.7.3 视觉 history 的压缩路线
 
 视觉 history 的效率优化则形成正交路线。STaR-KV 在 UI-TARS 的 40% cache budget 下得到 49.94，对应 full cache 的 49.75；20% budget 将 ScreenSpot-Pro 峰值显存由 37.36 GB 降至 22.97 GB [[Papers/2606-StarKV]]。Compress-to-Focus 用 action-relevant ROI 裁剪历史截图，使 observation 数从 1 增至 3 时的 token 增幅由 semi-online RL 的 41% 降至约 4%，并在 GUI-Odyssey 的三项设置之一取得 21.4pp 提升 [[Papers/2601-CompressToFocus]]。ST-Lite 在 10–20% cache budget 下报告 2.45× decoding acceleration；该工作其余结果本文未逐项核验，此处仅采用已核验的 acceleration 与"GUI attention 跨层高稀疏"结论 [[Papers/2603-STLiteKV]]。
+
+[[Papers/2612-ClickingThePast]] 为这一边界提供同冻结模型的受控证据。在最终画面已稳定的 200 个 named targets 上，Qwen3-VL-8B 从单末帧 197/200 降至八帧历史 2/200，八次末帧重复则 192/200；在 100 个 vanished cues 上 Joint 能命名全部目标却只命中 2 个。双通道 prefill mask 比仅 decode mask 更有效，但当历史决定目标身份时也会截断有用信息。以两次独立 KV 调用分离历史标识与当前定位，七个模型从 0–16% 到 90–97%；固定第一阶段标识、只去旧帧的六模型对照改善 57–96pp。这个结果不是单纯的 token 压缩收益，也不是闭源串流架构的因果验证。
 
 这些工作优化的是保留哪些 token，而不是某条 evidence 是否仍然为真。Perception 的下一阶段需要把 saliency、provenance、freshness 与 action-induced invalidation 联合建模。
 
@@ -2042,9 +2046,11 @@ Robust grounding 的核心正在从"识别哪个控件"扩展为"判断当前行
 
 [[Papers/2605-EnvTrustBench]] 在刻意注入误导 claim 的 coding/CLI 对抗压测中得到 83.3% aggregate Environmental Misgrounding Rate，并发现所测 scaffold 虽有 execution-authority gate，却没有针对 runtime feedback、evidence verification 或 provenance 的 enforceable gate。该数字不能外推为真实 GUI 部署发生率，但它验证了证据接地缺陷可以被系统化测量。[[Papers/2606-AgentTracesToTrust]] 将 execution provenance 表示为 typed graph，并要求 memory item 记录创建或更新时间、支撑证据、证据是否仍有效及是否被后续观察 supersede；这是规范性框架，尚未证明记录这些字段会自动提高 GUI success。[[Papers/2606-AlwaysOnAgents]] 转述的第三方案例进一步表明，保留 stale conclusion 却丢失 source 的记忆可能比空记忆更难纠正，source-first write policy 是一个候选修复方向。
 
-**[Validated Gap] Provenance-aware belief fusion。** GUI 侧仍缺少把 provenance、freshness 与 uncertainty gate 落到 pixel–structure–memory 冲突上的 frozen-policy 因果实验。研究目标不应只是增加一次 consistency prompt，而应使 evidence admission、selective invalidation 与 action gating 成为可学习、可校准且可审计的 runtime contract。
+**[Validated Gap] Provenance-aware belief fusion。** GUI 侧已出现冻结模型的旧截图干扰干预（见 §6.7.3），但仍缺同时把 provenance、freshness 与 uncertainty gate 落到 pixel–structure–memory 三通道冲突的因果实验。研究目标不应只是增加一次 consistency prompt，而应使 evidence admission、selective invalidation 与 action gating 成为可学习、可校准且可审计的 runtime contract。
 
-静态 grounding 的 headline 差距已经小于评分规则与随机性的影响。Right Click, Wrong Box（[[Papers/2610-RightClickWrongBox]]）在两个真实 web 应用上逐条执行点击并比对界面结果：Gitea 上 4,970 个目标里 17.7% 的框内/框外判定与真实结果不一致，Oscar 上为 31.2%；改用结果等价评分后 UI-Venus 在 Gitea 上升 2.0 点 [0.6, 3.3]、GTA1 在 Oscar 上升 2.4 点。对 ScreenSpot-v2 的盲审计显示 6.4% [4.3, 9.5] 的样本存在框外等价目标（web 子集 14.4%），修正后 UI-Venus 96.31→96.86、GTA1 93.40→95.16、Qwen3-VL-8B 93.08→94.16，前两者差距从 2.9 缩到 1.7；同一配方换三个 seed 重训，ScreenSpot-v2 准确率在框奖励下最多变 1.3 点、结果奖励下最多变 2.6 点。该文复核 29 篇论文的 58 组比较，中位绝对差距 1.15 点，21 组落在单 seed 噪声之内，且无一报告 run-to-run 方差。把结果等价直接作为 3B 模型的 GRPO 奖励没有带来稳定差异（Gitea −0.18、ScreenSpot-v2 −0.08）。同期的 ScreenHaystack（[arXiv 2609.32036](https://arxiv.org/abs/2609.32036)）与 IGG（[arXiv 2610.32536](https://arxiv.org/abs/2610.32536)）分别把高分辨率背景上的系统性空间盲区与目标须先交互才可见的情形做成诊断面（后者 601 任务、7 类可见性约束），均为摘要层面证据。这些结果收紧的是 §8.1 的比较纪律，而不是上文的 Validated Gap：provenance-aware belief fusion 仍无 frozen-policy 因果实验。
+静态 grounding 的 headline 差距已经小于评分规则与随机性的影响。Right Click, Wrong Box（[[Papers/2610-RightClickWrongBox]]）在两个真实 web 应用上逐条执行点击并比对界面结果：Gitea 上 4,970 个目标里 17.7% 的框内/框外判定与真实结果不一致，Oscar 上为 31.2%；改用结果等价评分后 UI-Venus 在 Gitea 上升 2.0 点 [0.6, 3.3]、GTA1 在 Oscar 上升 2.4 点。对 ScreenSpot-v2 的盲审计显示 6.4% [4.3, 9.5] 的样本存在框外等价目标（web 子集 14.4%），修正后 UI-Venus 96.31→96.86、GTA1 93.40→95.16、Qwen3-VL-8B 93.08→94.16，前两者差距从 2.9 缩到 1.7；同一配方换三个 seed 重训，ScreenSpot-v2 准确率在框奖励下最多变 1.3 点、结果奖励下最多变 2.6 点。该文复核 29 篇论文的 58 组比较，中位绝对差距 1.15 点，21 组落在单 seed 噪声之内，且无一报告 run-to-run 方差。把结果等价直接作为 3B 模型的 GRPO 奖励没有带来稳定差异（Gitea −0.18、ScreenSpot-v2 −0.08）。同期的 ScreenHaystack（[arXiv 2609.32036](https://arxiv.org/abs/2609.32036)）与 IGG（[arXiv 2610.32536](https://arxiv.org/abs/2610.32536)）分别把高分辨率背景上的系统性空间盲区与目标须先交互才可见的情形做成诊断面（后者 601 任务、7 类可见性约束），均为摘要层面证据。这些结果收紧的是 §8.1 的比较纪律；旧画面干扰的受控证据并不覆盖上述多通道 belief fusion 缺口。
+
+[[Papers/2612-ClickingThePast]] 的本地真实网页实验把单步与终态分开：48 个 settled actions 上 8B 0→48；另有 32 个五步 Gitea 自治任务，Full decoupling 曾关闭目标 28 次，却在 12 次后续操作中重新打开，最终只剩 15/32 目标状态正确（Name-only 27/32）。SQLite 判定的是结束后的持久状态。这限定了两阶段定位的收益：无需历史坐标不等于无需动态完成判断。这里的历史干扰与动作刚执行但应用尚未完成更新也是两种不同问题。
 
 **最小决定性实验。** 固定 policy、prompt、任务和总调用预算，对照 screenshot-only、hybrid observation、provenance-tagged observation 与 freshness-gated observation。注入可控的 pixel/AXTree 冲突、界面更新和 stale memory，报告真实 task success、misground rate、错误传播长度、abstention、恢复率与副作用。
 
@@ -2253,6 +2259,7 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 
 | Claim | State | Locator | 边界 / 修订 |
 |:--|:--|:--|:--|
+| 即使末帧稳定，旧截图也会干扰坐标；分离历史识别与当前定位可缓解，但不能保证终态 | source-verified | [[Papers/2612-ClickingThePast]] C1–C7，Table 1, Fig.2–5 | 冻结模型控制实验；未验证闭源 Skydive、跨任务技能保持或多通道 belief fusion；实际状态仍需验收 |
 | CUA 的优化单元正从模型输出收束为可问责的状态转移（provenance + verifiable state change + recovery） | 作者综合论断（非领域共识） | §1.1 / §11.1；证据以 2026 preprint 为主 | 尚缺跨系统 frozen-policy 因果验证与独立复现 |
 | LLM-Brained / OS Agents / ACU 三篇独立 survey 收敛于「平台 × 观察-动作原语」坐标 | 跨来源收敛（3 篇独立） | [[Papers/2400-LargeLanguageModelBrained]]、[[Papers/2508-OSAgentsSurvey]]、[[Papers/2501-ACUSurvey]] | 三者对「CLI/API action 是否一等公民」未统一（§2.3） |
 | Sikuli 为纯模板匹配、无语义泛化，是 visual macro 而非 agent | source-verified | [[Papers/0910-Sikuli]] | 单一历史工作 |
@@ -2296,6 +2303,12 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | 2026-07-23 gap-fill 补录 14 篇（RL survey / Digi-Q / Jedi / AndroidControl / OSWorld-MCP / MCPWorld 等） | 库内暂无独立验证 | §1.4/§4.7/§5/§7/§8 各子节 | 单 agent digest、verification_status: unverified，仅作子节 enrichment，未升格为 Takeaway/共识 |
 
 ## 调研日志
+
+### 2026-12-23 survey-refresh 增量并入 2 篇
+
+- ManinaHD：§6.1，mobile、grounding + app workflow、model-architecture、offline/real-device benchmark、point-in-box/official rubric；同预算为组件证据，iOSWorld 为不同系统端到端参考。
+- ClickingThePast：§6.7.3，desktop/web、grounding + app workflow、model-architecture、offline/self-hosted live、point-in-box/SQLite、组件与直接端到端；§10.3 cross-link。收紧原缺口为多通道 belief fusion，而非笼统否认冻结模型证据；同步更新 Key Evidence Matrix。
+- 无结构或配图变化。
 
 ### 2026-11-12 survey-refresh 增量并入 1 篇（机械 264 → 265；旧值 265 含 1 历史累加误差）
 - **并入**：[[Papers/2605-AdaptiveWorkflowAgents]]（mobile / cross-app long-horizon / primary model-architecture §6.10 / offline GUIOdyssey / 评测 verifier none——离线 AMS step matching，方法内含执行前 Verifier Agent / component-only）→ §6.10 StepReflect 段"报忧"句后加一句（执行前 Verifier 的离线代价：100 episodes AMS 53.65 对 60.17、失败中 14% 为误拒）；cross-link §6.8 AWM/SkillWeaver 句后加一句（图式 workflow 记忆；图检索组件未消融，+12.8 AMS 不能归到图结构）。

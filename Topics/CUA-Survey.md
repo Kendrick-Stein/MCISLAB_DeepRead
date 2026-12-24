@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-23"
+date_updated: "2026-12-24"
 year_range: 1997-2026
-papers_analyzed: 274
+papers_analyzed: 275
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -868,6 +868,8 @@ UI-TARS 系列说明 native model 可以形成统一的 data flywheel；ScaleCUA
 Agent S2 支持"专用模块可以优于一个模型兼任所有角色"的单工作结论，但尚不能推出模块化普遍优于 native model。现有比较通常同时改变 backbone、调用预算、工具权限和 observation access，架构效应仍未被独立识别。
 
 其前身 [[Papers/2410-AgentS]] 提供了这一谱系中少见的组件级消融。Agent S 同样采用 Manager/Worker 分层，另向规划注入三类经验——在线搜索得到的 web knowledge、整任务摘要构成的 narrative memory 与成功 subtask 构成的 episodic memory——并以 accessibility tree + OCR 的整数元素 id 作为 Agent-Computer Interface。OSWorld 全集 369 题上，GPT-4o backbone 从 11.21% 提到 20.58%；65 题分层子集的消融中，去掉 web knowledge 损失最大（26.15→16.80），分层规划在无经验时只带来 +1.54（12.31→13.85），有经验时为 +6.15（20.00→26.15）。这把"模块化有效"收窄为"分层结构的收益依赖可检索的外部知识"。证据边界同样明确：消融只用一个 backbone、一个 65 题子集，其中两行数值无法写成 k/65 且论文未解释；失败分析显示 46% 的 execution error 由上游 planning 或 grounding 错误引发，组件之间的误差传递并没有被结构本身消除。
+
+[[Papers/2612-MiniSkydive]] 将感知和动作发送解耦，并用共享 context 的 System 1 快速动作与 System 2 事后核验协调实时交互。OSWorld-Verified 的同 DeepSeek-V4.1-Flash 对照（360 个 Ubuntu 任务、30 步、任务 verifier、推理 schedule 不同）strict SR 46.7→47.2、步数20.6→16.8；去 System 2 后 Avg 47.5→21.7。20 题无并发子集两者 SR 均75%，首动作中位延迟2702→806 ms，但累计 prompt 90.2K→92.0K。13 题固定音轨的 Skydive-Arena 程序评分达到453/1000，对照342.8，闭源 Skydive 814.7（不同底座）。实时性不等价于减少 token，也不意味着事后核验适用于所有反射任务。滚动历史及召回只验证同会话暂挂目标与中断，不提供跨任务 skill 修订或保持证据。见 C1–C8、Table 3/4/6、App C/D。
 
 ### 6.5 Multi-Agent Systems
 
@@ -2303,6 +2305,9 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | 2026-07-23 gap-fill 补录 14 篇（RL survey / Digi-Q / Jedi / AndroidControl / OSWorld-MCP / MCPWorld 等） | 库内暂无独立验证 | §1.4/§4.7/§5/§7/§8 各子节 | 单 agent digest、verification_status: unverified，仅作子节 enrichment，未升格为 Takeaway/共识 |
 
 ## 调研日志
+
+### 2026-12-24 survey-refresh
+- 并入 [[Papers/2612-MiniSkydive]]，§6.4 Modular Agent Systems。分类：desktop / interactive-proactive / model-architecture / self-hosted / programmatic / direct end-to-end。独立原文核查 C1–C8，非独立复现；原有 taxonomy、配图及高层结论不动。唯一 Papers 链接 274→275。
 
 ### 2026-12-23 survey-refresh 增量并入 2 篇
 

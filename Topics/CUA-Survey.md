@@ -3,7 +3,7 @@ title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments,
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
 date_updated: "2026-12-25"
 year_range: 1997-2026
-papers_analyzed: 286
+papers_analyzed: 288
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -1318,6 +1318,7 @@ skill 的来源轴上还有第三种供给：由领域专家现场演示目标�
 |:--|:--|:--|:--|:--|
 | [[Papers/2600-UiVoyagerSelfEvolving]] | model weights | RFT 后用成功/失败轨迹的 fork point 做 group-relative self-distillation | 4B 模型 AndroidWorld 81.0% Pass@1 | 单 benchmark；消融的具体数值在可核查材料中未给出，组件归因无法核对 |
 | [[Papers/2602-ACuRL]] | model weights | 自主探索 + curriculum 任务生成 + CUAJudge 判定 | 跨环境顺序学习 19.5%→25.9%（UI-TARS-1.5-7B）、22.0%→31.7%（Qwen3-VL-8B） | 不遗忘只在自选六环境内衡量，通用能力是否退化无数据；归因于约 20% 参数稀疏更新属相关性观察 |
+| [[Papers/2604-SkillDroid]] | parameterized executable skill | Android accessibility-tree 轨迹编译、运行时匹配与失败触发重编译 | 固定 GPT-4o-mini、150 轮、每轮最多 20 步、同程序检查器：128/150 vs 93/150；平均 LLM 调用 5.8 vs 11.3 | Android emulator、单应用任务；79/79 是未完整回退的条件统计，另有 29 次回退；Create Note 检查器描述只含前台应用与可见标题，未证明正文持久化；没有旧技能保留矩阵 |
 | [[Papers/2504-SkillWeaver]] | executable skill | 自主探索后 practice/honing，再蒸馏成 API | WebArena 相对 +31.8%，真实站点 +39.8%，跨 agent 迁移最高 +54.3% | 站点改版使已固化 API 失效；无预算对齐对照 |
 | [[Papers/2500-GuiExplorerAutonomousExploration]] | retrieved knowledge | 自主探索挖掘 transition-aware knowledge，training-free | SPA-Bench 53.7% / AndroidWorld 47.4% | baseline 数值与组件消融在可核查材料中未给出；覆盖度受探索质量约束 |
 | [[Papers/2601-MAGNET]] | retrieved memory | 视觉外观↔功能语义绑定 + 占位符 workflow + 遗忘式检索评分 | AndroidWorld 42.62%；三轮迭代 31.14%→40.98% | 双层记忆合并消融仅 +2.03% SR，与"记忆解决 drift"的表述有落差；依赖成功轨迹，冷启动失败的新 domain 无效 |
@@ -1348,6 +1349,8 @@ skill 的来源轴上还有第三种供给：由领域专家现场演示目标�
 但它的闸门是自评。循环在任务"成功"时停止，而成功由这个 critic 判断；人工审计 143 条 critic 判断的正确率为 80.4%，至少 4 例把失败判为成功并提前终止。论文没有说明最终成功率计的是 critic 终止时那次执行还是最后一次执行，也没有说明迭代之间是否调用官方 evaluator；附录一个案例写入失败文件的内容含有该题的 ground truth 值，与 critic 不见 ground truth 的约束不一致，来源未作解释。若评测信号进入了循环，同预算胜过 pass@3 的结论就要按"带 oracle 反馈的重试"重新理解。其余边界：消融与预算对照都只在 Qwen3.6-Plus、单次运行上做，约 105 题中一题约合 0.95 点；OSWorld 上 GUI-Owl-1.5-8B 的 +8.1 中 VLC 一个 domain 由 43.8 升到 86.5，同时 OS 与 Qwen3-VL-8B 的 Thunderbird 出现下降；正文称三轮达到 69.5%，而轮次曲线上第 3 轮为 68.6%、第 5 轮才到 69.5%。原文一致性已核查，尚未见独立验证。
 
 [[Papers/2611-ScienceCUA]] 用软件文档构建两类可检索条目：Skills 记录操作流程，References 提供命令、语法与参数约束。在 108 道演化任务上，失败历史用来引导探索，但候选改动必须在重置后的环境中单独验证，新会话不接收历史或诊断；探索、候选提交验证和合并验证的预算上限均为 3 次。合并后的库冻结，再测 168 道不同题目，因此结果衡量的是同一批软件和操作族内的复用，而不是在测试题上重试。去掉失败历史后，Grok-4.6 / GPT-5.5 的成功率分别由 54.59% / 65.81% 降至 48.20% / 60.42%，但没有独立消融候选准入验证。各演化任务从初始库出发，候选在任务结束后才统一合并；实验没有测试更新后的库能否让下一轮更新更有效。
+
+SkillDroid 的直接复用证据与失败修订证据应分开：模板以结构化控件定位与程序检查结果为条件执行，故模型冻结时重复任务可减少推理调用；作者报告三个技能重编译后达到 100% 通过率，但未给该个案分母或冻结技能库消融。其完整 150 轮比较支持当前任务复用，不能证明跨版本泛化、旧能力保持或全技能库的持续净收益。附录 F.1 排除两类任务后的 136 轮与逐任务表重算的 127 轮不符，因此只比较完整实验（[[Papers/2604-SkillDroid]]，Table 3、Appendix C/E/F.1）。
 
 这条线当前最硬的缺口是记账口径，而非方法多样性。上表只有 EvoSkill-GUI 报告了演化闭环自身的 token 开销并与同预算 pass@3 对照，而且只覆盖 MobileWorld 上一个模型，其停止信号还是自评；其余工作未报告与基线对齐的完整演化预算；唯一施加了 token-matched 约束的工作在 WebArena 上让三种自积累方法全面失守 [[Papers/2606-SkillMemoryBudget]]，而该结论尚未在 desktop/mobile GUI 上被复制。更值得警惕的是增益的成分：在非 GUI 但做了 artifact 级审计的设定里，唯一稳定超出噪声的大幅提升（SpreadsheetBench 三模型 +28.8~+37.7）所保留的内容是 openpyxl 用法、写回后重开校验这类环境使用规程，其中一条被选中的 skill 甚至直接写着绕开该评测沙箱导入路径报错的 workaround，且这条 workaround 本身就建立过一次 validation 新最优；相应地，其 transfer 增益在分布偏移最强的一档只剩 +2.9 [[Papers/2607-RethinkSkillEvolve]]。GUI 侧的自演化工作普遍在自建环境内闭环，因此同样需要回答被固化下来的究竟是任务能力还是这套 harness 的使用规程。上表只有 GUI-HARVEST 做过更换沙箱的检验：在 OSWorld 上演化出的 harness 冻结后只换平台 adapter 迁到 WindowsAgentArena，Qwen3-VL-32B 38.21→44.68、GPT-5 50.88→64.75。这说明演化结果至少部分超出单一沙箱的使用规程；但迁移方向是 Ubuntu 到 Windows 的同类 desktop office 任务，被演化的又正是 harness 本身，更换 harness 的复现仍然无人做过。RSIAgent 从另一侧逼近了同一问题：它没有换 harness，但把 harness 与自改进机制的贡献拆成两级报告，得到的比例（机制约为 harness 的三到四分之一）说明这个记账口径不是形式要求——只要拆开报，结论的重心就会移动。因此本节可以确认"GUI 自演化的多条路线各有正向记录"，以及在一个 mobile 设置下按失败诊断改 skill 胜过同预算的盲目重采样；但尚不能确认其中任何一条在同预算下优于把预算直接花在更长交互或更强基座上；这是 §11.4 列为待检验的首要问题。
 

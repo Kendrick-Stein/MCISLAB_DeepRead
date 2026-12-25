@@ -17,7 +17,7 @@ scope: methodology-focused
 - **任务分解**：同一套 Manager/Worker 层级在 GPT-4 时代 +4.62/+6.15（Agent S2），换成 GPT-5 后拆掉它反而 +9.1 且调用减半（Agent S3）；token 配平的 260 组实验平均 −0.3%，基线超过 ~45% 后回报转负（ScalingAgentSystems）；本地 Qwen3-VL-8B / 30B-A3B 作 planner、GTA-1-7B 作 grounder 的两段式，在有截图历史（H≥1）时低于单 agent 且 token 多 3–5 倍，无历史时则持平或略高（[[Papers/2607-LocalCUAScaling\|LocalCUAScaling]]）。唯一对冻结 executor 做干净对照的是 CES：训练 coordinator、不动 executor，在四个 executor 上都涨；而用 GPT-5 当 prompted planner 反而把 AMEX 从 43.69 拉到 35.80，把 UI-R1-3B 从 32.49 拉到 14.44。
 - **验证后重派**：outcome verifier 本身已可用（IRA 86.9%、VAGEN 92.9%），但 trajectory judge 的主错误是 over-accept（OSReward 2/3 错误为"没做完却判完成"，16 步后 FP 0.20→0.37），而这正是让重派不会被触发的那类错误。"诊断后重派 vs 同预算盲重跑"只有 CUAMaster 一个对照（20/1 预算：31.5% → 83.7%），且测的是数据产出率不是部署成绩。回传内容的共识是"只描述失败和最早分歧步，不给解法"；续跑位置的证据是"错误近则倒回，错误远则注入提示"（AndroidFlux +8.76/−1.01 对 +3.41/+5.86）。显式恢复 agent 对弱 policy 为正、对 post-trained 强 policy 为负（ReTrace Qwen3.5-9B 39.38→44.26，EvoCUA-32B 54.88→51.55）。
 - 三条线共享一个决定符号的变量：**注入 frozen GUI model 的信息粒度与时机**。整文档、整计划、整轨迹的注入都出现过负例；按当前步、当前状态选出的片段才稳定为正。
-- 三条线也共享同一个缺口：**缺 budget-matched 对照**。这与 [[Topics/Harness-Component-Attribution]] 的结论一致：harness 增益集中在本来会失败的轨迹上，对本来会成功的轨迹为负。
+- 三条线也共享同一个缺口：**缺 budget-matched 对照**。这与 [[Topics/AgentHarness-Design#组件级归因与匹配对照|harness 组件归因]] 的结论一致：harness 增益集中在本来会失败的轨迹上，对本来会成功的轨迹为负。
 
 ## 问题设定
 
@@ -121,7 +121,7 @@ scope: methodology-focused
 - "诊断后重派 vs 盲重跑"只有 CUAMaster 一个同预算对照，且是数据产出率；部署场景无一测过。VLAA-GUI 的 verifier 在 Flash @15 为 −11.3pp，说明弱模型紧预算下验证的步数开销可以压过收益。
 - 回传内容的共识是"失败现象 + 最早分歧步，不给解法"（CUAMaster、VLAA-GUI Reflection 禁止推荐动作、[[Papers/2606-HiViG]] 错误类别+解释）；同 backbone 自评普遍偏弱或偏保守（[[Papers/2608-StepReflect]] GPT-5.2 零样本 neg 95.10 / pos 51.39；[[Papers/2602-CATTS]] 同模型仲裁推翻正确共识 35.0 对 46.9；BacktrackAgent 自救 2.37/8.48）。
 - 续跑位置：错误近则倒回快照、错误远则在当前状态注入提示（AndroidFlux）；回退只在真实环境有效（BacktrackAgent 模拟页面 +0.70）。
-- 显式恢复 agent 对强/post-trained policy 为负（ReTrace），与 [[Topics/Harness-Component-Attribution]] "增益集中在失败轨迹、对成功轨迹为负"一致。
+- 显式恢复 agent 对强/post-trained policy 为负（ReTrace），与 [[Topics/AgentHarness-Design#组件级归因与匹配对照|harness 组件归因]] "增益集中在失败轨迹、对成功轨迹为负"一致。
 
 ### 对调度器的含义
 

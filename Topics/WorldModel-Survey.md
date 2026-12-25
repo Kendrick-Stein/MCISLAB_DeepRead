@@ -1,9 +1,9 @@
 ---
 title: World Model Survey
 tags: [world-model, agent, simulation, planning, MBRL, VLA, diffusion-policy, cross-embodiment]
-date_updated: "2026-11-13"
+date_updated: "2026-11-30"
 year_range: 2024-2026
-papers_analyzed: 111
+papers_analyzed: 117
 keywords: [world model, video prediction, dynamics model, mbrl, world action model, action-conditioned, diffusion policy, cross-embodiment]
 domain_map: WorldModel
 ---
@@ -330,6 +330,8 @@ DreamRSI 的可复用点在 meta 层的位置而非 world model 本身：底层 
 - [[2608-CombodiedAgents]]（position paper，22 作者 16 机构）：把建模对象从环境换成人。其 Personal World Model 的功能契约写作"在不同干预下这个特定的人的 state–event 轨迹如何展开"，输出的是校准过的未来轨迹分布——与 action-conditioned prediction 是同一个接口，只是环境位置上坐的是用户。形式化里有三处对本 survey 有迁移价值的选择：human-state transition 显式含用户自身动作与外生项（承认 agent 的干预不决定状态演化，这与机器人 WM 默认 action 完全决定 transition 恰成对照）、效用保持为向量不 scalarize、consent/safety/reversibility 写成 admissible set 硬约束而非 reward penalty，干预在该集合上做 Pareto 选择。落在 Levels × Laws 里它属 Social 约束域，与 [[2607-MentalWorldModeling]] 分工不同：MWM 建的是他人心理状态的单步转移并给了 448 条标注与消融，本文建的是长时程个体轨迹但零实验、零数据、零代码，CombodiedBench 是 8 模块蓝图，agency preservation 类指标（如 calibrated reliance）无可操作化定义。Table 1 的 12 类对比同样是作者自建的先验分类学且含 strawman 成分——这是上一条指出的第二个症候在 Social 域的又一例
 
 ### 10. 诊断式评测：把总分拆成可定位的失效环节
+
+NoPeWorld 固定视频生成器，在执行时从候选动作中替换可能导致穿透的命令。六个生成器在 Task 2 的 collision mode 下，平均几何违规率由 74% 降至 16%；这一指标直接测量仿真中的障碍穿透。Aegis-VLA 则在预测运动物体位置后决定是否修正实际的策略输出，成功与否由仿真操作任务判定。比较这两种干预需要分别报告物理违规率和任务成功率。[[Papers/2611-NoPeWorld#Evidence Ledger|NoPeWorld C1–C3]] · [[Papers/2611-AegisVLA#Evidence Ledger|AegisVLA C1–C6]]
 
 这条路线的共同主张是总分不可诊断：一个 aggregate score 说不出模型是没跟住动作、还是跟住了但交互不对。分歧在按什么轴拆，目前有四条。[[2608-WorldExam]] 按后果的来源拆——指令写明的 vs 须从场景自行推断的；[[2608-WorldSimProbe]] 按因果链的环节拆——动作是否被实现，以及环境响应是否由已实现的运动支持；[[2608-PAWBench]] 按结局分布拆——同一初始观测与动作重复采样后，经验分布的支撑与概率质量是否都对；[[2608-HarnessEvalW]] 拆的不是被评对象而是评测器自身，把打分改写成逐 case 路由技能、留下证据树与跳过理由的 agent 流程。四者的评测对象也基本不重叠（WorldExam 与 HarnessEval-W 含闭源视频生成 API，WorldSimProbe 全是可本地训练的 ACWM，PAWBench 取 11 个通用视频生成系统），读数互补而非冗余。前三条共享一个前提——评测器本身可信；第四条把这个前提本身变成被测对象，但它自己又退回了 WorldExam 明确拒绝的那条聚合口径（详见 10d）。
 

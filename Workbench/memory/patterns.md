@@ -300,3 +300,13 @@
 - **confidence**: low
 - **needs_verification**: yes
 - **status**: → promoted to insight ([2026-11-12]，4 个独立 source、1 个日期；关联线索类——四篇互不引用，跨论文 pattern 由 survey-refresh 首次写出)
+
+### [2026-11-20] 同状态分叉的事后选优、独立估值和部署收益是三种不同读数
+
+- **observation**: 11-19 原文复核中，Agents’ Last Doubt 在 ToolSandbox 开发任务族的离线对照里，单次 rollout 的事后 oracle 高于同 split 的 best fixed 0.1107 utility，实际训练的 selector 只高 0.0092；Same Winners 在 Terminal-Bench 以两块独立 rollout 分别选优和估值，planning 分组上估值后的单动作选择没有超过从开发集选定的固定 verify。这两个比较说明，即使能构建同状态多臂结果，也不能把 hindsight gap 当作 selector 或部署收益。
+- **occurrences**: [[Workbench/logs/2026-11-19]]（MismatchTriage 原文复核，关联线索）
+- **evidence**: [Agents’ Last Doubt v1](https://arxiv.org/html/2610.24194v1) §§3、4.6、App. D.3/D.4；[Same Winners v1](https://arxiv.org/html/2609.34215v1) §§5.1–5.2、App. H；对照口径见 [[Ideas/MismatchTriage-LongHorizonRecovery-GUI#Evaluation — 2026-11-19（prior-art challenge）]]。
+- **source_ids**: `paper:arxiv:2610.24194`, `paper:arxiv:2609.34215`
+- **confidence**: low
+- **needs_verification**: yes
+- **status**: → promoted to insight ([2026-11-20]，2 个 canonical sources；1 个日期、不同论文，未作独立复现)

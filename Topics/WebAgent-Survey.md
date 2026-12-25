@@ -1,9 +1,9 @@
 ---
 title: "Deep Research / Information-Seeking Agent 专题"
 tags: [survey, deep-research, information-seeking, agentic-RL]
-date_updated: "2026-11-12"
+date_updated: "2026-12-11"
 year_range: 2023-2026
-papers_analyzed: 26
+papers_analyzed: 27
 keywords: [deep research, information seeking, browsecomp, research agent, search agent]
 exclude_tags: [gui-agent, computer-use]
 exclude_override_keywords: [browsecomp]
@@ -66,6 +66,8 @@ Deep Research Agent 的核心任务是持续检索、验证并综合开放网络
 "何时压"与"压什么"也可以拆给两个模型。[[Papers/2510-DeepAgent]] 让主推理模型（QwQ-32B）在逻辑节点发出 `<fold_thought>`，由辅助 LLM（Qwen2.5-32B-Instruct）读完整历史，并行写出 episodic / working / tool 三段固定 schema 的 JSON 记忆并替换原始历史；policy 学的只是折叠时机，ToolPO 用一个"有折叠对无折叠"的偏好分奖励它。这与 [[Papers/2510-MemAct]] 由 policy 自己执行 prune/write 的分工相反，代价是主模型学不到压什么。它的消融在增益排序上与上文的 context 耗尽速度假说同向：关掉 memory folding 后四项平均从 48.1 降到 44.2，降幅集中在 GAIA（53.3→44.7），ToolBench 只降 1.0、WebShop 降 2.0。证据同样偏薄：论文没说明该消融是推理期关闭还是重新训练，没有报 fold 频率、时机与 token 节省，也没有与纯摘要式压缩对照，因此"让模型脱离错误探索路径"与"单纯省出 context 预算"两种解释没有被区分。[[Papers/2512-FoldAct]] 对 summary 进入未来 observation 的非平稳性批评在概念上适用于这种 fold，但 DeepAgent 只训练了 100 步，尚未到暴露该问题的训练长度。
 
 [[Papers/2607-RARG]] 把 relevance 从“选出哪些 top-k 内容”提升为 corpus interaction 的 execution prior：document score 决定 `rg -j1` 的扫描顺序，query-relevant paragraph 提供 entry point，match-level score 决定哪些局部片段进入有限 observation。100-query / 100K-document BrowseComp-Plus 上，GPT-5.4-mini 的 RARG++ 为 84% / 23.9 tools（RISE 78% / 28.7，DCI 78% / 99.1）；扩到 1M documents 后仍为 79%，但 BRIGHT 上更宽的 RARG+ 反而以 53.36 nDCG@10 优于 RARG++ 50.55。由此可见最佳 relevance granularity 取决于 depth-first QA 还是 breadth-first recall；tool count 也不能替代 wall-clock，因为串行 `rg` 与 embedding reranking 有隐藏 latency。
+
+SearchEvo 的同一条编辑历史展示了哪些研究流程值得保留。作者给报告综合指令附加 25,000 字符下限，Qwen3.5-9B 的 DRACO 练习分从 54.94 降到 53.58；回滚后只保留综合要求，得分为 56.11。此后让系统在草稿之后做 3–6 次定向查证、必要时退回草稿，练习分到 57.70。最后一个比较同时增加了检索预算。锁定的整套流程直接跑全部 101 道 ResearchRubrics，得分从起点的 45.35 升至 49.64。[[Papers/2612-SearchEvo#Evidence Ledger|SearchEvo C3–C5]]
 
 ## Datasets & Benchmarks
 

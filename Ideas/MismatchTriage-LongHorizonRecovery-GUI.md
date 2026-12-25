@@ -3,7 +3,7 @@ title: "Recovery-Selection Gap：GUI Agent 的固定恢复策略留下多少可�
 tags: [gui-agent, computer-use, research-idea]
 status: developing
 linked_project: "[[Projects/MismatchTriage]]"
-date_updated: "2026-10-29"
+date_updated: "2026-11-19"
 ---
 
 ## Hypothesis
@@ -63,16 +63,12 @@ VeriGUI / OS-Oracle 主要研究第一层，WebRollback 研究是否 rollback �
 | [[Papers/2605-GUIRobustEval]] | 分支发现错误并合成恢复轨迹，建立 recovery benchmark | 不穷举同一点的异质 recovery operators，也不测 selection regret |
 | [[Papers/2606-SRC]] / [[Papers/2410-ExACT]] | 用 rollback/search 产生训练数据，再蒸馏为无搜索 policy | `train-with-fork, deploy-fork-free` 已有先例；本工作的差异是完整 recovery-intervention matrix 与 terminal value supervision |
 | [[Papers/2505-BacktrackAgent]] / [[Papers/2604-VeriGUI]] / [[Papers/2606-OSOracle]] | 检测失败后固定回退、self-correct 或 regenerate | 构成 shared-detector fixed baselines；不代表全部已有 recovery work |
-| AndroidFlux（[arXiv 2610.34384](https://arxiv.org/abs/2610.34384)） | 在 Android 上按错误深度评测两种固定干预：倒回到错误前相对于在错误步继续，前 3 步 +8.76、7 步后 +3.41；注入正确纠正动作相对于注入错误动作，−1.01→+5.86；两者差随深度移动 12.22 点 [4.1, 20.8]；并训练 recovery reward model | 只评测固定干预、不做条件化选择；两种干预各对各自基线，没有同 checkpoint 的全 operator outcome vector。它给出的深度交叉正是 selector 应该学到的东西，是 Phase 3 的外部先验 |
-| ReInBench / When to Intervene（[arXiv 2610.36471](https://arxiv.org/abs/2610.36471)） | 1,403 个自然发生的错误里 51.7% 被 agent 自行恢复（OSWorld 54.8%、web 32.8%）；全恢复轨迹完成率 60.0% 对零恢复 20.6%；ReCoF 预测"会不会自行恢复"宏 F1 73.53 对直接提示 68.75 | 只预测自恢复、不执行干预；`Continue` 臂的基率（约半数）由此有了外部数字，Phase 1 的 alert state bank 可据此预设 Continue 最优的比例区间 |
-| CUA-Recovery（[arXiv 2610.27645](https://arxiv.org/abs/2610.27645)） | policy 自发错误 2,250 个状态、接管深度 0–25：察觉到错误的运行通过率 15.6%，未察觉 12.2%；60.0% 的错误只在最后一步才出现证据，中位延迟 17 步；恢复轨迹微调使察觉率 19.9%→35.2% | 只有 Continue 一种干预；"察觉≠修复"说明 detector 不是 selector 的替代，但"证据中位延迟 17 步"把 detector-conditioned scope 风险量化了——first-alert 协议的触发点可能已经太深 |
-| Lost in Recovery（[arXiv 2610.27954](https://arxiv.org/abs/2610.27954)） | 注入 1–2 步错误后以回放 + SSIM 判定是否还原：EvoCUA-32B 隐式恢复 <1%，Sonnet 4.6 随允许步数 2→10 由 26.98% 降到 6.37%；推理时外挂同 backbone 显式恢复 agent 对 Qwen3.5-9B OSWorld 39.38→44.26，对 UI-TARS-1.5-7B / EvoCUA-32B 反而拖低 | 不训练、不选择；但"显式恢复 agent 对强 policy 为负"是 selection heterogeneity 的又一间接证据，也是 Phase 2 必须包含强 policy 的理由 |
+| [[Papers/2610-AndroidFlux]] | 固定同一恢复状态，逐一执行候选单步动作，用同一个 12-agent panel 的终局成功数做比较，每个状态只保留差距最大且至少差 2 次成功的一对，共 100 对（§4.2、App. D）。另按首错前已执行步数分桶（≤3 / ≥7）：倒回到错误前 vs 从错误后续跑，+8.76 / +3.41 pp；注入正确 vs 错误恢复动作，−1.01 / +5.86 pp（§5.2 Table 4、App. C） | 偏好对是同状态终局监督的直接先例，但不是在固定 first-alert 分布上比较异质 macro 和最强固定策略。倒回、注入的样本和对照均不同；两个对比量之差跨桶移动 12.22 pp，不是恢复动作的价值交叉或 selector 收益 |
+| ReInBench / When to Intervene（[arXiv 2610.36471](https://arxiv.org/abs/2610.36471)） | 1,403 个自然发生的错误里 51.7% 被 agent 自行恢复（OSWorld 54.8%、web 32.8%；§4.1）；全恢复轨迹完成率 60.0% 对零恢复 20.6%；ReCoF 预测"会不会自行恢复"宏 F1 73.53 对直接提示 68.75 | 自恢复是观察轨迹中局部错误的事后标签，支持保留 `Continue` 对照，不能估计该臂在 first-alert 分布上的终局成功率或最优比例 |
+| CUA-Recovery（[arXiv 2610.27645](https://arxiv.org/abs/2610.27645)） | 2,250 个状态、接管深度 0–25：察觉到错误的运行通过率 15.6%，未察觉 12.2%（六 agent 均值）。602 条轨迹在录制范围内出现明确证据，其中 60.0% 到末步才出现，证据中位延迟 17 步（§4.2 Fig. 3、§5.2）；恢复轨迹微调使察觉率 19.9%→35.2% | 接管不告知错误；察觉分组不是告警干预对照。证据延迟说明 first-alert 可能晚于根因，但不能与 AndroidFlux 的首错前步数直接比较 |
+| [[Papers/2610-ReTrace\|Lost in Recovery / ReTrace]] | §4 在同一批 OSWorld 失败轨迹比较完全重启、错前一步、随机过去步与 LLM 选择的过去步，再续跑测任务成功；§5 从重放构造的错误状态比较隐式/显式恢复，以截图相似度和固定成功后缀复测恢复 | 已比较固定与自适应回退目标；回退目标实验从不同历史状态续跑，恢复评测则用固定后缀。两者都不等同于从同一在线告警比较异质宏的终局价值 |
 
-**Novelty**: 3/5 — closest works: [[Papers/2607-RobustExecAgenticRL]], [[Papers/2605-GUIRobustEval]], [[Papers/2504-WebRollback]]。广义的 learned recovery selection、branching-for-recovery-data、search-to-policy distillation 都已有先例；可守的新颖性是三者的组合：**GUI 同 checkpoint 全 recovery intervention matrix + oracle-vs-best-fixed headroom 的直接测量 + outcome-value selector 的 fork-free 部署**。
-
-更安全的 claim：
-
-> 据我们所知，现有 GUI/computer-use 工作尚未在同一 detected-mismatch checkpoint 上，对一组预定义、语义不同且可执行的 recovery operators 进行可恢复快照分叉，以 terminal environment outcome 估计完整 counterfactual recovery vector；也未据此直接量化 candidate-set oracle 与最优固定恢复协议之间的 recovery-selection headroom。
+**Novelty**: 2/5 — closest works: [[Papers/2610-AndroidFlux]]、[[Papers/2610-ReTrace]]、[[Papers/2607-RobustExecAgenticRL]]、[[Papers/2609-EmbodiedSkills]]；**INVALIDATED（仅指当前方案的机制新颖性）**。2026-11-19 原文复核中，Agents’ Last Doubt 覆盖同状态多臂分叉、离线 oracle/fixed 对照与部署 selector；Same Winners 覆盖失败 checkpoint 的恢复动作分叉和独立续跑估值。仍待实测的是在固定 GUI detector 的 first-alert 分布上，逐状态选择相对 validation-frozen fixed 策略有多大终局收益。
 
 不再声称：
 
@@ -216,7 +212,9 @@ G_{\text{deploy}}=V(\rho_f;\pi,D)-V(\rho_{\text{best-fixed}};\pi,D),
 
 ## Expected contribution if positive
 
-1. **Measurement**：首次直接测量 GUI same-checkpoint heterogeneous recovery 的 candidate-set oracle / best-fixed headroom，并给出 Rescue/Harm 分解。
+以下是原计划的实验产出，不代表机制创新；当前投入建议见 2026-11-19 复核。
+
+1. **Measurement**：在固定 detector 和可恢复任务的范围内，估计 GUI same-checkpoint recovery 的 candidate-set oracle / best-fixed 差距，并给出 Rescue/Harm 分解。
 2. **Method**：用完整 counterfactual value vector 训练 cost- and side-effect-aware recovery router，而非普通 hard classifier。
 3. **Protocol**：first-alert fork study + end-to-end deployment study 两层协议，避免把 hindsight oracle headroom冒充可部署增益。
 4. **Artifact**：带 parent checkpoint、feasibility mask、七维 outcome vector、成本和副作用的 recovery state bank。
@@ -225,8 +223,8 @@ G_{\text{deploy}}=V(\rho_f;\pi,D)-V(\rho_{\text{best-fixed}};\pi,D),
 
 ## Main risks after refinement
 
-- **Novelty 已有强邻居**：RobustExec 已完成跨域 learned recovery selection；Human-Guided Harm Recovery、ScreenAgent、WebRollback 也否定宽 claim。论文必须以 matched-state gap measurement 为第一贡献，以 selector 为第二贡献。
-- **Detector-conditioned scope**：selection 上限可能被低 recall detector 压住。用 all-alert / confirmed-mismatch / injected-mismatch 三层结果分离，不把 detector 问题偷偷算给 selector。 10-29 补充：CUA-Recovery 测得 60.0% 的错误只在最后一步才出现证据、中位延迟 17 步，first-alert 触发时错误深度可能已超过 AndroidFlux 的交叉点（约 7 步），injected-mismatch 层须覆盖 0–3 与 ≥7 两个深度段。
+- **核心机制已有先例**：Agents’ Last Doubt 已在 ToolSandbox 实现同状态多臂分叉、oracle/fixed 比较和无分叉部署；Same Winners 已在失败 checkpoint 上分离选优与估值。现有证据不回答特定 GUI first-alert 分布的 gap 大小，但不再将该方法或评测协议视为 novelty。
+- **Detector-conditioned scope**：selection 上限可能被低 recall detector 压住。用 all-alert / confirmed-mismatch / injected-mismatch 三层结果分离，不把 detector 问题偷偷算给 selector。任务进度（首错前步数）和证据延迟（根因至可见证据）是两个变量；两篇论文没有给出从 first-alert 起的共同阈值。
 - **Fork 不完整**：remote backend、wall clock、network queue、auth/session、push 与外部副作用可能不在 emulator snapshot 内。fork fidelity 是前置 gate，不是事后 limitation。
 - **Outcome sparsity / winner's curse**：长 suffix 可能使七个 macro 全失败；用 expected outcomes、独立 selection/evaluation replicates、adaptive replication 与 recoverable coverage 控制。
 - **Macro 不同层级与成本**：额外 cognition 可能靠更多 token 获胜。预注册 macro budget，并报告 cost-aware 与 success-only 两套结果。
@@ -248,6 +246,31 @@ G_{\text{deploy}}=V(\rho_f;\pi,D)-V(\rho_{\text{best-fixed}};\pi,D),
 
 **Suggested next action**：先做 30–50 个 first-alert checkpoints 的 no-training pilot，只回答四个问题：fork 是否等价、`Continue` 是否频繁最优、best fixed 与 candidate-set oracle 差多少、需要多少 task/seed 才能把 3pp 与 8pp 区分开。任何一个答案不理想，都应在训练 selector 前 pivot。
 
+## Evaluation — 2026-11-19（prior-art challenge）
+
+**结论：不按当前方案启动独立 pilot。** 「同状态分叉 → 终局效用 → oracle 与最强固定动作比较 → 训练 selector」已有直接先例；固定 GUI detector 的 post-alert 状态仍值得测量，但把现有协议移到该场景不足以支撑方法贡献。这是对 novelty 和投入优先级的判断，不是对 GUI recovery gap 的实验否定。
+
+**检索范围**（10 次查询）：GUI failure selector、同状态干预与终局评分、browser backtracking、robotics recovery、固定重试的负结果与复现；再按篇名和 arXiv ID 追踪近邻。以下五篇用固定版本原文核对，不以搜索未命中作为新颖性证据。
+
+| 论文与原文定位 | 已覆盖 | 不能外推到本 proposal 的部分 |
+|:--|:--|:--|
+| [Same Winners, Different Success Rates](https://arxiv.org/html/2609.34215v1) §§5.1–5.2、App. B.2/B.6/B.8/G.1/H | 冻结 replay kernel 有逐点 expected-utility oracle 与固定 retry/verify/replace 基线；shift 只改结果概率。Planning 用独立 rollout 块估计选优后的 strict success，并比较独立开发集选出的固定 `verify`。Terminal-Bench 的 12 个失败 checkpoint 也实际分叉 `retry/verify/replace_agent`，按 native verifier scoring，以 4/4 次 rollout 分离选优和估值 | 三个实验不能合并成一个：kernel oracle 不是 GUI 实跑；planning 的一次调用基线不与多次选优等预算；Terminal-Bench 对照测的是赢家集合稳健性与 held-out success，未报告本项目所定义的同预算 best-fixed gap，候选也不含 `Continue` |
+| [Repairs for Whom?](https://arxiv.org/html/2610.38610v2) §§2–3、App. B.1/C.2 | WebShop 从事后失败轨迹重放到指定位置，执行替换动作或原动作，由同一 deployed executor 续跑，按终局 reward 做净差；匹配选择用 5 次 rollout 选、5 次估，分开记账 | 比较的是轨迹上不同位置的单步替换和不同 evaluator，主要基线是同位置的原动作重跑；matched selection 是有限样本规则，不是对最强固定恢复策略的逐点 expected-value oracle。WebShop 是文本环境，不是在线 GUI detector 的告警分布 |
+| [Sentry](https://arxiv.org/html/2610.02994v1) §5.2、App. A.3.1/A.6.1 | 四个 benchmark 共 200 个 checkpoint，从相同状态和历史配对比较一次 soft-repair guidance 与不干预；两臂均不再干预 | 只有一个 guidance 治疗臂。Mind2Web Replay 沿 reference trajectory 前进，拒绝动作后留在原状态，不执行任意 live GUI 动作 |
+| [Rollback the World, Keep the Reflection](https://arxiv.org/html/2609.18304v4) §5.3 Fig. 3 | ScienceWorld 固定 review policy 和 Reflection Memory，比较不回退、完全重启、直接选回退目标与两阶段定位 | 是回退目标的系统消融；固定 review policy 不保证各臂遇到同一实际告警，没有从同一告警逐一估值的异质 recovery macro 集 |
+| [Agents’ Last Doubt](https://arxiv.org/html/2610.24194v1) §§3.1–3.3、4.6、App. A.4/D.3/D.4 | ToolSandbox 从同一决策点分叉所有合法 meta-action，由同一冻结 backbone 续跑；用成功、成本和严重错误训练 selector。开发任务族上离线 oracle 对 best fixed 的差是 **0.1107 utility units**，selector 自身只高 **0.0092**；对未见任务族未建立正增益 | 决策是行动前而非 GUI 执行失败后；主离线标签是每候选一次 temperature-zero rollout，oracle 和 fixed 都用该 split 的事后结果。数字不是独立估值的 expected oracle 对 validation-selected fixed 差，也不是成功率百分点 |
+
+| Dimension | Score | Reasoning |
+|:--|:--:|:--|
+| Novelty | 2/5 | Agents’ Last Doubt 做了分叉监督、离线 oracle/fixed 比较及可部署 selector；Same Winners 已研究恢复动作选优和 held-out 估值。[[Papers/2610-AndroidFlux]] 在 GUI 上已有同状态终局分支标签，[[Papers/2610-ReTrace]] 已比较固定与自适应回退目标。剩余差异是告警与环境范围，不是新机制。 |
+| Feasibility | 3/5 | [[Papers/2605-MobileGym]] 的 JSON fork 足够支持 simulator 冒烟测试，但不保证 Android emulator、后端及外部副作用的完整状态等价；多动作独立续跑、detector audit 和按任务聚类的功效仍需投入。 |
+| Impact | 3/5 | [[DomainMaps/GUI-Agent]] 的恢复与验证问题仍重要；若结果可信，能决定该 detector 下是否值得部署选择器。它主要回答一个受限工作负载的实证问题，不建立新的决策机制。 |
+| Risk | 2/5 | [[Papers/2610-ReTrace]] 的回放条件限制外推；[[Papers/2609-EmbodiedSkills]] 的 MT50 闭环增益在 task-cluster 区间内不稳。就算有离线 headroom，候选覆盖、观察不足和分布偏移仍可能让线上选择器拿不到收益；Agents’ Last Doubt 的未见任务族结果提供了直接警示。 |
+| Evidence | 3/5 | [[Papers/2505-BacktrackAgent]] 支持干预可能救回也可能误伤，AndroidFlux 支持分支结果有差异；但没有本项目 first-alert 分布上的 ≥8 pp 差距或 ≥50% 可收回比例证据。其 12.22 pp 不是逐状态选择收益；ReInBench 的 51.7% 也不是 `Continue` 最优比例。 |
+| **Total** | **13/25** | 原 18/25 留作历史；不作实验 Go/Kill 判定。 |
+
+**Reasoning**：改变排序的是先例已经提供了同状态分支监督、最强固定基线与 selector 相对 oracle 的实测差距，而不仅是「已有回退」。GUI 独有的告警误报、状态不可见和快照保真度都可能改变结果，却不会让现方案变成新机制。只有已有基础设施能低成本回答一项具体的 GUI 假设时，才值得恢复小规模验证；当前不投入 state bank 或 selector 训练。
+
 ## History
 
 - **v1（2026-07-16 上午）**：三分类先验 + 归因混淆率。
@@ -255,7 +278,7 @@ G_{\text{deploy}}=V(\rho_f;\pi,D)-V(\rho_{\text{best-fixed}};\pi,D),
 - **v3（同日）**：去除分类学依赖，改为分叉测量 recovery-selection gap；评估 21/25。
 - **v3.1（2026-07-20 上午）**：加入 EvoCUA-1.5 的 PRM failure、train-with-fork / deploy-fork-free 与第二轮 novelty search。
 - **v4（2026-07-20）**：发现 RobustExec、WebRollback、GUI-RobustEval、ScreenAgent、Human-Guided Harm Recovery 等近邻后收窄 novelty；加入 `Continue`、形式化 estimand、first-alert / end-to-end 双协议、expected-outcome oracle、fork fidelity gate、强 fixed protocol、cost-aware value selector 与 CI kill criterion。评分从 21/25 调整为 18/25。
-- **v4.1（2026-10-29，本版）**：按 [[Topics/CUA-Survey]] §10.11 的 2026-09/10 扫描并入四份外部基率（AndroidFlux、ReInBench / When to Intervene、CUA-Recovery、Lost in Recovery，均全文核验）。改动：Related Work 表加四行；Phase 0–1 的 `Continue` 基率预设为约半数（ReInBench 51.7%）；Phase 3 的 gap 判据加入"倒回与注入的增益随深度交叉 12.22 点"作为 selector 可收回幅度的外部参照（survey 的预测是条件化选择器相对最佳固定策略 ≥4–6 pp）；Main risks 的 detector-conditioned scope 由 CUA-Recovery 的"证据中位延迟 17 步"量化。novelty 位置未被占：ReCoF 只预测不干预，AndroidFlux 只评测不做策略；下一步跑 idea-evaluate 复核。评分未重估。
+- **v4.1（2026-10-29）**：按 [[Topics/CUA-Survey]] §10.11 并入 AndroidFlux、ReInBench、CUA-Recovery、Lost in Recovery。当时以 51.7% 自恢复率和 12.22 pp 跨桶差值参照 Phase 0–1 与 Phase 3；这两个数不能作为本项目 `Continue` 最优比例或 selection gap 的先验，见 2026-11-19 复核。原五维评分未更新。
 
 ## Evidence boundary / 待核查
 

@@ -121,6 +121,12 @@ VLM 正从"看图说话"走向多模态 agent 的感知决策核心
 | 效率 | 测试 GUI-KV on grounding tasks |
 ## 近期格局变化
 
+- **2026-12-25｜crop-and-zoom 与 extended reasoning 的通用/实时收益被双重证伪**：[[Papers/2612-DemystifyingTWI|Demystifying TWI]] 在推理期与 SFT/RL 训练期全链路消融表明，crop-and-zoom 型 TWI 是习得的分辨率缺口填补策略而非通用多模态推理脚手架——9 个通用基准平均落后 Direct VQA 1.38%，仅在 4 个高分辨率基准领先 6.45% 且随 resolution gap 扩大，现有模型 61.45%–74.33% 的 grounding 调用发生在原已答对的题目上，按需降采样或 optional grounding RL 可大幅削减调用而不损准确率（单基座 Qwen2.5-VL-7B，未覆盖代码绘图等改变表征的工具）。[[Papers/2611-TimeToGround|Time to Ground]] 在 9,160 条 GUI 录屏任务与 11 名专家耗时基准（H-GATE）上从效率侧给出同向约束：H200 上 9 组 local zooming 虽提升 Acc 2.65–9.75 pp 却全部拉低 H-GATE（−1.23 至 −5.52），3 组 extended reasoning 使 H-GATE 降 7.7–25.0 分；延迟目标任务上显式输出 `wait` 显著优于靠长思考拖延（数据偏斜于 Windows 82.14% / QHD 78.36%，且为开环单帧回放）。[[Topics/VLM-Survey]] §2.7 / §2.9
+
+- **2026-12-10** · What Transfers to Action 的配对干预显示，在选中的正确场景对上，替换一层 projector 输出可让策略动作随之改变。交换指令角色时，用问答敏感通道定位动作敏感通道的重合率却与逐层匹配的随机对照相近。层级干预和通道级归因需要分开报告。[[Topics/VLM-Survey]] · [[Papers/2612-WhatTransfersToAction]]
+
+- **2026-11-30**　规则评测可以约束输出结果，却未必能识别推理过程。Solve Vision with Code 给出固定绘图和输入条件程序同分的例子；RLVB 的停止奖励也不读取模型的 belief line。推断内部过程时还需改变输入或单独测量信念与行动。[[Papers/2611-SolveVisionWithCode#Evidence Ledger|C1–C4]] · [[Papers/2611-RLVB#Evidence Ledger|C5、C7、C14]] · [[Topics/VLM-Survey]]
+
 - **2026-11-13｜encoder-free 视觉前端第一次有同规模 scaling 对照，结论是"规模够大才划算"而非无损替代**：[[Papers/2609-EncoderFreeScaling]] 用 11 对 MoE 实测 1e20–1e21 FLOPs 内同 loss 约需 1.25 倍算力；交叉点 6.1e21 是外推，GUI/OCR 追赶最晚（[[Topics/VLM-Survey]] §2.5）
 - **2026-11-13｜空间推理失败可以拆成"表征读得出"与"变换算不动"两段**：[[Papers/2610-SSpace]] 在中层找到 3 维可线性读出的空间子空间，但 SpinBench 视角变换要外部旋转 oracle 才从 60.96 到 91–95。07-21 记下的"decodable ≠ used"因此要再细分：读出诊断须同时报告可读性与变换能力，oracle 读数只是上界（[[Topics/VLM-Survey]] §2.8）
 - **2026-11-13｜免标注后训练多出"EMA 自副本 + 输入不对称"一支，信号来自视图不对称而非更强判定者**：[[Papers/2608-S2VOPD]] 冻结教师仍保住约 93% 增益；与 [[Papers/2610-Trinity]] 一样，上限被基座自身的感知能力封住（[[Topics/VLM-Survey]] §2.6）

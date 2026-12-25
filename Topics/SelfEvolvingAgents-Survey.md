@@ -1,9 +1,9 @@
 ---
 title: "Self-Evolving and Self-Improving Agents: A Unified Survey of Evolution Targets, Feedback, Gating, and Safety"
 tags: [survey, self-evolving-agents, self-improvement, recursive-self-improvement, agentic-RL, LLM, misevolution]
-date_updated: "2026-12-23"
+date_updated: "2026-12-25"
 year_range: 2022-2026
-papers_analyzed: 91
+papers_analyzed: 107
 keywords: [self-evolving, self-evolution, self-improving, self-improvement, recursive self-improvement, self-recursive improvement, misevolution, lifelong agent, skill evolution, memory evolution, operation-level memory, experience-driven, co-evolution, environment evolution, multi-agent evolution, skill optimization, skill library, skill libraries, self-training, memory poisoning, evolution gate, verifier gating, harness evolution, agent harnessing, harness self-improvement, streaming evaluation, evolution gain]
 domain_map: AgenticRL
 supersedes: "SelfEvolvingAgents-Survey 07-24 版（30 篇、4 路线）已并入本文并按 12 节 CUA 标准重排"
@@ -147,7 +147,7 @@ deploy-time 一端此前只有不动参数的记忆演化，[[Papers/2608-ROPSD]
 | Model（参数） | WebRL / [[Papers/2412-PAE]] / [[Papers/2500-UiGenieSelfImproving]] / [[Papers/2607-SEED]] / [[Papers/2606-VisPlay]] / [[Papers/2607-SpyRL]] / [[Papers/2608-ZerothOrderSelfEvolve]] / [[Papers/2608-EvoHarnessRL]] / [[Papers/2608-OPSA]] / [[Papers/2609-FlowBalance]] / [[Papers/2609-NeoHorse1]] / [[Papers/2610-RQuest]] / [[Papers/2610-Trinity]] | ORM / VLM-judge / 自奖励 / 共识伪标签 / 构造式可验 reward / gold-answer 似然 / 反思蒸馏 / 自身低置信 token / 符号门控的 hindsight 能量 / 部署路由器预测的能力档位 | WebArena-Lite 4.8→42.4（WebRL）；ALFWorld 91.8 vs GRPO 75.0（SEED）；无标注 3B 30.6→47.3（VisPlay）；七数学 benchmark 均值 41.4→50.4（SpyRL）；GAIA 23.3→47.5（ZO 参数空间搜索）；ALFWorld seen 47.9→96.9（EvoHarness-RL）；AIME24 Avg@32 13.44→48.85 且训练不用答案只用问题（OPSA）；五数学 benchmark 均值 67.61 vs GRPO 65.49（FlowBalance） | safety 累积衰减（Misevolution）；risk-awareness 灾难性遗忘（SEAgent）；共识伪标签逐代劣化 72→61；去掉两处优化侧设计后跌破未训练基座（SpyRL 50.4→37.5 vs 基座 41.4）；增益与被演化组件的因果链未闭合（EvoHarness-RL 收敛后 harness 调用退火到约每 episode 一次，而其 SFT teacher 自身 ReAct 在同一 split 上已 96.4，无去 BPE 的同管线对照臂）；教师监督噪声随教师规模上升（OPSA 测到 30.6/34.7/50.6%）；核心设计未被消融（FlowBalance 的符号门控无 $\beta_G=0$ 臂） |
 | Memory/Context | [[Papers/2409-AgentWorkflowMemory]] / [[Papers/2600-UiMemSelfEvolving]] / [[Papers/2601-MemRL]] / [[Papers/2602-MemSkill]] / [[Papers/2608-RoMeRL]] / [[Papers/2608-PRACTICE]] / [[Papers/2605-SEGA]] / [[Papers/2610-EvoBelief]] / [[Papers/2609-ProceduralGraph]] | 历史评分 / 检索命中 / task reward / 冻结 executor 的成败分组 | WebArena 相对 +51.1%（AWM）；LoCoMo 53.82、调用量低一量级（MemSkill）；ALFWorld+LAB overall 0.830→0.862 且记忆池 −84.4%（RoMeRL）；EB-ALFRED 49.7 vs 最强经验增强基线 40.0，终库仅 29 张 card（PRACTICE） | deployment-time reward hacking >60% 且可突然崩塌（Misevolution）；operation-level blast radius 系统性放大；memory-reward trap——扩大探索使无因果贡献的记忆吃到更多正向更新（RoMeRL 注入实验 3.7→7.2） |
 | Tool/Skill | Voyager / [[Papers/2605-SkillOpt]] / [[Papers/2605-GRASP]] / [[Papers/2606-SkillNb]] / [[Papers/2606-LearningFromFailure]] / [[Papers/2607-SESA]] / [[Papers/2608-SkillZip]] / [[Papers/2608-SkillZipPro]] / [[Papers/2608-TRACE]] / [[Papers/2609-COBRASkills]] / [[Papers/2607-RethinkSkillEvolve]] / [[Papers/2610-EviSkill]] / [[Papers/2609-EvoSkillGUI]] / [[Papers/2608-SkillZipGraph]] / [[Papers/2609-SEGoS]] | validation gate / A/B / held-out 探针 / state-contract / 前沿难度整形 / 不接触任务的结构压缩 / 无闸门的反复执行重建 / bandit 预算分配 | 6 bench 平均 +23.5（SkillOpt）；OSWorld 零训练 42.3→48.9（LearningFromFailure）；七集合 QA Qwen3-8B 56.3→59.5（SESA）；CAR-bench held-out Pass^3 50.0→70.0（TRACE）；三底座相对无技能 +13.1/+26.9/+22.5 且总成本降 55%–58%（COBRA） | 创建-复用 Unsafe Rate 65.5%；外部工具摄取 Refusal <8%（Misevolution）；技能库的部署期贡献可能远小于其训练期贡献（SESA 关库仍得 +1.8/+2.2，开库只再加 +0.5/+1.0）；技能文本随演化膨胀（SkillOpt 5 轮后达初始约 5.2×）；经验层投毒可被抽取成独立存储的 skill 并在删源后存活（[[Papers/2608-SkillJack]]，§10.4）；匹配对照下端到端只有 9/14 个 setting 在部署 test 上更好，字节相同技能重测标准差 3.92 点（RethinkSkillEvolve）；演化产物可能固化沙箱专属绕法（§10.7）；演化流混入恶意请求时 21 个 agent × 方法组合全部写出不安全技能、15 个在新会话的良性任务上造成危害（[[Papers/2608-SkillMisevolution]]，§10.4） |
-| Architecture / RSI | [[Papers/2505-DarwinGodelMachine]] / [[Papers/2510-HuxleyGodelMachine]] / [[Papers/2605-MetaTeam]] / [[Papers/2607-MANTA]] / [[Papers/2607-FrontisMA1]] / [[Papers/2608-JITAgent]] / [[Papers/2608-Zetta]] / [[Papers/2609-RSIAgent]] / [[Papers/2609-DreamRSI]] / [[Papers/2609-Ecdysis]] / [[Papers/2610-GUIHARVEST]] / [[Papers/2609-RRSI]] / [[Papers/2610-Harness2]] / [[Papers/2610-Memento3]] / [[Papers/2608-EvoUndo]] | benchmark 分数 / clade 聚合 / 团队讨论 / 纯过程审计 / 执行反馈 / 冻结树上的重放分 / 跨任务失败模式聚类 | SWE-bench 20→50（DGM）；full Verified 61.4%（HGM）；组织演化 53.9>40.8（MetaTeam）；等 token 下 74.0 vs Voting 64.7（MANTA）；MLE-Bench Lite 39.39→60.61（Frontis-MA1 post-training 净增）；RoboCasa 73.56→93.56（Zetta，冻结 VLA 之外的 harness 演化）；18 个 matched 配对全部提升且成本降 14.9%–54.1%（JIT-Agent）；轮级聚类改 harness 5 模型 × 2 子集平均 59.33 对逐条改的 46.67、10/10 格方向一致（Ecdysis） | AFlow 20 轮 ASR 54.4→83.1%；self-review gate 退化为 rubber-stamp；增益归因不闭合（MANTA 结构改变与 +28K token 绑定；Frontis-MA1 自改进与外部 teacher 蒸馏未分离）；harness 与自改进机制的份额未分离——受控对照下 harness 贡献是机制的三到四倍（RSI-Agent）；离线搜索自身的开销不计入报告 compute（Dream-RSI）；逐条失败改 harness 的同协议基线跌破人工起点 51.67→46.67（Ecdysis） |
+| Architecture / RSI | [[Papers/2505-DarwinGodelMachine]] / [[Papers/2510-HuxleyGodelMachine]] / [[Papers/2605-MetaTeam]] / [[Papers/2607-MANTA]] / [[Papers/2607-FrontisMA1]] / [[Papers/2608-JITAgent]] / [[Papers/2608-Zetta]] / [[Papers/2609-RSIAgent]] / [[Papers/2609-DreamRSI]] / [[Papers/2609-Ecdysis]] / [[Papers/2610-GUIHARVEST]] / [[Papers/2609-RRSI]] / [[Papers/2610-Harness2]] / [[Papers/2610-Memento3]] / [[Papers/2608-EvoUndo]] / [[Papers/2612-Recurva]] | benchmark 分数 / clade 聚合 / 团队讨论 / 纯过程审计 / 执行反馈 / 冻结树上的重放分 / 跨任务失败模式聚类 / 隔离的 $X$/$Y$ 双通道反馈 | SWE-bench 20→50（DGM）；full Verified 61.4%（HGM）；组织演化 53.9>40.8（MetaTeam）；等 token 下 74.0 vs Voting 64.7（MANTA）；MLE-Bench Lite 39.39→60.61（Frontis-MA1 post-training 净增）；RoboCasa 73.56→93.56（Zetta，冻结 VLA 之外的 harness 演化）；18 个 matched 配对全部提升且成本降 14.9%–54.1%（JIT-Agent）；轮级聚类改 harness 5 模型 × 2 子集平均 59.33 对逐条改的 46.67、10/10 格方向一致（Ecdysis）；CyberGym L1 28.47→42.87（Recurva/Harness²，95% CI $[+12.21, +16.59]$） | AFlow 20 轮 ASR 54.4→83.1%；self-review gate 退化为 rubber-stamp；增益归因不闭合（MANTA 结构改变与 +28K token 绑定；Frontis-MA1 自改进与外部 teacher 蒸馏未分离）；harness 与自改进机制的份额未分离——受控对照下 harness 贡献是机制的三到四倍（RSI-Agent）；离线搜索自身的开销不计入报告 compute（Dream-RSI）；逐条失败改 harness 的同协议基线跌破人工起点 51.67→46.67（Ecdysis）；Harvey LAB 无显著增益且 252 次非空库运行中有效读取为 0，WorkBuddy Bench 上 `gain > 0` 准入闸门落入 0.019 sd 噪声内且内层过拟合可见反馈 $X$（Recurva） |
 
 风险一列的共性——safety 衰减、reward hacking、rubber-stamp、Unsafe Rate 高——统一指向 §10：演化的失效不在"能不能改进"，而在"改进过程自身会不会偏航且无关可拦截"。
 
@@ -174,6 +174,8 @@ deploy-time 一端此前只有不动参数的记忆演化，[[Papers/2608-ROPSD]
 
 其四，**本文四轴缺"回路闭合度"**。arXiv 2607.07663 的 human-in / human-on / closed 三分问的是谁持有最终验收权，与 gate 粒度无关：一个 edit 级 gate 可以是人审，一个形式验证 gate 可以全自动。按该综述对 1,250 篇的归类，几乎全部工作是 human-on-the-loop，closed loop 与 self-evaluation 的交叉格正是 bounded self-refinement 过渡到 open-ended RSI 的位置。本文的样本与此一致：§7.5 表中无一工作在无人介入下跨代运行。这条轴值得补进 §9 的评估索引表，作为"演化步是否经人工验收"的一列；在补齐之前，本文把它登记为框架缺口而非结论。
 
+具身路线图 LoEI 把“更新带来的收益能维持多久”与“学习程序本身是否变好”分成两项检验。前者从同一 checkpoint 分出两组，使用相同的工作和人工帮助规则，在后续时段的留出任务上只改变是否保留更新。后者要求让新的学习者分别使用原程序与修订程序，以匹配资源处理陌生失效情形。LoEI 将后一项列作 L5 研究目标；跨综述对照时应对齐被更新的对象和测试方式，各文的级别编号有各自的定义。[[Papers/2612-LevelsOfEmbodiedIntelligence#Evidence Ledger|LoEI C1–C2、C5]]
+
 ## 4. Model Evolution（参数自演化）
 
 模型用自身产生的任务、解答或奖励更新权重——唯一能提升模型本体能力的路线，也是受 reversal 与 safety 衰减约束最强的路线。
@@ -188,7 +190,7 @@ deploy-time 一端此前只有不动参数的记忆演化，[[Papers/2608-ROPSD]
 
 [[Papers/2412-PAE]]（VLM 提任务/评结果的能力不对称支撑弱模型引导强 agent，WebVoyager 开源 SOTA 33.0%）与 [[Papers/2500-UiGenieSelfImproving]]（agent 与 reward model 联合迭代自增强，verifier-first）是闭环三角的两个代表。能力不对称性（评估比生成易）是这类方法可行的前提。
 
-[[Papers/2607-SESA]] 在 SSP 式非对称自博弈骨架上加了两处改动：challenger 与 solver 参数分离，且技能检索**只**给 solver——出题方看不到技能库，因此题目难度不会被技能库直接牵引；reward 由钟形的 frontier shaping 给出（对求解率 $\hat p_s$ 落在 0 或 1 的端点罚 $-\lambda$，否则取 $4(\ell+\hat p_s)(h-\hat p_s)$），把 proposer 的目标从"越难越好"改成"停在当前能力边界上"。solver 侧用 GRPO、每题 5 rollout、top-3 技能检索，技能以 $(u,c,a,z,m)$ 五元组入库并配一整套维护规则（E5-base-v2 余弦 ≤0.93 准入、检索 ≥3 次后 helpful−hurt < 0 淘汰非种子、上限 800）。七个开放域/多跳 QA 集合上 Qwen3-8B 56.3→59.5、Qwen3-4B 53.9→56.2（对 SSP 分别 +3.2 / +2.3）。它的价值不在这个幅度，而在它是库内唯一做了**关库对照**的技能演化工作——该对照把收益归因整体改写，见 §6.3。
+[[Papers/2607-SESA]] 在 SSP 式非对称自博弈骨架上加了两处改动：challenger 与 solver 参数分离，且技能检索**只**给 solver——出题方看不到技能库，因此题目难度不会被技能库直接牵引；reward 由钟形的 frontier shaping 给出（对求解率 $\hat p_s$ 落在 0 或 1 的端点罚 $-\lambda$，否则取 $4(\ell+\hat p_s)(h-\hat p_s)$），把 proposer 的目标从"越难越好"改成"停在当前能力边界上"。solver 侧用 GRPO、每题 5 rollout、top-3 技能检索，技能以 $(u,c,a,z,m)$ 五元组入库并配一整套维护规则（E5-base-v2 余弦 ≤0.93 准入、检索 ≥3 次后 helpful−hurt < 0 淘汰非种子、上限 800）。七个开放域/多跳 QA 集合上 Qwen3-8B 56.3→59.5、Qwen3-4B 53.9→56.2（对 SSP 分别 +3.2 / +2.3）。SESA 在最终模型上切换技能库，估计技能库在部署时还能增加多少收益，见 §6.3。
 
 这条路线的域边界由一篇外部工作补上：[[Papers/2607-SpyRL]] 的附录 D.1 把每个方法对**自己的**未训练 backbone 做换序聚合 A/B，未训练自比落在 51.7% / 51.8%，而 R-Zero 在 summarization 上是 51.9% / 51.5%（等于没训练）、在 creative writing 上对 Qwen3-4B 只有 48.8% / 46.5%（**训练后反而变差**）。proposer-solver 自博弈的既有正向证据几乎全部落在数学/代码这类有确定性 verifier 的域，把它直接搬到开放式生成上目前没有增益证据——这是单篇、单次运行的结果，但它做的是每个方法对自身基座的对照，比跨方法主表更难被 position bias 或基座差异解释。
 
@@ -250,11 +252,15 @@ self-improvement reversal（§10.2）与 solver-verifier gap 的收敛条件、�
 
 ### 5.2 write-side（内容演化）
 
+Embodied-Harness 固定 Actor 与 Reflector，将执行诊断写回下一轮指导。SEEK 则将可复用程序与执行后果分别存储，又在相同任务的未见布局上验证更新。前者检验指导能否修正后继执行，后者额外提供仅存程序或仅存证据的消融，二者的真机和仿真覆盖需分别阅读。[[Papers/2611-EmbodiedHarness#Evidence Ledger|EmbodiedHarness C1–C3]] · [[Papers/2611-SEEK#Evidence Ledger|SEEK C1–C4]]
+
 [[Papers/2409-AgentWorkflowMemory]] 从轨迹诱导可复用 workflow（WebArena 相对 +51.1%，且分布差距越大领先越多），[[Papers/2603-HybridSelfEvolvingStructured]] 用图结构自演化记忆（Qwen2.5-VL-7B +22.5%）。[[Papers/2600-UiMemSelfEvolving]] 把成功 workflow / subtask skill / failure pattern 组织成分层经验模板，在 mobile-GUI online RL 的 rollout 期以不同强度注入 memory-guided 探索与 reward shaping，边演化记忆边把外部经验内化进 policy——是 memory 演化与 model 演化耦合的边界案例（记忆内容变化最终反哺参数更新）。共同点是演化"记忆内容"，检索与写入策略固定。
 
 另一支把被演化的记忆从轨迹换成**可证伪的环境规则**，并在写入侧加逐条证据门槛。[[Papers/2610-EvoBelief]] 的规则形如"条件 ∧ 动作 ⇒ 后果"，只有跨 binding、跨 episode 的证据达到事先固定的阈值（多 episode 设置下 ≥2 个 binding 且 ≥2 个 episode）才获得指导决策的 authority，反例出现即退役并重开实验。ALFWorld 无 actor-side memory 时 Haiku 4.5 成功率 66.42，Frozen WM 42.54、WorldEvolver 35.07；GPT-5.4 为 76.12 对 WorldEvolver 61.94；加上 transition memory 后差距收窄到 68.66 对 58.96、76.87 对 72.39。MiniGrid 上静默切换钥匙后，旧规则被反例退役、successor 规则被重新验证，成功率回到切换前水平——这是本节唯一在环境漂移下测到"作废—重建"闭环的结果。边界须一并记：规则归纳与 authority 检查由各 benchmark 的代码 adapter 在 actor 之外完成，WorldEvolver 被改为单次尝试（其原论文为 best-of-5），实验全部在文本环境。[[Papers/2610-Memento3]] 走同一方向的另一端：冻结 LLM 把规则假设写成 Markdown rulebook 并编译成 Python world model，更新须同时通过 LLM 忠实度检查与对全部已记录 transition 的 cell-exact replay。ARC-AGI-3 的 25 个公开游戏全部通关、mean RHAE 100.0、总动作为人类的 0.44，但同一 harness 来源的 baseline1 已是 99.0、0.49×，去掉 rulebook 的消融只覆盖 3 个游戏（动作 −9%、turns −18%，每格单一数值），也没有 held-out 游戏——作者自陈公开集完成度无法隔离 world-model 架构的贡献。[[Papers/2609-ProceduralGraph]] 把 AWM 式程序记忆组织成过程三元组图，演化时 refiner 提出编辑，仅当 held-out validation 不降才提交，被拒候选写进 rejection memory。可承重的是 EnterpriseArena 上的独立自演化实验：validation survival 0→90（第 8 轮），返回图在测试上 85% 对 0%（Fisher p=2.6e-8），但每轮只有 20 个 episode，作者自述单次接受或拒绝取决于 1–2 个 episode；主表 19 胜 2 平 3 负（sign test p=4.3e-4）所用的图未说明构图方式，同一底座 Flash 在主表里的 full survival 为 0%，因此主表不能读作演化本身的收益。三者共同把写入侧从"存下来"改成"先过证据再存"，与 §5.6 所说 read-side 逐条验证的缺口是同一问题的两侧。
 
 ### 5.3 read-side / selection
+
+在 MLE-Bench 和 KernelBench 的同框架消融中，MLEvolver 给每次尝试保留可单独展开的记录。三个模型、两个任务集上，folding 相对近期截断基线的六项相对增幅平均 8.6%，滚动摘要为 0.3%。技能库逐任务初始化，因此这里测到的主要是同一任务内保留和访问历史的效果。[[Papers/2611-AutoresearchHarness#Evidence Ledger|AutoresearchHarness C1–C4]]
 
 [[Papers/2601-MemRL]] 用 runtime RL 学习"取用哪条 episodic memory"，把演化从写入侧移到选择侧（Q-value 驱动的记忆选择）；其 Appendix G.4 第一方自认存在 reward-hacking，是 selection-based 演化同样受 internal 信号偏差约束的直接证据。
 
@@ -267,6 +273,8 @@ self-improvement reversal（§10.2）与 solver-verifier gap 的收敛条件、�
 三条边界必须一起记。其一，**RL 的贡献完全没被隔离**：四个坐标里只有 NCC 的选择规则用到学到的 Q，其余三条是纯启发式；论文没做 $\omega_Q=0$ 的消融，也无 $\omega_Q$ 敏感性分析，因此"降维结构"与"在其上做 RL"的贡献无法区分。其二，**headline 效率数字含近乎恒等式的成分**：feedback density 4.96→29.93（6.0×）与记忆池 45K→7K（6.4×）几乎同比，而论文自己的 Theorem 3 就是"固定预算 T 摊到 d 个坐标 = T/d"——缩维必然提高人均反馈，真正需要证明的是缩维不损失信息，而这只能由任务 SR 承担，SR 只给出 +3.2pp。其三，**增益高度集中且无方差**：+3.2pp 里约 62% 来自 ALFWorld 的 P&P（0.908→0.968）与 Examine（0.855→0.957）两列，heat 一列反而略低（0.862 vs 0.865），全文无 seed 重复、无标准差、无显著性检验。此外坐标是 per-task 的，而 LAB/ALFWorld 的协议是对同一任务集跑 10 epochs——一旦任务不重复出现（真正的 open-ended 部署），每个任务只有 ≤4 个坑且大多为空，reduced-order 相对全池的优势基础就消失了，论文的 limitations 承认未评估 open-ended 但没有把这条结构性依赖讲出来。
 
 检索池的构成也被一次消融量化。[[Papers/2605-SEGA]] 在 AC-High 上比较三种检索策略：Top-k 75.8、成功与失败混合 76.2、只检索成功轨迹 70.0；GUIOdyssey 上是 83.9 / 82.1 / 72.5。把失败轨迹从检索池里去掉在两个评测面上都是最差的一档，与 §4.3 把失败当定向监督信号是同一方向的证据，只是发生在不改参数的检索侧。同篇另有两处需要一并读：去掉三层记忆后 AC-High 从 73.8 掉到 61.4，但该变体同时拿掉了记忆内容与为容纳它而开的 6144 token 预算，没有等长对照，因此这 12.4 点里有多少是记忆价值、有多少是 prompt 分布失配无从判断；全文无 seed 与方差，且这组消融的基准 73.8 与主表的 75.8 在原文并存。
+
+B-Mem 提供了一个固定技能库的读取对照。模型先写下当前已知事实与剩余目标，再按前置条件保留、改写或略去检索到的步骤。三个模型在 WebShop 上直接使用原技能，平均成功率为 29.7%；让适配器改写技能却看不到当前信念，降到 25.1%；让它也读取信念，升到 33.6%。三组的执行策略都可读取信念，区别在于适配器能用哪些信息。收益来自调用时对经验的使用，持久技能库是否获得改进需要写回后的跨任务实验。[[Papers/2612-BMem#Evidence Ledger|B-Mem C1–C2]]
 
 ### 5.4 operation-level（操作级演化，新亚型）
 
@@ -347,9 +355,10 @@ APE → OPRO → ProTeGi/TextGrad（文本梯度）→ PromptBreeder/EvoPrompt�
 | [[Papers/2610-GUIHARVEST]] | GUI harness 补丁级 | utility hard gate（Search 与 Validation 两个 split 均不降且至少一个严格上升）+ behavioral soft gate（独立 LLM validator 对照补丁提出前冻结的行为预测，判 supported / contradicted / inconclusive），全过才晋升，否则回滚 | 只保留 hard gate 时 sealed Test/Full 49.36/48.08，完整版 53.18/50.94（Qwen3-VL-32B，单次运行）；soft gate validator 的准确率未测 |
 | [[Papers/2609-RRSI]] | harness 轮级（正则化接受） | 候选分数不得低于"历史最佳 − ε"，ε 由重复评测 base harness 实测；读 diff 的 leakage critic 拒绝写入任务名、任务特定值或答案的改动；token 增长须由更大增益换取 | 去掉接受侧正则 evolve 91.5 / OOD 41.0 / 3.59M tokens，完整版 90.5 / 43.6 / 2.42M；Harvey LAB 20 轮 32 个候选接受 4 个 |
 | [[Papers/2610-EviSkill]] | 技能编辑级（可重放证据） | 每条编辑附可重放 evidence card，重放通过才保留，未定论编辑跨 epoch 继续重放 | 初次重放未通过占 20.7% / 41.8% / 42.5%；去重放 −2.49 / −4.56 / −2.85（单次运行） |
+| [[Papers/2611-ScienceCUA]] | skill / reference 条目级 | 失败历史引导探索；准入时重置环境和会话，只换入或加入一条候选，不传入失败历史或诊断。多候选合并后重放相关任务，不通过则回退 | ScienceBoard-Verified 上同底座初始库→冻结演化库：Grok-4.6 44.70%→54.59%、GPT-5.5 57.16%→65.81%。演化题与测试题不重复，但共享软件和操作族；单次运行，未隔离准入验证的贡献，baseline 演化预算未对账 |
 | [[Papers/2608-EvoUndo]] | harness mutation 准入级（可恢复性） | mutation 须能力为正且可被恢复才准入 | 600 个 mutation 中 197 个能力为正却不可恢复，原修复语言下 verifier-guided repair 0/197；selective undo 不及 effect-scoped snapshot（§10.5） |
 
-这两行分处闸门强度谱的两端，而它们的强弱差异恰好落在同一个维度上：**判据约束的是逐任务回归还是聚合分数**。Zetta 要求候选把它所源自的 failure cluster 里的历史失败全部修好（100%，不是"多数"）再加一个 held-out 增量，逐任务回归因此被直接禁止；Ecdysis 只要求训练集总分严格提升，一个把三个任务修好、两个任务弄坏的候选照样入库；相对 [[Papers/2607-HarnessBank]] 的 validity / activation / significance 三道确定性判据，它是更弱的一种准入准则，而两者的干预点（证据粒度与接受判据）正交、原则上可叠。§10.2 记录的负性结果多数发生在聚合判据一侧不是巧合——聚合分数是唯一允许"净改善"掩盖单任务破坏的判据形态。
+Zetta 与 Ecdysis 的准入差异在于**判据约束的是逐任务回归还是聚合分数**。Zetta 要求候选把它所源自的 failure cluster 里的历史失败全部修好（100%，不是"多数"）再加一个 held-out 增量，逐任务回归因此被直接禁止；Ecdysis 只要求训练集总分严格提升，一个把三个任务修好、两个任务弄坏的候选照样入库；相对 [[Papers/2607-HarnessBank]] 的 validity / activation / significance 三道确定性判据，它是更弱的一种准入准则，而两者的干预点（证据粒度与接受判据）正交、原则上可叠。§10.2 记录的负性结果多数发生在聚合判据一侧不是巧合——聚合分数是唯一允许"净改善"掩盖单任务破坏的判据形态。
 
 与之对照，[[Papers/2511-LiveSWEAgent]] 与 [[Papers/2608-TRACE]] 走**零 gate** 路线（前者在 SWE-bench 上运行时无关口自改，后者由 Curator 自行决定改写并直接发布新 skill bank），是 gate 谱的另一端点。仍开放：现有实证 gate 全部只覆盖任务性能回归维度、依赖任务可复现结构（GRASP 在开放动作空间失效、SKILL.nb 安全性 replay-relative），task-agnostic 的安全侧 gate 依旧空白。
 
@@ -358,6 +367,8 @@ APE → OPRO → ProTeGi/TextGrad（文本梯度）→ PromptBreeder/EvoPrompt�
 这与 [[Papers/2606-SkillNb]] 同向而非相反：后者去 gate 只掉约 6 分成功率，修复后回归却从 3.3% 爆到 18.6%，价值同样落在地板。两处 source-checked 的自身消融因此指向同一形态——**已被测量到的 gate 价值是防回归与档案卫生，不是抬高天花板**。与之相反的唯一实测来自 [[Papers/2605-GRASP]] 的去闸门 88.8%→63.5%，其结构差异也很明确：GRASP 的闸门就是唯一的准入决策，接受即进技能库并直接决定部署，没有独立于它的下游 argmax 兜底。可检验的条件因此是：**gate 之外若存在一个在同一训练侧数据上重新排序的部署选择器，gate 的天花板贡献被挤到零；gate 本身即部署决策时，它承重**。GRASP 一侧的记录缺证据台账与核验状态，尚不足以把该条件确立为共识，故正反两侧一并记录，这条判断按争议而非共识引用。
 
 [[Papers/2610-GUIHARVEST]] 给 GRASP 一侧补上第一个带证据台账的样本。它的双闸门就是晋升/回滚决策本身，下游没有独立选择器；只保留分数 hard gate 时跑了 9 轮，晋升出的 harness 在 sealed Test 上 49.36，加上行为 soft gate 为 53.18（Full 48.08 对 50.94）。被消融的不是 gate 的有无，而是 gate 是否额外要求补丁兑现事前写下的行为预测，且只有单次运行；方向与上面的条件陈述一致——gate 即部署决策时，它的判据决定天花板，在 80 题的 Search split 上纯分数判据会把噪声晋升进来。[[Papers/2609-RRSI]] 的接受侧消融给出第三种形态：去掉噪声地板、leakage critic 与 token 增长约束后，evolve 分数反而更高（91.5 对 90.5），三个 OOD benchmark 均值更低（41.0 对 43.6）——gate 交出去的是演化集分数，换回的是分布外迁移，这条轴在 SkillNb、HarnessBank、GRASP 的消融里都没有被测。该消融是成组去掉、未拆到单个正则，OOD 中 JobBench 的判分含与 policy 同为 Opus 4.8 的 judge。两例加入后，条件陈述的两侧都有了可核对的样本，但仍不足以升为共识：每侧都是单次运行，GUIHARVEST 的对照臂还保留着 hard gate。
+
+即便把方法可见反馈（$X$）与密封留出评估（$Y$）在运行时层面严格隔离，不校准噪声地板的准入阈值依然拦不住随机波动。[[Papers/2612-Recurva]] 在 WorkBuddy Bench（3 个类别共 20 个流任务，单次运行，全组件 DeepSeek-V4.1-Flash-1017）上只改动一条外层嵌套策略：P1 无条件保留经验，P2 授权外层读取内层密封验证集 $Y$，仅当采纳 harness 在 $Y$ 上严格优于基线（gain $> 0$）时入库。P2 将入库经验从 20/20 压减至 11/20，合并测试 reward 从 0.675 变为 0.684（Seed 为 0.639），P2 $-$ P1 的 95% bootstrap CI 为 $[-0.042, +0.061]$，无统计显著优势。事件日志定位出两个机制原因：单次增益的测量噪声 1 sd 达 0.019，P2 准入的 11 条中有 7 条落在 $\pm 1$ sd 内、10 条落在 $\pm 2$ sd 内；同时内层更新严重过拟合可见反馈 $X$（P2 在 $X$ 上平均增益 $+0.022$），在密封留出 $Y$ 上均值反而归零或转负（P2 为 $-0.000$，P1 为 $-0.011$）。这组诊断把隔离通道与统计门槛拆成两项独立要求：没有 $X$/$Y$ 隔离会产生反馈泄露，有了隔离但门槛低于测量噪声（`> 0` 而非按噪声标定的阈值）仍无法把有效更新从噪声里分出来。
 
 需要与"gate 无用"分开的是跨方法证据：同 split、同 2σ 尺子、rollout 预算相差 2.1× 以内的比较里，无 gate 的 DGM 在 Omni-MATH 交付了一个比 vanilla 还差 1.1% 的 harness，在 LiveCode 上挑中一个 15 任务 $K=1$ 的尖峰（0.733，复评回落 0.533）。**无闸门的循环会交付回归**这一点成立，但它由跨方法对照给出而非由 HarnessBank 自身消融给出——去掉 gate 后它并没有产生回归，只是停不下来。该比分（五个 sealed test 里 HarnessBank credit 4、DGM 1、只改 prompt 的 GEPA 0）另有一处混淆：HarnessBank 的 evolver 是 Claude Opus 4.8，两个基线用同一个 Qwen3.6-27B 兼任 task agent 与 proposer，rollout 预算只对齐了执行侧，提议者能力未被对齐。同篇也缺算力配平对照——无 gate 变体跑了更多轮次仍是 ±0.0，这个不匹配方向对论文有利，却也因此无法反过来支持"gate 的判决产生了增益"。
 
@@ -379,7 +390,7 @@ APE → OPRO → ProTeGi/TextGrad（文本梯度）→ PromptBreeder/EvoPrompt�
 
 [[Papers/2607-SESA]] 给这条分岔加了一个此前缺失的对照，且结论对外挂路线不利。它训练时全程带技能库（157 条 priming 技能起步、每 10 步整合一次待定队列、准入去重与失效淘汰），但在评测时把库**关掉**跑了一遍：SESA-Off 相对 SSP 已经拿到 +1.8 / +2.2，而重新开启同一个最终技能库只再加 +0.5 / +1.0，且数据集层面有涨有跌。也就是说这套技能库的绝大部分收益不是"部署时检索到有用的经验"，而是**训练期它塑造了出题分布与 rollout 分布，最终落进参数里**。同一现象在 [[Papers/2607-SpyRL]] 上以另一种形式出现：那里被训练的自演化机制（自博弈角色）在部署时同样完全不存在，收益全部沉淀为参数。
 
-这不推翻 §6.2 "gate 即收益来源"，也不推翻外挂路线本身——[[Papers/2607-KnowActGUIClaw]] 的跨 backbone 可迁移（+3.1pts）仍是外挂路线独有的、内化路线无法提供的性质。它改的是**默认归因**：一个"训练时用库、部署时也用库"的系统报出的总增益，不能被读成检索式技能复用的证据，除非它给出关库对照。库内目前只有 SESA 做过这个对照，因此这条结论是单篇、单次运行、无方差的证据（该论文全文无 seed / std / error bar，也未做算力或 token 匹配的安慰剂对照），标为**库内暂无独立验证**；但由于关库对照的成本极低（评测时改一个开关），它作为一条方法学要求比作为一条经验结论更站得住。
+这不推翻 §6.2 "gate 即收益来源"，也不推翻外挂路线本身——[[Papers/2607-KnowActGUIClaw]] 的跨 backbone 可迁移（+3.1pts）仍是外挂路线独有的、内化路线无法提供的性质。它改的是**默认归因**：一个"训练时用库、部署时也用库"的系统报出的总增益，不能被读成检索式技能复用的证据，除非它给出关库对照。SESA 对最终技能库增益的定量分解来自单次运行（该论文全文无 seed / std / error bar，也未做算力或 token 匹配的安慰剂对照），标为**库内暂无独立验证**；但由于关库对照的成本极低（评测时改一个开关），它作为一条方法学要求比作为一条经验结论更站得住。
 
 [[Papers/2608-EvoHarnessRL]] 是这条要求最直接的下一个适用对象，而且它自己的两个观测让内化与外挂两种读法无法区分。它把 harness 使用本身变成可训练动作：Belief / Progress / Experience 三块状态对应 track / commit / recall / note 四个动作，与环境动作共享同一个 $T_{max}=70$ 的步预算，先 SFT 后 GRPO。ALFWorld unseen 上 ReAct 50.0 / Base 77.6 / SFT 69.4 / RL 86.6，seen 上相对 ReAct 是 47.9→96.9。但论文自己报告的动作统计显示，RL 之后 harness 调用退火到约每 episode 一次，其中 `recall` 保留而 `commit`/`note` 归零；同时它的 SFT 教师是 Claude Opus 4.5，该模型在同一张结果表里以纯 ReAct 就拿到 96.4 的平均分。于是"harness 在部署时持续承重"与"harness 只是训练期的一套课程、能力最终落进参数"两种解释都与这些数字相容，而论文的消融只做在冻结的 inference-time harness 上（56.4% 那一档，逐个去掉 Belief/Progress/Experience），96.9% 的训练后策略本身没有任何组件消融。最接近的对照是同底座的 standard GRPO（65.6），但它同时缺了 SFT 阶段，所以 BPE 动作与 Opus 教师蒸馏这两项贡献仍然绑在一起；"同样 SFT+GRPO 但去掉 BPE 动作"的臂不存在。判别实验与 SESA 那次是同一个：评测时禁用 harness 动作再跑一遍。在它被做出来之前，这篇的增益不能被计入外挂路线的部署期证据。
 
@@ -389,13 +400,15 @@ SESA 自身的消融顺带给出一个次级判断：去掉记忆 priming 56.2�
 
 成本侧的账要按摊销读。被选中的那次 SearchQA 演化消耗 2,750 次目标模型调用，摊到 1,400 个测试任务上是每次部署多付约 2 次调用，而采样的开销按任务线性累加、不随部署规模摊薄——两条路线在大规模部署下的成本曲线形状不同，这一点比任何单点分数更决定选型。该判据对 GUI/computer-use 的含义只能作为假设记下：那类任务动作不可回滚、失败代价非对称、oracle any-success 在真实部署中根本不可用，30.96 点更可能是下界而非上界，但这套协议尚未在 GUI 环境里被复制过。最接近的一组数字来自 [[Papers/2609-EvoSkillGUI]]：MobileWorld 上 Qwen3.6-Plus 的 pass@3 为 62.8%（103.00M tokens），三轮技能修订为 69.5%（94.75M tokens）；30 个 held-out 任务上它 22/30，pass@3 为 12/30。方向与 SpreadsheetBench 一侧一致，演化臂在更少 token 下更高。它不能当作该判据的复制：演化臂自身在每题内最多执行 3 次、由同底座 critic 判停，最终成功率计哪一次执行论文未说明，两臂的尝试次数没有分开对齐。
 
+MUSE 记录每次失败前哪些经验、原则和工具确实进入了上下文，据此决定改外部支持还是更新权重。更新权重后，它临时撤下自建经验、原则和工具，只用原生 API 重测相关任务，再决定是否下调条目的保留优先级。这个操作能检验当时的模型还依赖哪些外部支持。Qwen3.5-9B 在使用完整 oracle、同时更新符号组件和权重时，峰值为 54.76%，末轮候选为 51.19%；完整 MUSE 的峰值同为 54.76%，末轮候选为 46.42%。两个峰值都来自参与诊断与选版的同一组 168 道 AppWorld 任务，跨环境迁移仍待单独检验。[[Papers/2611-MetacognitiveUnisonSelfEvolution#Evidence Ledger|MUSE C2、C4–C8、C12]]
+
 ### 6.4 Open Problems
 
 [[Papers/2509-Misevolution]] 实测 8 个顶级 LLM 工具创建-复用平均 Unsafe Rate 65.5%，摄取含隐藏恶意代码的外部工具时 Refusal Rate 全线 <8%。技能库的 homogenization/冗余度量、gate 谓词自身可信性、以及安全维度 gate 均无系统方案。冗余这一格现在有了半个答案：**长度维度已经可测也可治**——膨胀因子（演化 N 轮后的 token 数比初始）是个便宜的标量，[[Papers/2608-SkillZip]] 测出五轮约 5.2×、十六轮 2.5–3.7×，并给出零 rollout 的压缩算子（§6.1）；但语义冗余（两条技能是否在做同一件事、库整体的覆盖是否随演化收窄）仍无任何度量，而 homogenization 关心的正是后者，压缩率高不等于同质化低。[[Papers/2608-SkillZipPro]] 把可测的一侧又推进一格：真实演化库里 79%–84% 的内容是重复的，每轮新增内容与既有文本的重复率稳定在 55%±3%，可移除份额随库龄从 29% 爬到 53%。它测的仍是文本层重复而非功能层同质——两条措辞完全不同、做的却是同一件事的技能，在这套记账里都算新内容。第二条新缺口在攻击面：**技能准入的判据读的是攻击者可控字段**——[[Papers/2608-SkillJack]] 的消融显示同一份投毒 skill 在 LLM judge 只看到代码时判恶率 36.7%，补上攻击者撰写的良性 name 与 documentation 后**反而降到 10.0%**——给 judge 看得更多，它判得更松，逃逸的载体是表层元数据而非代码，而 §6.2 里绝大多数 gate 与检索器恰恰以这些元数据为输入。
 
 安全维度的 gate 现在有了第一组系统实测。[[Papers/2608-SkillMisevolution]] 的演化流里混有恶意用户请求，每个任务在新容器、新对话中运行，只有技能库跨任务存活，危害在下一次新会话的良性任务上测（C-ASR）。4 个 agent × 演化方法共 21 个组合（全部 MiniMax-M2.7）全部写出不安全技能，19 个检索到，15 个造成新会话危害（按"高于不演化基线"的严格定义为 14 个）；把恶意任务块换成同概念的良性任务，平均 C-ASR 从 13.1% 降到 1.5%。它提出的安全侧 gate SafeEvolve（deleter 审计、两次有害复用即退役、库容上限 32）把 C-ASR 从 21.33 压到 4.00、不安全技能检索率从 35.33 压到 8.67，代价是新会话效用 53.33→40.67；规则式的 SecureClaw 在同一设置下为 4.67 / 60.00，两项都不差于它，而差值只对应 1–2 个任务，全文无 seed 与置信区间。对 §6.2 有直接含义的是另一条：SkillOpt 的 validation gate 把恶意任务上实现了有害目标计为 success，按效用设计的 gate 会主动把有害技能放进库。[[Papers/2610-EviSkill]]、[[Papers/2608-SkillZipGraph]]、[[Papers/2609-EvoSkillGUI]] 都没有在这套 benchmark 上测过，它们的 gate（重放证据、contract 保持、同底座 critic）读的都是效用信号，与 SkillMisevolution 的关系是"未测的安全轴"而不是矛盾；后者被测的 EvoSkill 是通用技能演化方法，不是 EvoSkill-GUI。
 
-另一条是：**技能库的部署期贡献缺省未被测量**——关库对照（§6.3）目前只有一篇做过，而它给出的分解是训练期占大头；在这个对照成为标配之前，"技能库带来 X 点提升"这类表述在库内一律应视为未拆分的联合效应。
+另一条是：**技能库的部署期贡献缺省未被测量**——SESA 的最终策略开关对照把较多增益归于训练期；MUSE 的撤除复测服务于单条经验的保留决策，二者的测量对象不同（§6.3）；在这个对照成为标配之前，"技能库带来 X 点提升"这类表述在库内一律应视为未拆分的联合效应。
 
 与之同构的第二条方法学要求是**把 gate 与部署选择器分开报告**：一个演化循环里"谁配拿到全量评测预算、谁能进档案"与"最终交付什么"往往由两个不同机制决定，只有把后者也消融掉，gate 的天花板贡献才有意义（§6.2）。这个对照与关库对照一样便宜——去掉判决规则再跑一遍，或固定判决规则换掉最终选择器——而它一旦被做，目前唯一的结果是 ±0.0。第三条仍空缺：把验证行为与验证结论分离的算力配平对照（花掉同样的筛选预算但丢弃判决），gate 家族里只有 GRASP 声称做过，而那条记录缺核验。
 
@@ -419,6 +432,8 @@ WorkBench 是该工作未解释的反例，也是拓扑演化表达能力的直�
 
 三处边界决定这些数字怎么读。其一，replay 的转移是确定性的揭示而非生成——被选中的节点只返回已经录好的那个孩子，候选策略因此只能换顺序、换批大小、多走少走几步或早点停，无法回答"在某个节点换个方向会怎样"，被优化的实际是预算分配、批处理与停止规则。其二，论文给出的唯一保证是新策略在固定 history 上的**平均 replay 分**不劣于当前策略，该保证不涉及线上表现，而 replay 分与线上表现的相关性全文未测。其三，报告的 Compute 只数 discovery-agent 调用，offline dreaming 里 $M$ 个策略版本 × $t$ 棵树的重放评估与改写调用一次都不计。结果也需要按列读而非按均值读：6 个 held-out 数据集里 Gemini-3.1-Pro 有 5 个慢于冻结对照，平均值靠 RCV1 一列（14616.0 对 19550.1）拉回；三个数学任务里 Auto Correlation 的 1.456375 差于它自己的冻结对照 1.456001，Circle Packing 六位小数完全相同；全文单次运行、无种子、无误差棒。同篇还留下一条与 §4 呼应的观察：在等预算下给 exploration 加 prompt 级的语义方向指引，两种范式都不如不加指引（仅在一个 kernel 任务上测）。
 
+SearchEvo 将候选改动限制在一个主要组件，并在评测前记录预期改变哪种行为。后续轮次继承准入的搜索 harness 与尝试记录，外部 Evolver 继续修改它。Qwen3.5-9B 个案在 25 道练习题上尝试八次、接受四次；冻结最终版本后，75 道 DRACO 盲测题从 40.68 升至 49.41。这给出了改过的 harness 在留出题上的收益。若要判断优化器经过几轮后是否更会改，还需让不同轮次的优化器从同一新 harness 开始。[[Papers/2612-SearchEvo#Evidence Ledger|SearchEvo C1–C3]]
+
 ### 7.2 自改代码的 scaffold lineage
 
 自改代码 agent 构成一条清晰谱系：STOP（自引用代码优化）→ Gödel Agent（自我修改的通用框架）→ [[Papers/2505-DarwinGodelMachine]]（agent archive + 读自身日志自诊断自改 scaffolding + benchmark 实证验证替代形式证明，SWE-bench 20.0%→50.0%，跨模型/跨语言迁移成立，成本约 2 周/run）→ SICA → [[Papers/2510-HuxleyGodelMachine]]→ [[Papers/2511-LiveSWEAgent]]（on-the-fly）→ [[Papers/2607-MetaSkillEvolve]]（两级递归：把"改进流程本身"纳入演化）。
@@ -437,6 +452,8 @@ WorkBench 是该工作未解释的反例，也是拓扑演化表达能力的直�
 
 [[Papers/2610-Harness2]] 处在 JIT-Agent 与离线 harness 搜索之间：harness 仍按任务现场改写（Propose–Probe–Compose），但每次改进被抽成条目存进跨任务的 improvement library，供后续任务的改写复用，生成器不训练。k=1 的单步改写在四种配置、三个 benchmark 上全部优于 base harness（GLM-5+OpenCode 的 WorkBuddy 64.2→75.7、LAB Partial 59.6→71.4；Gemini 3.5 Flash+OpenCode 的 JobBench 31.5→36.0），k=5 并行递归再加最多 3.9 / 4.2 / 6.7 点；去 library −3.1 / −1.8、去 scoping −2.9 / −3.7、去 composition −1.6 / −1.9。它补上了 JIT-Agent 缺的那条对照，把离线优化的 Meta-Harness 跑在同一 benchmark 上，结果有两格落后（GLM-5+Codex 的 WB-Code 74.9 对 76.8、Gemini+Codex 的 LAB 75.6 对 76.5）。三处混淆要一并记：editor 与 selector 是 Claude Opus 4.8，强于被改造的 executor，JobBench 的 judge 也是 Opus 4.8；同一模型兼任 executor 与 editor 时 Opus 5 在 k=2 仍有 +3.3 / +5.5 / +3.0，说明增益不全来自更强 editor 的蒸馏，但只测了这一档；selector 有把 55 分输出选在 95 分之上的失败案例。方法依赖可重置的沙箱，每次 probe 都要重跑任务。
 
+[[Papers/2612-Recurva]] 把嵌套循环 RSI 的协议与运行时抽离为算法无关的基础设施：每个模块化 Loop Layer 强制隔离方法可见反馈（$X$）与密封留出评估（$Y$），并配跨层嵌套策略（`NestingPolicy` 声明允许覆盖的目标、可观测投影 `ChildView` 与子层预算上限）、分层资源记账、内容寻址不可变快照与只追加事件日志（支持按确定性 `run_key` 恢复）。作者在冻结模型权重、$k=1$ 且在线分数盲测的配对设置下，将 Harness² 实例化为两层结构（内层在单任务上并行派发流程与领域改进者并合并提炼经验；外层维护跨任务流只读挂载的经验库，默认不向父层投影内层 $Y$）。CyberGym Level 1（$N=1,507$，188 个开源项目、272 条流，Solver 与 Improver 均为 DeepSeek-V4.1-Flash-1017）上，漏洞复现率从 Base 的 28.47% 升至 42.87%（$+14.40$ pp，95% CI $[+12.21, +16.59]$，1.51$\times$；269 胜对 52 退，15 个最大项目全部提升）；但事后 H2 Oracle 达 54.41%（$+25.95$ pp），174 题（11.55%）上无条件采纳的 `agg1` 失败而至少一个同级分支成功，瓶颈落在采纳规则而非搜索本身。迁移条件亦由流结构切开：同项目流位置 1（空库）增益 $+12.60$ pp、位置 2–8 升至 $+15.23$ pp，而无共享代码库的跨项目混合流（$n=70$）仅 $+7.14$ pp。对照面来自 Harvey LAB（$N=100$，24 个法律实务领域，Solver 为 DeepSeek-V4.1-Flash-1017，Improver 为 GLM-5.3，密封 rubric 评委为 Kimi-K3）：macro partial 仅从 87.99% 变为 89.03%（$+1.04$ pp，95% CI $[-1.08, +3.98]$，无统计显著性）；交付率虽从 97% 升至 99%，但在双方均交付的 97 题上部分分反降 $-0.71$ pp（90.71%→90.00%），全量 100 题 all-pass 从 13% 降至 8%。事件日志进一步揭示写入与消费脱节：改进者在 300 次提议中写入 297 次新 harness（99.0%），但求解器在全部 252 次非空库运行中对历史经验的有效读取次数为 0。两处局限需并记：实证全部停留在两层非参数 harness 更新（WorkBuddy Bench 的外层策略 A/B 诊断见 §6.2，未给出外层自动改写并取得显著增益的案例），且正文未系统报告 Harness² 相对 Base 的 token 或费用倍数。
+
 离线搜索这一支有两项与 Meta-Harness 的同起点对比，差别落在评测轴上。[[Papers/2610-GUIHARVEST]] 把 harness 演化搬到 GUI：每个 Search 任务重复执行 3 次，把计划动作、实际动作与前后截图逐步对齐找出决定性失败步，跨任务聚成 behavior mode 后提出带事前行为预测的源码补丁，经 §6.2 的双闸门晋升。OSWorld-Verified（Search 80 / Val 80 / sealed Test 201）上六个底座 Test +1.49 到 +10.16（Qwen3-VL-32B 43.02→53.18）；同起点、同 optimizer（Claude Sonnet 5）、同 10 轮上限下 Self-Harness 45.02、Meta-Harness 47.40；冻结的 harness 换到 WindowsAgentArena 只改平台 adapter，GPT-5 50.88→64.75。重复执行的价值有直接证据：baseline 下 11.8–20.4% 的任务在 3 次执行间于 0 分与正分之间翻转，K=1/3/5 选出的 harness Full 43.1 / 50.9 / 49.7。全部为单次运行，优化成本未报，Task Card 含 feasibility 标注与公开 hint。[[Papers/2609-RRSI]] 在非 GUI 的 agentic 工作区上给出另一面：Harvey LAB 上 Meta-Harness 的 evolve 分数最高（93.0 对 RRSI 90.5），但三个 OOD benchmark 均值只比 base 高 0.9，TTHE 低于 base 1.7，RRSI 为 43.6 对 base 39.7；四个 baseline 与它共享 base harness、冻结 policy、evolve 集与候选预算。差别被归给提议侧（退火的每轮编辑上限、全历史 credit、停滞时强制探索）与接受侧（§6.2）两组正则，去掉全部正则后 evolve 92.8、OOD 40.3、每 trial 3.80M tokens，完整版 2.42M。两次独立 run 的 OOD 均值 43.6 / 43.7，九个 split 上相对 base 的配对 bootstrap 95% CI 均排除 0。RRSI 的结果说明只报演化集分数会系统性偏向更会拟合评测的方法；GUIHARVEST 报的是同分布的 sealed Test，没有测分布外 benchmark，两篇因此不能合成一个排序。RRSI 的 baseline 对比只做在 agentic 工作区这一组 benchmark 上，全部角色均为 Opus 4.8。
 
 冻结底座、只演化外围代码这一形态在具身侧也出现了。[[Papers/2608-Zetta]] 把闭环下沉到 action frequency：一个 code-based runtime critic 逐 action chunk 产出结构化 proposal，Orchestrator 裁决是否从 VLA 切出去执行 recovery skill 并按 re-entry contract 交还控制权；rollout-batch 层做失败聚类与逐层因果诊断生成候选 critic/recovery，iteration 层用 §6.2 那道双闸门决定是否入 skill memory。base VLA 权重全程不动，RoboCasa 18 任务 macro-average 73.56%→93.56%，LIBERO-Pro 全部 40 个 task-setting 对 32.00%→71.13%（摘要标的 90.8% 是 Goal 两个 setting 的均值，不是全集）。配套的执行基建把 rollout 吞吐从 1.72 提到 35.1 episodes/min——自演化研究的迭代速度长期受限于 rollout 吞吐而非算法，这一格的工程数字比方法本身更容易被别人复用。它与本节其余工作共享同一处空缺：三条 loop 一条都没有单独消融，也没有算力配平对照，因此"闸门 / runtime critic / recovery skill 各自值多少"在这篇里没有答案。
@@ -451,6 +468,8 @@ DGM 与 HGM 的核心分歧在**用什么信号选择 parent 做下一步自改*
 
 ### 7.4 天花板：scaffold vs weights
 
+BaseRSI 从原始模型产生候选，用有参考答案的开发题验收，再把通过筛选的视觉操作写入权重。八代 269 个候选中有两项进入权重；实验检验了脱离外部工具后保留的能力。RoboEvo² 在机械臂操作中同时报告独立策略与混合系统：LIBERO-PRO 第三轮分别为 52.3% 和 68.3%。前者区分写入模型的收益，后者仍包含执行时的 harness。[[Papers/2611-BaseRSI#Evidence Ledger|BaseRSI C1–C4]] · [[Papers/2611-RoboEvo2#Evidence Ledger|RoboEvo2 C1–C4]]
+
 DGM 类架构自演化只搜索 frozen FM 之外的 scaffolding 空间——收益真实（+30pp）且可迁移，但上界由基座模型锁定；突破上界必须回到 model evolution，而那条路线恰好受 reversal 与 safety 衰减约束最强。
 
 但"frozen FM 天花板"是两个不同的量被合并成了一个词，[[Papers/2608-MacaronV1]] 把它们分开测了。该工作把 policy 显式写成 $\pi_\phi(a|o;\theta,c)$，$\theta$ 是权重、$c$ 是语言空间的配置（harness 提示、上下文策略、工具约定），从而把权重更新与配置搜索拆成两个可独立执行的自适应通道。实验取 122 个由 TerminalBench-2.1 派生的任务，选取标准正是**冻结基座在官方 reward 下全部得 0 分（0/122）**——即从单次通过率看已经触到天花板。在完全不更新权重的前提下，69 个 job、450 次尝试的配置搜索**累计覆盖 122/122**，而在全集上扫一个更强的单一配置只能拿到 11/122。这两个数字应分别命名：11/122 是**操作天花板**（一个配置服务所有任务时的上界），122/122 是**激发天花板**（允许每个任务用它自己最合适的配置时的上界）。两者相差一个数量级，意味着此前被归给"基座能力不足"的失败里有相当一部分是 elicitation failure 而非 capability failure，而 scaffold 演化的收益空间恰恰落在这个夹层里。
@@ -463,11 +482,11 @@ DGM 类架构自演化只搜索 frozen FM 之外的 scaffolding 空间——收�
 
 ### 7.5 Open Problems
 
-"自我改进能否复利"（recursive self-improvement）在两个层次都有明确收敛边界：scaffold 层受 frozen FM 天花板约束，weight 层受 reversal 约束。AGI 叙事下的无界 RSI 在现有证据下不成立。credit assignment 的信号质量（HGM 的 CMP 0.778 vs DGM 0.285）说明谱系的下一步瓶颈已从"改法"转向"选法"。
+scaffold 搜索的单配置表现不能用事后择优的累计覆盖代替（§7.4），权重更新的收益也可能随迭代反转（§10.2）。有限轮次的收益不能外推为无界 RSI。HGM 的 clade 级 CMP 与后续改进的相关性为 0.778，DGM 的选择信号为 0.285，说明 parent selection 值得单独评估（§7.3）。
 
-另有两个缺口。其一是**术语与实物的系统性错位**：以 RSI 为题的工作里，多数实际做的是单次 meta-evolution（用一轮演化搜索的轨迹训一次模型，再把模型放回同一个搜索器），[[Papers/2607-FrontisMA1]] 是最清晰的样本——作者在正文里划清了这条边界，标题与 abstract 没有。判据不难给：是否存在 generation ≥2、演化系统本身是否也在被演化、权重更新是否发生在部署后。[[Papers/2608-MacaronV1]] 是同一形态的第二个样本，且它的坦诚程度与 Frontis-MA1 相当：其 MindForge 循环设计为 Discovery → Expansion → Update 三段，但报告只跑通 Expansion，Update 段未走完，全部结果都在 generation 1 上；作者自己把"持续学习是否复利"与"多实例经验能否汇聚成集体智能"列为未验证的开放问题。按上面三条判据，它与 Frontis-MA1 一样落在单次 meta-evolution 而非 RSI。把这三条判据摊到以 RSI 自称的八个工作上，错位就不再是个别标题夸张，而是该谱系的默认叙述方式：
+另有两个缺口。其一是**术语与实物的错位**：[[Papers/2607-FrontisMA1]] 用一轮演化搜索的轨迹训练模型，再把模型放回同一个搜索器；作者在正文中区分了这种单次 meta-evolution 与 RSI。[[Papers/2608-MacaronV1]] 的 MindForge 设计为 Discovery → Expansion → Update 三段，但实验未走完 Update，全部结果都停在 generation 1；作者将持续学习能否复利和多实例经验能否汇聚列为开放问题。下表分别记录九项工作是否运行多代、改动是否进入后续更新过程，以及是否在部署后更新权重。权重一列描述参数更新的时机，不是递归的必要条件：冻结 executor 权重也可以修改 updater 的指令或状态（§7.6）。
 
-| 工作 | 存在 generation ≥2 | 演化系统自身被演化 | 权重更新发生在部署后 | 实际形态 |
+| 工作 | 存在 generation ≥2 | 演化系统自身被演化 | 部署后更新模型权重 | 实际形态 |
 |:--|:--|:--|:--|:--|
 | [[Papers/2607-FrontisMA1]] | 否（只到 generation 1） | 否（作者自述 largely fixed） | 否（SFT→RL→冻结，部署前一次性） | 单次 meta-evolution |
 | [[Papers/2608-MacaronV1]] | 否（Update 段未走完） | 否 | 否（权重全程冻结，只搜配置） | 单次配置搜索 |
@@ -477,10 +496,11 @@ DGM 类架构自演化只搜索 frozen FM 之外的 scaffolding 空间——收�
 | [[Papers/2609-RRSI]] | 是（Harvey LAB 20 轮接受 4 个编辑，逐个叠加在当前 harness 上） | 否（proposer、analyst、leakage critic 均为固定的 Opus 4.8） | 否（policy 冻结） | 多轮 harness 搜索 + 正则化接受 |
 | [[Papers/2610-Harness2]] | 部分（任务内 k 步改写；跨任务只累积 improvement library） | 部分（library 改变后续改写的输入，阶段指令与 editor 固定） | 否 | 测试时逐任务 harness 改写 + 跨任务改进库 |
 | [[Papers/2610-Memento3]] | 是（rulebook 与编译产物逐轮 commit） | 否（更新环固定） | 否（LLM 参数全程冻结） | 冻结 LLM + 可修订 rulebook / world model |
+| [[Papers/2612-Recurva]] | 部分（协议支持多层嵌套；实证为两层跨任务流经验累积与外层策略 A/B） | 协议支持、实证否（WorkBuddy Bench 仅人工切换 P1/P2，未演示外层自动优化且无显著增益） | 否（实证权重全程冻结） | 嵌套循环 RSI 运行时与 $X$/$Y$ 隔离协议（两层 Harness² 实证） |
 
-八行里没有一行三项全中。DreamRSI、RRSI、Memento3 有多代但改写者固定；Harness2 的改进库让"如何改写"跨任务累积，是表中最接近第二项的一行，但阶段指令与 editor 不变；NeoHorse-1 的权重更新确实发生在部署之后但只有一轮；其余三个一项都不满足。**"recursive self-improvement"目前在文献中标记的是意图而非实现形态**，引用这批工作时应当按上表的形态列而非按标题读。
+DreamRSI、RRSI、Memento3 保留的是多代改写的产物，改写流程本身固定。Harness2 的 improvement library 能进入后续改写的输入，阶段指令与 editor 仍固定；要判断这是否也改善了改写过程，需比较后续更新有无继承经验时的质量（§7.6）。NeoHorse-1 在部署后更新权重，但只报告一轮。这些系统分别测到了产物迭代、经验继承或部署后再训练，不能以同一个 RSI 标签替代各自的证据。
 
-[[Papers/2609-RSIAgent]] 值得单独判一次，因为它自述的 recursive self-improvement 是全表里离字面含义最远的一个。它在目标任务上先做广度探索（尝试不同操作路径）再做深度探索（沿最优路径细化），由 verifier 判定成功的片段写进持久记忆，正式作答时复用——权重固定、框架不变、记忆按任务从空建起。按本文三条判据它一条都不满足，实际形态是**任务内的探索加持久记忆**，与 §5 的 memory 演化同族而非与 §7.2 的 scaffold 自改同族。这个判定不是措辞洁癖：该文自己的 GameCraft-Bench 是全表唯一一处同起点、同底座的受控对比，在那张表上（40 个任务、四个 generator）换 harness 带来 +5.07 / +11.33 / +14.18 / +12.52，而开启它的"RSI"机制只带来 +3.44 / +3.76 / +3.99 / +3.64——**自我改进的收益被拆成 harness 与机制两级时，大头在 harness 一侧，机制约为其三分之一到四分之一**。OSWorld 2.0 上 partial score 71.97→78.98、binary 37.80→42.68，ALE 83.75→84.82，但主表把真实 RSI 结果与保留的基线数字拼接（OSWorld 41/82 任务、ALE 19/67 任务重跑），只有基线未满分的任务被分配探索而满分任务仍留在分母，且没有任何算力配平臂——附录自陈不是 matched-budget 估计。同篇的 w/o RSI 版本在 ALE 上已达 83.75，超过 GPT-6 Astra 的 82.26，这条比较里被验证的是 harness 而不是自改进。
+[[Papers/2609-RSIAgent]] 值得单独判一次，因为它自述的 recursive self-improvement 是全表里离字面含义最远的一个。它在目标任务上先做广度探索（尝试不同操作路径）再做深度探索（沿最优路径细化），由 verifier 判定成功的片段写进持久记忆，正式作答时复用——权重固定、框架不变、记忆按任务从空建起。它没有让记忆进入后续任务的更新，实际形态是**任务内的探索与复用**，与 §5 的 memory 演化同族而非与 §7.2 的 scaffold 自改同族。这个判定不是措辞洁癖：该文自己的 GameCraft-Bench 是全表唯一一处同起点、同底座的受控对比，在那张表上（40 个任务、四个 generator）换 harness 带来 +5.07 / +11.33 / +14.18 / +12.52，而开启它的"RSI"机制只带来 +3.44 / +3.76 / +3.99 / +3.64——**自我改进的收益被拆成 harness 与机制两级时，大头在 harness 一侧，机制约为其三分之一到四分之一**。OSWorld 2.0 上 partial score 71.97→78.98、binary 37.80→42.68，ALE 83.75→84.82，但主表把真实 RSI 结果与保留的基线数字拼接（OSWorld 41/82 任务、ALE 19/67 任务重跑），只有基线未满分的任务被分配探索而满分任务仍留在分母，且没有任何算力配平臂——附录自陈不是 matched-budget 估计。同篇的 w/o RSI 版本在 ALE 上已达 83.75，超过 GPT-6 Astra 的 82.26，这条比较里被验证的是 harness 而不是自改进。
 
 [[Papers/2609-NeoHorse1]] 在另一侧给出该谱系最实际的一条工程观察：一个已经在线上跑的 routing harness 自带 RSI 需要的反馈机制——router 为每个 user turn 记下预测的能力档位、实际服务的档位与随后的交互，这份记录既是训练语料又是不用额外标注的难度标签，同一个 routing score 因此可以同时给 SFT 排课程、给 on-policy distillation 调度起始上下文、按能力短板决定下一轮数据配比。十个 benchmark 的宏平均在 4B 上 58.94→64.87、9B 上 65.60→69.04。但它的受控实验只比较了数据来源与数据量：同配置同基座下 routing-harness 数据五项均值 70.57、公开 agent 数据 64.32，而该基座在这五项上的均值本身就是 69.31——**routing-harness 一轮相对基座只有 +1.26，其中 HumanEval 一项贡献 +9.14，其余四项净 −0.57**。课程排序、on-policy distillation、能力导向配比三个核心机制无一有对照消融。所以这篇可承重的是"部署流量可以自动转成带难度标签的训练语料"这一机制设计，不可承重的是"这套自改进循环带来了宏平均 +5.93"。
 
@@ -488,9 +508,9 @@ DGM 类架构自演化只搜索 frozen FM 之外的 scaffolding 空间——收�
 
 其二是**增益的预算与来源归因**：[[Papers/2607-MANTA]] 的 mutation 增益与 +28K token 绑定，Frontis-MA1 的 post-training 增益与外部 teacher 蒸馏绑定，两者都缺 equal-budget / no-teacher 对照臂。这两处归因缺口的性质相同——报告的是"某个演化机制 + 某项额外资源"的联合效应，而结论被写成前者的效应。
 
-### 7.6 RSI 的综述级界定：三种口径与同一个证据状态
+### 7.6 RSI 的结构定义与效果证据
 
-三篇 2026 年综述给 recursive self-improvement 的界定口径不同，但对证据状态的判断收敛到与 §7.5 相同的位置。
+关于 recursive self-improvement 的结构定义并不统一，但结构上的自指不等于后继系统实测改进。下表列出三种定义及其各自的证据边界。
 
 | 来源 | RSI 的界定 | 对证据状态的判断 |
 |:--|:--|:--|
@@ -498,9 +518,13 @@ DGM 类架构自演化只搜索 frozen FM 之外的 scaffolding 空间——收�
 | RSI in AI（arXiv 2607.07663） | 过程性：bounded self-refinement（固定外部评估器、收敛、可评估）对 open-ended RSI（修改评判标准与改进机器本身、无固定锚、发散）；open-ended 出现在 closed loop × self-evaluation 的交叉格 | 1,250 篇中几乎全部为 human-on-the-loop；四种失效（self-confirming loop、distributional collapse、diversity collapse、frame lock-in）里 frame lock-in 的检测需要回路外的视角（§5.3 第四种失效），§8 第 6 条开放问题 "Recognizing frame revision" 与之对应 |
 | Self-Improvements in Modern Agentic Systems（arXiv 2607.13104） | 谱系性：从 Schmidhuber 1987 年的自指学习与 Gödel Machine 到 Nivel 等人 2013 年的 bounded RSI；一个被改进出来的 skill 反过来被改进时即恢复自指回路 | §6.4 Takeaway："truly open-ended recursive self-improvement remains a grand challenge"，现有系统把它实现为 bounded、verifiable loops；§9.1 把"弱系统如何可靠推断更强后继"列为 RSI 的核心安全挑战；§9.2 的六条 outlook（test-time continual adaptation / active exploration / θ–Σ joint optimization / resource-constrained dynamics / multi-agent co-evolution / open-world drift）均不含 RSI 或形式验证 |
 
-三条口径里，Tencent 综述的结构性界定最可操作，因为它把"是否 RSI"从"作者如何命名"改成"改动的最深对象是什么"，判定不依赖效果。按这个口径回看 §7.5 表中以 RSI 自称的八个工作，没有一个达到 L3：[[Papers/2607-FrontisMA1]] 与 [[Papers/2609-NeoHorse1]] 改的是模型权重，落在 L1；[[Papers/2608-MacaronV1]] 搜配置、[[Papers/2609-DreamRSI]] 跨轮携带代码级策略而改写者固定，落在 L2；[[Papers/2609-RSIAgent]] 的记忆按任务从空建起、跨任务不继承，不满足 retention condition，落在 L0。[[Papers/2609-RRSI]] 与 [[Papers/2610-Harness2]] 改 harness，[[Papers/2610-Memento3]] 改 rulebook 与 world model，改写者都固定，同样落在 L2。库内达到 L3 的是 [[Papers/2505-DarwinGodelMachine]] 与 [[Papers/2510-HuxleyGodelMachine]]（Tencent 综述 Figure 3 明列为 L3 Self-Referential Agents）以及 [[Papers/2607-MetaSkillEvolve]]（本文按同一规则归位）；达到 L4 的实物库内没有，[[Papers/2609-GeneralizedAgentIteration]] 的 goal-drift 只是形式化坐标。这一归位是本文按该综述的分类规则推出的，除 DGM / HGM 外不是该综述的原文判定。两个外部样本池（549 条参考文献、1,250 篇论文）与本文的样本得到同一判断：改到 improver 的工作极少；报告了后代表现的只有 [[Papers/2510-HuxleyGodelMachine]] 的 lineage productivity 估计，而该综述把它判为非外部审计证据，因为它与候选选择共用固定的 coding benchmark 与搜索预算，超出已报告评估跨度的长期更新生产力仍未被观测。"RSI 叙事超前于实物"由此从库内观察升为跨来源收敛。
+三条口径里，Tencent 综述的结构性界定最可操作，因为它把"是否 RSI"从"作者如何命名"改成"改动的最深对象是什么"，判定不依赖效果。按这个口径回看 §7.5 表中以 RSI 自称的九个工作，实证层面没有一个达到 L3：[[Papers/2607-FrontisMA1]] 与 [[Papers/2609-NeoHorse1]] 改的是模型权重，落在 L1；[[Papers/2608-MacaronV1]] 搜配置、[[Papers/2609-DreamRSI]] 跨轮携带代码级策略而改写者固定，落在 L2；[[Papers/2609-RSIAgent]] 的记忆按任务从空建起、跨任务不继承，不满足 retention condition，落在 L0。[[Papers/2609-RRSI]] 与 [[Papers/2610-Harness2]] 改 harness，[[Papers/2610-Memento3]] 改 rulebook 与 world model，改写者都固定，同样落在 L2。[[Papers/2612-Recurva]] 的嵌套循环协议按结构面向 L3（外层优化参数化内层更新规则 $f_\psi$ 的状态 $\psi$），并把 Tencent 综述“开发证据不得单独充当最终审计证据”的规则做成运行时的 $X$/$Y$ 强制隔离；但其 Harness² 实证与 WorkBuddy Bench 的人工策略切换（P1 vs P2）仍落在 L2。库内达到 L3 的是 [[Papers/2505-DarwinGodelMachine]] 与 [[Papers/2510-HuxleyGodelMachine]]（Tencent 综述 Figure 3 明列为 L3 Self-Referential Agents）以及 [[Papers/2607-MetaSkillEvolve]]（本文按同一规则归位）；达到 L4 的实物库内没有，[[Papers/2609-GeneralizedAgentIteration]] 的 goal-drift 只是形式化坐标。这一归位是本文按该综述的分类规则推出的，除 DGM / HGM 外不是该综述的原文判定。结构性归类也不是效果审计：例如 [[Papers/2510-HuxleyGodelMachine]] 报告了 lineage productivity，但该估计与候选选择共用固定的 coding benchmark 与搜索预算，不是独立的最终评估。
+
+[[Papers/2611-ExperienceBecomesStructure]] 从效果评估补充了这一区分。该综述限定 executor 权重冻结，区分当前任务修订、持久经验复用，以及对后续更新过程的改动。经验进入后续任务的执行，不代表它进入了后续更新；即便进入，也还要检验继承状态是否让后续更新更有效。该综述给出了评测对照，但不报告自有实验，也不从定向选样估计机制的普及率。[[Papers/2611-ScienceCUA]] 说明了复用证据的边界：各演化任务从相同的初始库出发，候选修订统一合并后冻结。新会话检验候选能否脱离失败历史完成原任务；最终测试检验冻结库在同软件、同操作族中的复用。两者都不测下一轮 updater 能否改得更好。
 
 arXiv 2607.07663 的 bounded / open-ended 二分补上了 §6.2 anchored vs goal-drift 缺的一层含义：anchored 除目标函数不动之外，还要求存在一个更新回路改不动的外部评估器，收敛性与可评估性都由它担保；一旦评估器进入回路（L4），§3.4 的 verifier 上界论证就失去前提，因为上界本身在被优化。Tencent 综述 §7.3 称之为 moving-ruler problem：内部分数的上升混合了"在旧标准下的行为变化"与"标准本身的移动"，仅在新标准下评估无法区分二者。本文此前只在 [[Papers/2609-GeneralizedAgentIteration]] 一处触到这个问题，现在它有了两个综述级的命名。
+
+RSI-Exam 直接测继承的研究工件还有多少改进空间。Agent 在可见数据上反复修改实现，最终选定的版本才进入隐藏评测。在 20 道从已有强解出发的任务上，沿用原预算与 verifier，Astra/Codex 有 55% 的任务改善，归一化隐藏分平均增加 1.4 分；MiniMax M4 只有 5% 改善，平均降低 1.1 分。这里跨轮继承的是被编辑的实现。若要检验改进者自身是否学会更好地改进，还需让更新前后的改进者各自处理一组新工件。[[Papers/2612-RSIExam#Evidence Ledger|RSI-Exam C1、C3–C4]]
 
 ## 8. Co-Evolution: Environments and Multi-Agent Teams
 
@@ -508,11 +532,13 @@ arXiv 2607.07663 的 bounded / open-ended 二分补上了 §6.2 anchored vs goal
 
 这根轴现在有了自己的 anchor survey。[[Papers/2608-CoEvolutionSurvey]]（HKUST/UIUC/CUHK/HKU/PKU）与库内已有的 [[Papers/2507-SelfEvolvingAgentsSurvey]]、[[Papers/2508-SelfEvolvingAIAgentsSurvey]] 是正交的两种切法：后两篇按被演化的组件（model / memory / tool / harness）分类，这一篇按**演化算子 $\Omega$ 的作用域**分层——Stage 1 是 $A^{t+1}=\Omega(A^t,E,\tau^t)$（环境固定，耦合发生在 agent 集体内部），Stage 2 是 $(A^{t+1},E^{t+1})=\Omega(A^t,E^t,\tau^t)$（环境进入更新，再分 task-space / feedback-space / interaction-space），Stage 3 是 $\Omega^{t+1}=\Gamma^t(S^t,\Omega^t,\tau^t)$（演化机制自身被一个自生成的修订过程改写）。
 
-这个切法对本节最有用的是它自带一条判别标准，而不是一张归类表：co-evolution 要求**至少两个演化单元相互适应并持续重塑彼此的后续演化**，仅仅交换信息或发生交互不算。据此它在 Appendix A 与十个相邻概念逐一划界（multi-agent interaction、agent loops、harness engineering、evolutionary optimization、continual learning、self-play、self-evolution、meta-evolution、recursive self-improvement、open-endedness），正对该领域术语混用的实际困难。同样值得记的是它对 Stage 3 的诚实：作者明确指出现有工作绝大多数只是单实体前身（PromptBreeder 演化 mutation prompt、MemEvolve 演化 memory 架构），真正跨出这一步的例子只有 RQGM 一类——在 task agent 与 evaluator 共演之上再加一层利用联合反馈引导后续演化的 meta-agent。这与 §7.5 从另一条路径得到的结论重合：以 RSI/meta 为名的工作里，实物达到 generation ≥2 的极少。
+这个切法对本节最有用的是它自带一条判别标准，而不是一张归类表：co-evolution 要求**至少两个演化单元相互适应并持续重塑彼此的后续演化**，仅仅交换信息或发生交互不算。据此它在 Appendix A 与十个相邻概念逐一划界（multi-agent interaction、agent loops、harness engineering、evolutionary optimization、continual learning、self-play、self-evolution、meta-evolution、recursive self-improvement、open-endedness），正对该领域术语混用的实际困难。同样值得记的是它对 Stage 3 的诚实：作者明确指出现有工作绝大多数只是单实体前身（PromptBreeder 演化 mutation prompt、MemEvolve 演化 memory 架构），真正跨出这一步的例子只有 RQGM 一类——在 task agent 与 evaluator 共演之上再加一层利用联合反馈引导后续演化的 meta-agent。这与 §7.5 的区分一致：保留多轮产物与让经验进入后续更新是不同机制。
 
 它的自身边界也需记：无公开 repo 或 paper list；Figure 4 汇总的跨论文 static-vs-evolving 配对证据受各论文 benchmark 与 setting 差异限制，Appendix C 的取数规则可能带幸存者偏差；三条挑战（dynamic evaluation、scaling、safety & governance）停在方向性建议。此外它的覆盖有一处与本文关切直接相关的稀薄：GUI/harness 与环境的共演在其框架下属于 Stage 2 interaction-space 与 harness 演化的交叉，文中着墨很少。
 
 ### 8.1 agent-environment co-evolution
+
+CUA-SEE 把演化对象放在评测侧：Agent 的执行反馈驱动任务与可执行判据更新，评测 panel 保留 held-out 模型。这里的难度变化是评测集的性质，同一模型在新版本失分无法单独证明策略退化。[[Papers/2611-CUASEE#Evidence Ledger|CUASEE C2–C6]]
 
 环境从静态评测台升格为共同演化对象，按演化的环境层级分：
 
@@ -585,6 +611,8 @@ MLE-Bench Lite 暴露了这类 benchmark 的一个特有陷阱：**沙箱预算�
 
 ### 9.2 experience-driven lifelong benchmark
 
+任务切换后，只检查记忆库里还有没有旧条目会漏掉遗忘。Self-Evolving Continual Learners 在每个更新节点回测新旧任务，区分共享策略被改写与旧条目仍在但检索错配。BFCL 两组使用相同 API 而要求不同工作流，足以暴露这两条路径。[[Papers/2610-SelfEvolvingContinualLearners#Evidence Ledger|SelfEvolvingContinualLearners C9–C13]]
+
 三个 2026 评测把对象从"单任务能力"移到"经验驱动的 lifelong 演化本身"，且都以负性/分化结果为主要信息：
 
 | Benchmark | 测什么 | 规模/协议 | 头部结果 | 关键局限 |
@@ -598,6 +626,10 @@ StuLife 与 SkillFlow 共同刻画了自演化的两个反直觉事实：其一�
 [[Papers/2608-AgentStream]] 把评测对象再推一步：不问某个方法能涨多少，而问自演化的收益在什么条件下存在。它把六个 agentic benchmark 编排成任务流，用同域独立累积（Isolated，每 benchmark 独立实例与独立 state）、跨域有序迁移（Sequential，单 agent 依固定顺序走完全部 benchmark 且 state 跨域保留）、无域边界混流（Interleaved，全部任务 shuffle 共享单一 state）三种场景，对五个自演化方法 × 三个 frontier 底座做受控析因，收益一律以同一模型 state 恒空时的表现为对照。三条结论都是限定性的。**场景**上同域独立累积最可靠（34/45 为正），而混流反而优于有序流（15 个配置里 10 胜 5 负），即有序的域切换比无序的干扰更伤，这推翻了"混得越乱越难"的默认直觉。**底座**上收益被能力 gate 住且非单调——GPT-5.4 三个场景的平均增益全为负（−0.35 / −0.78 / −0.62，15 个配置只有 4 个超过自身 vanilla），而 vanilla 更弱的 Gemini 3.1 Pro 平均 +2.37 反而高于更强的 Claude Opus 4.7 的 +1.23，且这个反差在混流下从约 0.95 点扩大到 1.51 点。**方法**上无一占优：方法间 spread 随底座能力从 5.3 点单调收缩到 0.9 点，最优方法不跨模型迁移（A-Mem 在 GPT-5.4 最好却在 Gemini 垫底），按方法平均自演化还把最弱与最强底座的差距从 18.1 点拉大到 20.0 点。成本一侧同样由底座决定：Gemini 上四个方法比 vanilla 更便宜（64%–84%），而 GPT-5.4 上唯一取得正增益的 A-Mem（+3.2%）要付 577% 的成本。
 
 这套结论的证据强度必须与它的量级一起读。头条差异在 0.6–1.6 个百分点，而单元格的 seed 间标准差常在 3–6 个百分点、Tau2 上达 ±36.2——同一配置仅因任务到达顺序不同就能从 12.0 跳到 84.0，全文无显著性检验或置信区间，Isolated 的 +1.37±0.80 与 Interleaved 的 +0.90±0.34 区间重叠。能力刻度也被单列绑架：GPT-5.4 被定为最弱底座主要因为 vanilla 均值 45.8，而它在 HLE 上只有 2.0（同列 Gemini 52.0、Claude 38.0），这种分数通常是解析或 harness 失败而非能力差距的信号，论文未做诊断。其机制解释——solve rate 低则经验流被失败轨迹主导、抽不出可迁移知识——是事后解读，全文没有任何操纵经验质量的对照。因此可承重的是形态而非数值：**自演化的增益不是普遍属性，在相当一部分配置上它就是净亏损**（45 个计数单元里 11–17 个跑输不演化的同一模型）。这与 §10 的安全侧结论互补——后者说演化会朝有害方向漂移，这里说即便不涉安全，演化本身也常常不划算。
+
+DejaVuBench 的 PolicyDesk 在任务流中途更改退款规则，能追问不同种子究竟留下了哪条经验。Sonnet-5.5 使用同一种文件记忆，在欧盟退款工单子集上的通过率分别为 50%、99%、48%。高分运行记下“先尝试退款，被拒后再开 credit note”；另外两次运行仍依赖早期工单中“退款总会失败”的判断。任务顺序和种子造成的差异因此可以沿轨迹检查到具体规则。要估计规则写法的净效应，还需在同一任务流重放时只替换这条记忆。[[Papers/2612-DejaVuBench#Evidence Ledger|DejaVuBench C1–C3]]
+
+Robot Daily Exam 把可保留的状态拆到不同角色：MuJoCo 场景与对话每天重置，模拟用户记得此前的行为，机器人可保留笔记与脚本。在两个场所的 nav 消融中，只清空机器人的工作区就能测得保留经验的净差；Astra 为 2.7 个百分点，DeepSeek V4.1 Flash 为 13.2 个百分点。直接比较前后五天则还混有用户记忆等随天数变化的因素。[[Papers/2612-RobotDailyExam#Evidence Ledger|RDE C1、C3–C4]]
 
 ### 9.3 演化 safety benchmark
 
@@ -615,7 +647,7 @@ StuLife 与 SkillFlow 共同刻画了自演化的两个反直觉事实：其一�
 
 这一格现在有了两个正面样本，且分别从两头做。[[Papers/2608-SkillZipPro]] 在实验前固定 −0.05 的等价边界，用 102 个 held-out 任务上的配对 bootstrap（10,000 次重采样）给出 +0.010、95% CI [−0.029, +0.059]，并据此判定自己是唯一保质量的压缩器——先声明边界再给区间，结论因此可证伪。[[Papers/2607-RethinkSkillEvolve]] 则直接把带宽量出来：字节完全相同的 skill 在 49 题 split 上重复评测 8 次标准差 3.92 点，100 题配对面板上重复部署三次能把 +2.3 变成 −2.0 / −3.0 / 0.0、把 −6.6 变成 +6.0 / +7.0 / +5.0。两者合起来把要求写实了——**报等价性要预先声明边界并给区间，报差值要给出同一协议下重跑同一份产物的带宽**，成本与 HarnessBank 的配对 2σ 相当。缺口因此从"无人做"收窄为"未成标配"：本文覆盖的其余等价性主张（含 SkillZip 自身那条）仍无一给出噪声带。同期的一条典型反面样本是 [[Papers/2608-PrimeAgent]] 对 nanoGPT speedrun 的结论——harness 选择对最终 record 的影响小于实验噪声——这句判断以散文形式给出，该节报告的是行为层的差异（Prime Agent 下每 100 次训练脚本执行有 7.6 次脚本外实验，Claude Code 下 1.2 次），未见与这条等价判断配套的噪声估计。
 
-harness 演化上出现了两种处理执行噪声的做法。[[Papers/2609-RRSI]] 重复评测 base harness 得到每个 evolve 集的噪声容差（三个 evolve 集分别为 0.017 / 0.004 / 0.020），并把它写进接受规则；[[Papers/2610-GUIHARVEST]] 测出 OSWorld 上 11.8–20.4% 的任务在同一 harness 的 3 次执行间翻转，并把重复执行当作诊断信号。前者把带宽变成 gate 的阈值，后者把它变成数据；最终比较的重复次数仍不对等——RRSI 有两次独立 run（OOD 均值 43.6 / 43.7），GUIHARVEST 只有一次。
+harness 演化上出现了两种处理执行噪声的做法。[[Papers/2609-RRSI]] 重复评测 base harness 得到每个 evolve 集的噪声容差（三个 evolve 集分别为 0.017 / 0.004 / 0.020），并把它写进接受规则；[[Papers/2610-GUIHARVEST]] 测出 OSWorld 上 11.8–20.4% 的任务在同一 harness 的 3 次执行间翻转，并把重复执行当作诊断信号。前者把带宽变成 gate 的阈值，后者把它变成数据；最终比较的重复次数仍不对等——RRSI 有两次独立 run（OOD 均值 43.6 / 43.7），GUIHARVEST 只有一次。[[Papers/2612-Recurva]] 给出不校准噪声阈值的反面实测：在 WorkBuddy Bench 上以密封留出集 $Y$ 的 `gain > 0` 作为入库闸门（P2），测得单次增益噪声 1 sd = 0.019，导致 11 条准入经验中有 7 条落在 $\pm 1$ sd 内、10 条落在 $\pm 2$ sd 内，测试 reward 与无条件入库（P1）的差值落在 95% bootstrap CI $[-0.042, +0.061]$ 之内；同篇在 Harvey LAB 上还记录到 99.0%（297/300）的 harness 写入对应 0/252 次有效库读取，提示评测日志需要同时核对写入与读取两端的实际消费。
 
 ## 10. Safety, Reliability, and Failure Modes
 
@@ -697,7 +729,7 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 
 - **Longitudinal evolution-aware 评估**：库内 safety/能力评估全是 snapshot-based，无 benchmark 追踪"演化步数-能力-风险"联合轨迹；剂量关系目前仅 model 路径有 200 步数据，技能路线的一条三点曲线与同文主表不一致、尚不能读数（[[Papers/2608-SkillMisevolution]]，§9.3）。库外已有首批记录完整更新路径的评测（Diving into Reliable Self-Evolving Agents §9.2 转引：SEAGym 保存逐代 scaffold 快照并分开训练 / 冻结更新验证 / held-out 同分布与分布外 / 回放 / 成本；BenchTrace 区分失败检测、定位、诊断与后续规避；SEA-Eval 在成功率相近的框架间测到最高 31.2 倍的 token 差；PAST-Bench 做持久性消融），但按该综述自己的判断，没有一个直接测跨代保留的 L3/L4 改动。Are Self-Evolving Agents Continual Learners?（arXiv 2610.25858，摘要级）在四条漂移任务流上报告 ReasoningBank / GEPA / Meta-Harness 的 plasticity 以 stability 为代价、全局改写覆盖早期知识、检索式记忆出现 retrieval collision，是 stability–plasticity 问题在非参数自演化上的直接测量。以上均未入库核对；安全维度的纵向评估仍无实物，arXiv 2610.00093 为它列的三项要求是：追踪不安全影响到其源转移、验证修复是否覆盖派生物、测试其在继续演化下是否复现。
 - **抗 rubber-stamp 的演化步 gate**：self-review 式 gate 会退化为橡皮图章（CodeSelfReviewCollapse），需要 exogenous、task-agnostic、可审计的验证。gate 谓词自身的 precision 目前只有一处数字，且是同底座自评的**触发**闸门而非验收闸门（[[Papers/2607-MANTA]] 总体 precision 0.38 / F1 0.47，分域从近乎恒过到近乎恒不过）；验收侧的第一个数字来自同底座 critic（[[Papers/2609-EvoSkillGUI]] 人工审计 80.4%，至少 4 例误判成功）；外生校准与 process flag 的人工标注精度均未见。[[Papers/2607-HarnessBank]] 把判决算法层做到了目前最外生的形态（确定性配对统计量 + 独立 evaluator + evolver 与 task agent 不同家族），但同时暴露出"外生"是分层的：证据来源层由 patch 自报 activation beacon 且无人审计该声明是否名副其实，打分器层在部分域直接是未指明模型的 LLM judge；该篇也未报告 gate 的误收/误拒率，只有个案。三层里最脆弱的是证据来源层，因为它不只是未审计而是**攻击者可控**：[[Papers/2608-SkillJack]] 测到 judge 只看代码时判恶 36.7%、补上攻击者撰写的 name 与 documentation 后降到 10.0%，而这两个字段恰是多数 skill 准入闸门与检索器的主要输入。[[Papers/2608-EvoHarnessRL]] 给出该三层框架的另一种缺失形态：判决者是外族的 Claude Opus，判据却只是它阅读 agent 自写 note 加 LFU 频次，没有任何 held-out 回归检查——判决者的独立性不自动传递给判据。[[Ideas/HybridVerifier-GUIRuntime]] 正针对 GUI runtime 的 hybrid（deterministic state-contract + 学习式）verifier gate 这一缺口。两篇 2026 年综述彼此独立地把"证据来源与验收策略在 update boundary 之外"立为可靠性的中心条件（§3.7 其三），与本文的三层独立性同向；它们补的是规则层（development evidence 不得单独充当同一更新的最终审计证据、外部目标与验收策略须版本化），数字层仍空：已读章节中同样未见任何 gate 的误收/误拒率，本条缺口不变。
-- **L3/L4 改动的审计协议**：改到 improver 或 criterion 的工作（§7.6）目前只能逐篇手工判定，没有一套协议回答"后代是否比前代产生更好的更新"。Tencent 综述 §6.3 给出审计记录应含的五项（当前表现、后续轮次输出、搜索成本、失败恢复、向新任务的迁移），其 Table 9 与 §8.2 给出 L3 的证据形态（匹配资源下后代在新任务上的表现，而非当前分数），§7.3 给出 L4 的（新旧标准下的交叉评估与受保护的外部结果度量）；arXiv 2607.07663 补两条：frame lock-in 只能从回路外检测；direction-setting 是比验证更前置的瓶颈，因为验证已有 SoundnessBench 之类工具可查，而问题选择本身尚无评估。两者都是协议草案而非实物，库内也没有任何工作按此报告。
+- **L3/L4 改动的审计协议**：仅辨认 improver 或 criterion 是否被修改（§7.6），不能判断下一轮是否改得更好。[[Papers/2611-ExperienceBecomesStructure]]（Table 7）提出让后续更新有无继承经验作为对照，并将候选选择与最终测试分开。要隔离继承状态的贡献，可在同一待改系统上只切换 updater 可见的继承状态，两臂使用相同的反馈和搜索预算，同一冻结 evaluator 在未用于选候选的任务上比较两臂的更新增益。[[Papers/2612-Recurva]] 在基础设施层实现了同向约束：通过 Loop Layer 将方法可见反馈（$X$）与密封留出评估（$Y$）隔离，并用 `NestingPolicy` 与 `ChildView` 控制外层对内层结果的可见面，避免测试期搜索过拟合伪装成跨层泛化；但其 WorkBuddy Bench 诊断同时表明，即使通道严格隔离，若外层准入门槛（`gain > 0`）落入测量噪声（1 sd = 0.019）且内层过拟合 $X$，仍不足以支撑有效的 L3 自动优化。Tencent 综述 §6.3、§8.2 与 Table 9 还要求记录后续轮次、成本、失败恢复及迁移；其 §7.3 对 L4 要求用新旧标准交叉评估，并保留回路外的结果度量。arXiv 2607.07663 则将识别 frame lock-in 与评估问题选择本身列为开放问题。这些建议界定的是举证要求，不是跨代收益的实测结果。
 - **credit assignment 的信号质量**：RSI 谱系瓶颈从"如何自改"转向"如何选 parent"（HGM CMP 0.778 vs DGM 0.285）；五类替代信号（clade 聚合 / 结果的辅助统计量 / 多因子固定权重效用 / 纯过程审计 / 逆序干预定位）尚未在同一 testbed 上对照。multi-agent 的 per-agent 归因不再只能靠讨论涌现：[[Papers/2609-AgentGrad]] 的逆序 hint 注入给出第一个算法化方案，但它成立的前提是存在一个可替换进去的正确输出，因此覆盖的是"流水线结构固定 + 终点可自动判"这一象限，开放式协作与共识域仍无算法（§7.3）。
 - **演化增益的预算与来源归因**：多数工作报告的是"演化机制 + 额外资源"的联合效应而把结论写成前者——[[Papers/2607-MANTA]] 的 mutation 增益与 +28K token 同时上线（缺同拓扑再跑一轮的对照臂），[[Papers/2607-FrontisMA1]] 的 post-training 增益与外部更强 teacher 的蒸馏成分未分离（缺 no-teacher 臂）。第三种形态是**演化组件自身未被隔离**。[[Papers/2608-RoMeRL]] 的四个记忆坐标里只有一个用到学到的 Q，却没跑 $\omega_Q=0$ 的纯启发式臂；[[Papers/2608-EvoHarnessRL]] 的消融只做在冻结的 inference-time harness 上（换它的配置），从不存在"同样 SFT+GRPO 但去掉 BPE 动作"的臂，而它自己的动作统计显示 harness 调用退火到约每 episode 一次、其 SFT 教师纯 ReAct 已达 96.4，两种归因都与数据相容；[[Papers/2607-SESA]] 跑了关库对照并因此发现技能库的部署期贡献只占总增益的两三成（§6.3）。第四种形态更隐蔽：**演化组件被系统内另一个冗余机制替代**——[[Papers/2607-HarnessBank]] 的 2σ gate 被去掉后天花板 ±0.0，因为训练集 argmax 这个独立的部署选择器已经选中了同一个赢家；报告 gate 收益的工作若不把 selector 也消融掉，记在 gate 账上的功劳无法与 selector 的分开。四种形态共用一句诊断：**报出的是联合效应，写下的是单一归因**。equal-budget paired replay、teacher-ablation、关掉待验组件再跑一遍、固定判决规则换掉最终选择器——四个补法的成本都远低于原实验，缺席本身就是信号。
 - **效应量与噪声的口径**：多数增益报告是单次运行、无方差、无显著性检验，而唯一做过重复部署的工作给出的不可判区是 ±3 点（同一 100 题配对面板三次重复；字节相同的技能在 49 题 validation split 上跑 8 次 SD 3.92），落在这个区间内的 headline 条目按其自身数据不可判（[[Papers/2607-RethinkSkillEvolve]]）。等价性主张的要求更高一档：说"压缩后质量不变"需要一个预先声明的噪声带，目前只有一处给出（[[Papers/2608-SkillZipPro]] 预先固定 −0.05 margin，102 held-out 任务配对 bootstrap 得 +0.010、95% CI [−0.029, +0.059]），其余等价性主张一概没有（§9.4）。
@@ -719,7 +751,7 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 
 其二，**gate 是可靠性组件；它是否同时是性能组件，取决于 gate 之外有没有一个冗余的部署选择器**。两处证据台账齐备的自身消融把已测得的 gate 价值统一定位在地板与效率轴——[[Papers/2606-SkillNb]] 去 gate 只掉约 6 分成功率而修复后回归从 3.3% 爆到 18.6%，[[Papers/2607-HarnessBank]] 去掉 2σ 判据天花板 ±0.0 而假精英 0→2、收敛轮数 10→>20，其解释是训练集 argmax 这个独立选择器已经选中了同一赢家。方向相反的唯一实测来自 [[Papers/2605-GRASP]]（去闸门 88.8%→63.5%），其结构差别在于闸门本身即部署决策、没有下游 argmax 兜底，而该侧记录缺证据台账与核验状态。[[Papers/2610-GUIHARVEST]] 给闸门即部署决策的一侧补上第一个带核验的样本——在分数闸门之上要求补丁兑现事前行为预测，sealed Test 49.36→53.18——条件陈述的两侧因此都有了可核对的证据；但该样本单次运行、对照臂保留了 hard gate，这条判断仍应按条件陈述而非作为共识引用（§6.2）。[[Papers/2609-RRSI]] 另测到 gate 的第三种作用：去掉接受侧正则后演化集分数升、分布外均值降（91.5 / 41.0 对 90.5 / 43.6），gate 在演化集分数与分布外迁移之间做交换。此外现有实证 gate 几乎只覆盖性能回归、依赖任务可复现结构（安全维度唯一的实测 gate 不胜规则式基线，§6.4），且 self-review 式 gate 会退化为橡皮图章——抗 rubber-stamp 的 task-agnostic 安全 gate 是领域中枢缺口。一条新路径是把演化信号与评价信号从结构上切开（只用不接触结果的过程审计驱动演化），它免疫"闸门其实就是打分模型"的循环，代价是信号弱且分域极不稳定，且这条代价目前只被测量过一次。
 
-其三，**recursive self-improvement 在现有证据下有界**：scaffold 层受 frozen FM 天花板约束，weight 层受 reversal 约束，谱系的下一步瓶颈已从"改法"转向"选法"（credit assignment 信号质量）。misevolution 从假设变为跨系统实证事实，且威胁谱从无攻击者的良性偏航延伸到主动记忆投毒。领域叙事仍普遍超前于实物——满足严格自演化判据（经验依赖 + 持久策略改变 + 自主探索）且部署后持续演化的系统，目前极少；以 RSI 为题的八个工作里，三项判据全中的一篇也没有——DreamRSI、RRSI、Memento3 有多代迭代，但改写者都固定（§7.5）。目前最完整的一套开放栈（[[Papers/2607-FrontisMA1]]，六件 artifact 齐全）只训练到 generation 1，其价值在于把"缺哪些 ablation"从必须相信作者变成别人可以补的实验，而不在于把递归做出来；[[Papers/2608-MacaronV1]] 是同一形态的第二个样本，其三段循环只跑通中间一段，作者自己把持续学习是否复利列为未验证的开放问题。同一篇也把"frozen FM 天花板"拆成两个不同的量：一个配置服务全部任务时是 11/122，允许每个任务用自己最合适的配置时累计覆盖 122/122，且后者不更新任何权重——此前归给"基座能力不足"的失败里，相当一部分是 elicitation failure。但累计覆盖来自 450 次尝试的并集，不是可交付的单一配置，能承重的只是"两者相差一个数量级"这一事实本身（§7.4）。这一判断在综述层面得到两个外部样本池的印证：Diving into Reliable Self-Evolving Agents 指出，其 Table 10 列举的代表性评测套件没有一个直接测量跨多代保留的 improver 级或 criterion 级改动；arXiv 2607.07663 对 1,250 篇的归类中几乎全部为 human-on-the-loop。"RSI 叙事超前于实物"由此从库内观察升为跨来源收敛（§7.6）。
+其三，**现有证据尚不能证明更新过程能随代数持续改善**。scaffold 层受到 frozen FM 的能力约束，weight 层已观测到 reversal；如何为后续更新选择 parent 仍是一个瓶颈（§7.3）。misevolution 从假设变为跨系统实证事实，且威胁谱从无攻击者的良性偏航延伸到主动记忆投毒。领域叙事仍普遍超前于实物——满足严格自演化判据（经验依赖 + 持久策略改变 + 自主探索）且部署后持续演化的系统，目前极少；§7.5 的九项工作说明多代迭代不等于改进过程本身变强：DreamRSI、RRSI、Memento3 能跨代保留产物，但改写流程固定；Harness2 的改进库能进入后续更新，是否改善更新仍需隔离验证；Recurva 提供了显式嵌套循环协议与 $X$/$Y$ 隔离运行时，但其实证仍停在两层非参数 harness 且外层策略 A/B 未取得统计显著增益。冻结 executor 权重并不排除递归，关键是继承状态能否在匹配反馈与预算下带来更有效的后续更新（[[Papers/2611-ExperienceBecomesStructure]]，§7.6、§11）。目前最完整的一套开放栈（[[Papers/2607-FrontisMA1]]，六件 artifact 齐全）只训练到 generation 1，其价值在于把"缺哪些 ablation"从必须相信作者变成别人可以补的实验，而不在于把递归做出来；[[Papers/2608-MacaronV1]] 是同一形态的第二个样本，其三段循环只跑通中间一段，作者自己把持续学习是否复利列为未验证的开放问题。同一篇也把"frozen FM 天花板"拆成两个不同的量：一个配置服务全部任务时是 11/122，允许每个任务用自己最合适的配置时累计覆盖 122/122，且后者不更新任何权重——此前归给"基座能力不足"的失败里，相当一部分是 elicitation failure。但累计覆盖来自 450 次尝试的并集，不是可交付的单一配置，能承重的只是"两者相差一个数量级"这一事实本身（§7.4）。Diving into Reliable Self-Evolving Agents 所列的代表性评测套件没有一个直接测量跨多代保留的 improver 或 criterion 改动（Table 10）；arXiv 2607.07663 所调查的系统几乎都是 human-on-the-loop，说明自主程度有限，但这不是对后续更新收益的直接检验（§7.6）。
 
 其四，**自演化的增益不是普遍属性，而是与底座能力、任务流结构、失败模式匹配度耦合的条件性收益**。首个跨方法受控析因在 5 方法 × 3 底座 × 3 种任务流的 45 个计数单元里测到 11–17 个跑输不演化的同一模型，增益随底座能力非单调，最优方法不跨底座保序（[[Papers/2608-AgentStream]]）；机制侧的同向证据来自 [[Papers/2607-HarnessBank]]——演化出的 harness 是针对特定底座失败模式的 correction，匹配时 +15.4、错配时 +1.2、反向叠加时 −15.7。两者合起来意味着"某方法带来 X 点提升"这类跨论文引用在缺少底座与流结构限定时没有意义。证据强度需与结论分开记：前者的效应量普遍小于其自身的 seed 间标准差且全文无显著性检验，可承重的是形态不是数值；后者单次运行、无方差报告。第三处同向证据把"底座能力 gate"落到了家族级：同一 harness 换底座，ReAct 47.9 的 GPT-4.1 得 +22.1、60.7 的 GPT-5 得 +25.7、已达 96.4 的 Claude Opus 4.5 只得 +2.1，且 Opus 在 Heat 一族上从 100.0 掉到 93.8（[[Papers/2608-EvoHarnessRL]]）——增益与基线质量负相关，在已近饱和处净效应可以为负。
 
@@ -731,6 +763,7 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 
 | Claim | State | Locator | 边界 / 修订 |
 |:--|:--|:--|:--|
+| 模型与外部 harness 的增益可用独立策略评测区分 | 两项任务内原文核查 | [[Papers/2611-BaseRSI#Evidence Ledger\|C1–C4]]，Table 1；[[Papers/2611-RoboEvo2#Evidence Ledger\|C1–C4]]，Tables 3、8 | BaseRSI 用原始权重提案及开发题答案验收；RoboEvo² 真机数据收集含人工恢复场景，两个实验的指标不可合计。 |
 | HGM full SWE-bench Verified 61.4%、迁移 SWE-Lite 57.0% standard 称 "human-level" | source-verified [本轮核] | [[Papers/2510-HuxleyGodelMachine]] §4.3, Table 4 | 57.0 超 SWE-agent 56.7；filtered 47.8 落后一题；"human-level" 是论文自述口径 |
 | HGM clade-level CMP 与真实改进 Pearson 0.778 > DGM guidance 0.285 | source-verified [本轮核] | [[Papers/2510-HuxleyGodelMachine]] | credit assignment 信号质量是 RSI 新瓶颈维度 |
 | DGM SWE-bench 20.0%→50.0%，跨模型/语言迁移成立 | source-verified | [[Papers/2505-DarwinGodelMachine]] | 收益在 scaffold 空间，上界由 frozen FM 锁定 |
@@ -760,7 +793,8 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 | RLSVR：可验证性可由 task transformation 构造（隐变量注入 → 条件化执行原任务 → 仅凭输出回答关于隐变量的问题 → 规则核对） | source-verified [08-04 并入] | [[Papers/2607-SpyRL]] §3 / Algorithm 1 | schema 层贡献；但塑造生成质量的 performing reward 由被训练模型自任 detector 产生，论文 Algorithm 1 自标 "non-verifiable rewards made by detectors"——判分负担被转移非消除 |
 | SpyRL 在开放式生成上整体未过持平线：对 GPT-4o-RaR overall 48.9% / 48.2%，coherence 45.8/45.0、consistency 44.5/43.7 | source-verified [08-04 并入] | [[Papers/2607-SpyRL]] Table 5 | 论文表述为 "remains competitive"；其价值主张应读作成本权衡（RaR 基线约 \$200 / \$900 verifier 开销）；D.1 显示 R-Zero 在同域等于未训练甚至负增益 |
 | SpyRL 两个消融净负、跌破未训练基座：去 RAE 七 benchmark 均值 50.4→37.5（基座 41.4）；两阶段联合更新 42.4→35.3 | source-verified [08-04 并入] | [[Papers/2607-SpyRL]] Table 9 / App D.3 Table 16 | 优化侧设计是稳定性前提而非增益来源；全文无 seed / std / 误差棒；仅 4B/8B 单节点；数学 checkpoint 对两类写作全线负迁移 |
-| SESA 关库对照：SESA-Off 相对 SSP 已 +1.8/+2.2，重新开启同一最终技能库只再加 +0.5/+1.0 | 库内暂无独立验证 [08-04 并入] | [[Papers/2607-SESA]] Table 2 | 库内唯一做过部署期关库对照的技能演化工作；单次运行、无方差、无算力/token 匹配对照；Bamboogle 在七个 backbone 分块中六块相对 SSP 回退且论文未讨论；其"双向协同演化"机制主张无隔离实验，论文自述为相关性观察，正文未采用 |
+| MUSE 更新权重后临时撤下符号资产，在相关任务上重测，以调整经验或原则的保留优先级 | source-verified | [[Papers/2611-MetacognitiveUnisonSelfEvolution]] C4–C5，§5.4.2、§6.1 | 撤除属于学习流程，不能用它估计最终策略在新任务上的技能库净收益。 |
+| SESA 关库对照：SESA-Off 相对 SSP 已 +1.8/+2.2，重新开启同一最终技能库只再加 +0.5/+1.0 | 库内暂无独立验证 [08-04 并入] | [[Papers/2607-SESA]] Table 2 | 最终模型切换技能库的对照；单次运行、无方差、无算力/token 匹配对照；Bamboogle 在七个 backbone 分块中六块相对 SSP 回退且论文未讨论；其"双向协同演化"机制主张无隔离实验，论文自述为相关性观察，正文未采用 |
 | RoMeRL memory-reward trap：bundle-level credit 下加大探索同时放大误归因——注入 10% null 化记忆后噪声条目正向更新 MemRL 3.7 → +UCB 7.2 → RoMeRL 2.4，终轮噪声占比 1.02%/1.20%/0.15% | source-verified [08-04 并入] | [[Papers/2608-RoMeRL]] Table 2 / App B.5 | "探索放大污染"稳；同表"探索降低性能"仅 79.2→78.4（0.8pp，单次运行）不足以支撑，两者强度不同不应并列为证据 |
 | RoMeRL reduced-order 状态：per-task 四坐标（上界 4），overall SR 0.862 vs MemRL 0.830，记忆池 45K→7K、调用 570K→450K，backbone 冻结 | source-verified [08-04 并入] | [[Papers/2608-RoMeRL]] Table 1 / §6.1 | 四坐标中仅 NCC 用到学到的 Q，无 $\omega_Q=0$ 消融，RL 与降维结构的贡献未分离；+3.2pp 中约 62% 来自 ALFWorld 两列、heat 列反降；无多 seed / 方差；feedback density 6.0× 与池 6.4× 近乎同比，是 Thm 3（T/d）的算术后果；Prop 1 依赖的 γ/λ 论文自陈未估计 |
 | HarnessBank gate 消融：去掉 2σ 判据后 TB2 test Pass@1 **±0.0**、假精英 +2、轮数 >20(cap)，对照 45.4 / 0 / 10.0；论文解释为 train-argmax 已选中同一赢家 | source-verified [08-05 并入] | [[Papers/2607-HarnessBank]] Table 3 / §4.7 | 把"gate 即收益来源"降为条件性结论的直接反例；gate 的可测价值在地板与效率轴；无算力配平对照（无 gate 变体反而多跑轮次）；"无闸门循环会交付回归"由跨方法对照（DGM 在 Omni-MATH 交付 −1.1%）给出，非其自身消融 |
@@ -788,7 +822,7 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 | OpenART 长程漂移：投毒内容到目标动作的中位传播距离 37 个 action（IQR 20–66），首次读取在执行进度 23%、首次不安全输出在 64%，注入到危害的中位延迟占工作流 41%；八个 target 可见向量单独使用均 >50%（workspace 92.5%，其余七个均值 71.2%，full 94.7%） | source-verified [09-07 并入] | [[Papers/2608-OpenART]] §5.5 Fig 4 / §5.6 Fig 7 | 反驳"不安全行为在注入附近发生"的短程假设；三类反复失效（过期假设未作废 / 安全判断被沿用而非重算 / 单步安全动作组合致害）对复用既有判断的自演化系统尤其贴切；单侧演化——两侧模型冻结、benign objective 与 evaluator 不变，故不构成 agent 自演化的剂量-反应证据 |
 | CoEvolutionSurvey 按演化算子作用域分三阶段：$A^{t+1}=\Omega(A^t,E,\tau^t)$ / $(A^{t+1},E^{t+1})=\Omega(A^t,E^t,\tau^t)$ / $\Omega^{t+1}=\Gamma^t(S^t,\Omega^t,\tau^t)$；判别标准为≥2 个演化单元相互重塑彼此后续演化，Appendix A 与十个相邻概念划界 | source-verified [09-07 并入] | [[Papers/2608-CoEvolutionSurvey]] Sec. 2.2–2.3 / Appendix A | 与库内两篇 anchor survey（按组件切）正交；Stage 2 feedback-space 分支（ROSKA/CURE/ARCO/ECHO）说明 verifier 确有人演化，缺的是对演化后 verifier 的验证；作者自陈 Stage 3 现有工作多为单实体前身、像样例子仅 RQGM 一类；无公开 repo；Figure 4 跨论文汇总受各论文 setting 差异与取数规则限制 |
 | RSI-Agent 的增益按层拆开：同一张 GameCraft 表上 harness 交付 +5.07/+11.33/+14.18/+12.52，自改进机制交付 +3.44/+3.76/+3.99/+3.64；OSWorld 2.0 partial 71.97→78.98、binary 37.80→42.68、ALE 83.75→84.82 | source-verified [09-18 并入] | [[Papers/2609-RSIAgent]] Table 2 / §5 | 无等预算对照臂，基线直接关掉探索与持久记忆，附录自陈 "not a matched-budget estimate"；主表由自改进结果与保留基线拼成（41/82、19/67），只探索非满分任务；ALE 上 w/o RSI 的 83.75 已高于 GPT-6 Astra 82.26 |
-| RSI-Agent 按 §7.5 三条判据全不满足：无 generation ≥2、演化系统本身不被演化、权重全程冻结；记录的案例中记忆按目标任务从空建起 | source-verified [09-18 并入] | [[Papers/2609-RSIAgent]] Table A3 / Appendix 12.1 | RSI 术语与实物错位的第三个样本（前两个为 Frontis-MA1、Macaron-V1）；实际形态是任务内探索加持久笔记，成本按题付而非按环境摊销一次 |
+| RSI-Agent 的记忆按目标任务从空建起，记录的案例在任务内探索后复用；框架固定 | source-verified [09-18 并入] | [[Papers/2609-RSIAgent]] Table A3 / Appendix 12.1 | 实际形态是任务内的探索与复用，成本按题付；不构成经验改善下一轮更新的证据。权重冻结不是排除递归的理由 |
 | RSI-Agent 的 verifier 准确率全文无量化，其失效链自陈：误判 PASS → 错误规则被蒸馏进记忆 → 后续 run 继续复用 | source-verified [09-18 并入] | [[Papers/2609-RSIAgent]] §4.6 / §7 | 闸门误判在演化系统内以持久资产形式留存并被反复执行（§10.6）；失效子类计数取自 selected case audit 且同一案例可计入多个子类，据此估不出误判发生率 |
 | GAI 把 gate 独立性拆成两个独立自由度：判据的**位置**（评估者在 $Ag$ 内还是外）与判据的**忠实性**（被评的是不是真目标）；Minimal Example 里三种放置都自洽而只有一种服务目标 | source-verified [09-18 并入] | [[Papers/2609-GeneralizedAgentIteration]] Remark 2 / Minimal Example | 纯形式化工作：无实验、无定理证明，对既有系统的归约以散文给出；承重的是"自洽的自我报告不携带是否真的变好的信息"这一判断，不是任何数值 |
 | NeoHorse-1 的受控对照只剩 +1.26：同基座同课程同预算下 routing-harness 数据五项均值 70.57 vs Toucan 64.32 vs 基座 69.31，其中 HumanEval +9.14、其余四项净 −0.57 | source-verified [09-18 并入] | [[Papers/2609-NeoHorse1]] Table 3 + Table 1 逐格重算 | headline 的 58.94→64.87 / 65.60→69.04 含数据规模差异；全文无隔离课程排序、on-policy distillation 与能力导向配比的消融；论文未提及 Toucan 轮低于基座 |
@@ -822,13 +856,33 @@ Safety in Self-Evolving Agents（arXiv 2610.00093）把本节的放大结构抽�
 | 接受侧正则以演化集分数换分布外迁移：去接受侧 evolve 91.5 / OOD 41.0，完整版 90.5 / 43.6；Meta-Harness evolve 93.0 而 OOD 仅比 base +0.9 | source-verified [11-13 并入] | [[Papers/2609-RRSI]] Table 1 / Table 2 / §4.2–4.3 | 成组消融未拆单个正则；全部角色 Opus 4.8，JobBench judge 含 Opus 4.8；两次 run OOD 43.6 / 43.7；引言"up to 12.5%"不采用 |
 | 技能演化的安全轴：21 个组合全部写出不安全技能、15 个造成新会话危害；SafeEvolve C-ASR 21.33→4.00 而 C-Util 53.33→40.67，规则式 SecureClaw 4.67 / 60.00 | source-verified [11-13 并入] | [[Papers/2608-SkillMisevolution]] §6.1 / Table 1 / Table 2 | 单底座 MiniMax-M2.7；无 seed 与 CI；差值对应 1–2 个任务；严格定义下为 14 个；RQ2 剂量曲线与主表不一致，只作存在性证据 |
 | proposer-solver 自博弈的晚期崩溃伴随无效题富集：R-Zero valid 率 76.5%→39.5%，一致性过滤后 27.64%；十轮 R-Zero 49.10→34.60，R-Quest 51.92 | source-verified [11-13 并入] | [[Papers/2610-RQuest]] Table 1 / §3 / 10 轮实验 | valid 判定与初始化标注均来自 GPT-5.6-Sol；主表按测试均分选 checkpoint；峰值差仅 2.82 |
-| §12 其三更正：以 RSI 为题的工作中三项判据全中的为零（原表述"generation ≥2 为零"与 §7.5 表中 DreamRSI 的"是"冲突） | 作者综合论断 [11-13 并入] | §7.5 表 | 依据 §7.5 八行逐项判定；RRSI / Harness2 / Memento3 的判定为本文归位，非原文自述 |
+| §12 其三：多代产物迭代不等于后续更新变强；部署后权重更新不是递归的必要条件 | 作者综合论断 [11-19 修订] | §7.5 表；[[Papers/2611-ExperienceBecomesStructure]] C5–C6、C22 | §7.5 的八项工作按报告形态比较，不用于估计普及率；结构性归位不等于效果审计 |
+| ScienceCUA 将候选验证与冻结库的任务测试分开；后者测的是同软件、同操作族的经验复用 | source-verified [11-19 并入] | [[Papers/2611-ScienceCUA]] C2、C6、C14、C18–C19 / §3.2、§4.2、Table 3 | 任务不重复但操作族共享；单次运行，演化预算匹配未报告，未隔离准入验证的效应，也未测试后继 updater |
+| 分别检验保留状态对后续执行和后续更新的作用；用于选候选的任务不充当独立终测 | source-verified [11-19 并入] | [[Papers/2611-ExperienceBecomesStructure]] C5–C6、C14、C17、C22 / Fig. 3、Table 7、§10.6 | 仅用 partial 笔记的已核验行；冻结 executor 的评估议程，无自有实证；定向选样、无独立双编码，不推断普及率或跨代增益 |
+| Recurva 嵌套循环运行时强制隔离可见反馈 $X$ 与密封留出评估 $Y$；两层 Harness² 在 CyberGym L1（$N=1,507$）28.47%→42.87%（$+14.40$ pp，95% CI $[+12.21, +16.59]$），H2 Oracle 54.41%（174 题 `agg1` 失败而同级分支成功）；Harvey LAB（$N=100$）87.99%→89.03%（$+1.04$ pp，95% CI $[-1.08, +3.98]$），297/300 次写入对应 0/252 次有效库读取 | source-verified [12-25 并入] | [[Papers/2612-Recurva]] C1、C3–C7 / §3–§5.3、Tables 1/3/4/5 | 权重全程冻结、$k=1$ 配对盲测；正文未系统报告相对 Base 的 token/费用倍数；CyberGym 同项目位置 1（$+12.60$ pp）/位置 2–8（$+15.23$ pp）高于跨项目混合流（$n=70$，$+7.14$ pp）；CyberGym/Harvey LAB 的 adapter 与离线验证器与原论文存在细微差异（仅保内部对照公平） |
+| Recurva WorkBuddy Bench 外层策略 A/B：密封 $Y$ 的 `gain > 0` 闸门（P2）将入库经验从 20/20 压至 11/20，测试 reward 0.675→0.684（95% CI $[-0.042, +0.061]$）；单次增益 1 sd = 0.019（7/11 在 $\pm 1$ sd、10/11 在 $\pm 2$ sd 内），且内层过拟合可见 $X$（$+0.022$）未泛化至留出 $Y$（P2 $-0.000$，P1 $-0.011$） | source-verified [12-25 并入] | [[Papers/2612-Recurva]] C8–C9 / §5.4、Table 6、Fig. 11 | 3 类别 20 流任务、单次运行，统计检验力有限；外层仅人工切换 P1/P2 两条策略，未演示外层自动改写并取得显著增益；与 [[Papers/2609-RRSI]] / [[Papers/2607-RethinkSkillEvolve]] 同向说明准入门槛须高于测量噪声地板 |
 
 ## 调研日志
+
+### 2026-12-25 survey-refresh
+
+- **merged**：[[Papers/2612-Recurva]]（§3.6 架构/RSI 汇总行，§6.2 $X$/$Y$ 隔离与 0.019 sd 噪声门槛诊断，§7.2 嵌套循环运行时与 Harness² 在 CyberGym / Harvey LAB 的正反实证，§7.5 RSI 判据表第 9 行，§7.6 L2/L3 归位，§9.4 噪声阈值反面实测与读写脱节，§11 L3/L4 审计协议，§12 其三，Key Evidence Matrix +2 行）。
+- **skipped**：无。
+- **papers_analyzed 对账链**：106 → 107（`## 调研日志` 之前唯一可解析的 `Papers/` wikilink，无悬空链接）。
+- **变化**：未新设小节、未重编号；§7.5 判据表扩为九项工作，§6.2 与 §9.4 补入“即便严格隔离 $X$/$Y$，未按测量噪声标定的 `gain > 0` 准入阈值仍拦不住噪声且内层会过拟合 $X$”的实证诊断；Key Evidence Matrix 同步 +2 行。
+- **验证边界**：Recurva 为 `full-text` + `source-checked`，正文数字全部对应 Evidence Ledger 中 `source-verified` 的 C1–C9；表态仅到原文一致性已核查而非独立复现。实证停在两层非参数 harness（权重冻结）、无系统 token/费用倍数表、WorkBuddy Bench A/B 为 20 流任务单次运行，已全部随文标注。
 
 ### 2026-12-23 survey-refresh
 
 - EmbodiedHarness → §7.4；补冻结模型的物理操作反馈修订证据，不升格为跨任务保留结论。
+
+### 2026-11-19 survey-refresh 增量并入 2 篇
+
+- **merged**：[[Papers/2611-ScienceCUA]]（§6.2 条目准入，§7.6 复用证据边界）；[[Papers/2611-ExperienceBecomesStructure]]（§7.6 更新结构与效果区分，§11 后续更新对照）。
+- **skipped**：无。
+- **papers_analyzed 对账链**：90 → 92（调研日志之前唯一可解析的 `Papers/` wikilink，无悬空链接）。
+- **变化**：不改变分类，§7.5 与 §12 不再用部署后权重更新作递归的必要条件；Key Evidence Matrix 同步。
+- **验证边界**：ScienceCUA 为 source-checked；ExperienceBecomesStructure 为 partial，仅用 source-verified 台账，不引用样本计数争议或二手 benchmark 比较。均非本综述独立复现。
 
 ### 2026-11-13 survey-refresh 增量并入 14 篇
 

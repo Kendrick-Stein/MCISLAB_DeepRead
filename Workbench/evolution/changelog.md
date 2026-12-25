@@ -205,3 +205,13 @@
 - **queued_for_review**: 0（无 confidence: high 晋升）
 - **existing_updated**: 2（「预算匹配对照」validated insight +5 source、+1 存活反例；「上下文非单调」provisional insight +2 具身域旁证，status 维持）
 - **note**: 距上次蒸馏 07-30 已 105 天；08-01 ~ 11-04 的日志未纳入本期（默认 7 天窗口），若需补蒸馏请指定 period
+
+### [2026-11-20] memory-distill
+
+- **period**: 2026-11-13 ~ 2026-11-20（接上次窗口，不重复 11-12）
+- **logs_processed**: 4（11-13、11-16、11-19、11-20）
+- **new_patterns**: 1（区分同状态分叉的事后选优、独立估值与部署收益）
+- **promoted_to_insight**: 1（L1 → L2；两个 canonical primary sources）
+- **validated_insights**: 0
+- **queued_for_review**: 0
+- **note**: 单篇 ScienceCUA 论文、同项目代码和两次综述引用不重复计作独立验证；ExperienceBecomesStructure 是分类与评测论证，不计作实证。

@@ -4,7 +4,7 @@ description: 从 2022 RT-1 到 2026 π0.7 / GEN-1 的 VLA 全景——按 action
 tags: [VLA, manipulation, embodied-reasoning]
 date_updated: "2026-12-22"
 year_range: 2022-2026
-papers_analyzed: 123
+papers_analyzed: 128
 keywords: [vla, vision-language-action, robot policy]
 domain_map: EmbodiedAI
 ---
@@ -123,6 +123,8 @@ VLA 试图解决的核心问题可以用 [[2509-PureVLA]] 的一句 framing 概�
 
 ### 7. Cross-Embodiment Soft Prompt / Unified Scaffold
 
+Magma 让数字 GUI 定位与机械臂动作预测共享模型。直接混入另一域的数据会使部分指标下降，统一标记监督后才改善。这把“能共用一个模型”与“混合数据会带来正迁移”分成两个可测的问题。[[Papers/2502-Magma#Evidence Ledger|Magma C1–C3]]
+
 - **核心思路**：把 heterogeneity 从 action output head 推到 input 端——每个数据源学一组 soft prompt embedding，或者用 spatial intelligence 作为共享 scaffold。代表：[[2510-XVLA]]（Learnable per-source soft prompt + Florence VLM + wrist encoder，ICLR 2026 接收 + LeRobot 集成）、[[2603-ACEBrain0]]（Scaffold-Specialize-Reconcile 范式：先 spatial scaffold，再分支训 AD/UAV expert，最后 data-free WUDI model merging）。
 - **实际效果**：X-VLA 6/6 sim benchmark 5 个 SOTA，Simpler-WidowX 95.8% vs 71.9%，PEFT 9M 参数逼近全量 π0；T-SNE 显示 prompt 学到的是 hardware 语义而非 dataset ID；ACE-Brain-0 在 24 个 benchmark 中 20 个最佳，Gemini-3-Pro 被压过。
 - **优势**：把 cross-embodiment 变成 multi-task prompt 学习问题；input-side conditioning 保留 VLM 预训练分布；prompt retrieval 为 zero-shot transfer 新 embodiment 提供 concrete 路径。
@@ -133,6 +135,8 @@ VLA 试图解决的核心问题可以用 [[2509-PureVLA]] 的一句 framing 概�
   - **"zero-shot 迁移到新本体"这句话此前没有统一口径**：[[2609-ZETA|ZETA]] 把它拆成 strict（目标本体既不在预训练也不在后训练里）与 pretrain-exposed（目标本体在预训练混合中出现过，只是没做目标后训练）两档，并按此把 LAP / Cloak / RDT2 归入 strict，Octo / π0.7 / Qwen-RobotManip / OpenVLA / Gemini Robotics 1.5 归入 pretrain-exposed。这个区分不是措辞洁癖：同一套设定下只把 5% 的目标本体数据放进预训练，14 个 held-out 本体的平均任务进度就涨 13.4 分（UR5eUMI 69.3→78.6、GoogleRobot 51.4→68.9）。凡未声明目标本体是否出现在预训练混合里的迁移结果，都无法确定测的是哪一档。
 
 ### 8. World Model Conditioning / RL Post-Training
+
+Aegis-VLA 在冻结策略输出之后，依据轨迹预测决定是否施加有界残差。DOM 仿真中动态适应成功率由 32.5% 升至 59.5%，长程排序两组都为 34.5%；局部动作的纠偏收益有明确的任务边界。RoboEvo² 用修复轨迹和动作对更新 VLA，在实验中同时保留独立策略的测量，可用于估计离开执行时 harness 后还能保留多少收益。[[Papers/2611-AegisVLA#Evidence Ledger|AegisVLA C1–C5]] · [[Papers/2611-RoboEvo2#Evidence Ledger|RoboEvo2 C1–C3]]
 
 - **核心思路**：把 world model 从"生成训练数据"（DreamGen 路线）转向"推理时 condition"——VLA policy 接收 world model 预测的未来 state 和 value，作为 planning 信号。或者用 world model 内跑 RL，闭环 refine policy。代表：[[2511-PiStar06|π*0.6]]（Recap = value function + advantage conditioning + HIL rollout）→ [[2602-GigaBrain05M]]（RAMP: RECAP 形式化为"对 z 边缘化的特例"，加 future visual latent 做条件）→ [[2602-WorldVLALoop]]（Closed-loop co-evolving world model + VLA via SANS dataset）。[[2511-GEN0]] / [[2604-GEN1]] 代表**数据-first** 路线。
 - **实际效果**：π\*0.6 连续 13 小时咖啡馆做 espresso / 2 小时家庭折 laundry / 59 个巧克力包装盒工厂部署；GigaBrain-0 在 RoboChallenge 51.67%（超 π0.5 42.67%），RAMP 在 Box Packing / Espresso 长程任务上比 RECAP +30%；WorldVLALoop 在 real-world 从 SFT 13.3% → RL 第一轮 36.7% → 第二轮 50%；GEN-0 首次在 robotics 观察到 ossification 相变（≥7B "intelligence threshold"）+ power-law scaling $L(D)=(D_c/D)^{\alpha_D}$；GEN-1 把数据扩到 500K 小时 wearable、1h robot fine-tune 达 99% SR × 3× speed（blog only）；DreamZero 把 Wan2.1 14B 作为 WAM backbone，unseen env+object 62.2%，38× 推理加速后 7 Hz 部署。
@@ -201,6 +205,8 @@ CofactVLA 自身的证据不足以裁决这场分歧，而它输掉的恰是最�
 
 它的 counterfactual 诊断给这场"语义有没有进来"的分歧添了一个具体形状的数据点，但不能裁决它。场景不动、只把指令改指向另一个可见物体并以该物体为新目标，π0.5 的 target-conditioned 分数 0.72/0.53 与原指令下的 0.74/0.48 基本持平——**语言确实能改写"选哪个"**。而把指令换成泛称、清空、或点名一个场景里不存在的物体时，any-object Reach 是 0.99–1.00——**语言不能门控"要不要动手"**。失败模式与之一致：π0.5 的 18 次 Reach 失败里有 15 次抓的干扰物与目标共享颜色、形状或 affordance，像是响应了指称短语里的某一个显著属性而没有绑定整个短语。这既不是 GSR 式的"语义保住了只是路由坏了"，也不是 CofactVLA 式的"语义根本没进来"，而是语义进到了目标选择这一路、没进到动作发起这一路。裁决仍然缺席：该诊断只在 π0.5 一个模型、一个 split 上做过，且三条无效指令条件只报 any-object 比例，**全文没有报过"去掉语言后 target-conditioned Reach 是否掉到随机水平（6 选 1 约 0.17）"**——这个成本极低的数字才能把 text-indispensable 从构造性主张变成可测量属性。另两条边界：它对既有 benchmark"不 text-indispensable"的指控靠的是一张设计目标对照表加引用 LIBERO-CF，作者没有在任何既有 benchmark 上自己跑 language-blind 策略；每任务仅 100 条示范、统一 5,000 步且不做 checkpoint 选择，Lift 普遍落在 0.01–0.17，把 Reach-Lift 落差解读成"grounding 与控制的分工"之前得先排除训练不足；作者自陈仿真排名与真机表现的相关性未被建立。
 
+What Transfers to Action 将视觉问答成绩与同底座适配出的 PI-v3 策略配对。五个底座在 RoboTwin 上，当前多视角问答与同输入策略成功率的 Pearson r 为 0.845，加入历史帧后为 0.694。两个设置的秩相关检验分别得到 p=0.133 和 0.083。即使在同一套数据中，动作头配置也会影响排名：加宽 Qwen3.5-4B 的动作头后，多视角成功率从 79.40% 升至 82.32%，反超默认动作头的 2B（81.14%）。用问答选择机器人底座，至少要同时报告视觉输入和动作头配置。[[Papers/2612-WhatTransfersToAction#Evidence Ledger|What Transfers to Action C1–C3]]
+
 ### 横切议题二：触觉作为输入与预测通道（2026-08 新增）
 
 触觉此前不在这八条路线里，2026-08 有两篇同团队工作把它推成一条独立建模轴，但它们的证据互相冲突，因此这里记为**争议**而非新路线。
@@ -239,6 +245,8 @@ ZETA 的设定边界必须一并记，否则很容易把它读成比实际更强
 边界需一并记住。+10.8 是从 ap1 28.2 这个几乎无收益的起点量起的，跨设计的诚实比较是 ap8 的 39.0 对最好的单帧设计 vp1 的 34.4，即 +4.6，方向不变但幅度减半。换成 joint-angle state 后短历史的方向复现，但 K=8 时两条路线收敛（ap 36.2 对 vp 35.8，落在配对 bootstrap 噪声带内），路由规则的强度依赖 state 用的是哪套坐标。16 维 state 里有 7 维是 world frame 下的 mobile-base 位姿，作者自己点明这不能读作纯粹的内部本体感受，而 sp 增益最大的恰是大范围重定位一族——"把全局定位离散化塞进语言空间"是一条未被消融排除的替代解释。此外 se / fm 因硬件分配训练曝光偏低（作者据此声明不做 capacity-matched claim），多数对比依赖单一训练 seed，interface × depth 的 sweep 属探索性且未做多重比较校正，全部实验在仿真中完成、state 纯 kinematic 不含 force / tactile。以上数字经原文一致性核查，尚无独立复现。
 
 ### 横切议题四：冻结权重之上的适配层
+
+Harness VLA 将解析几何动作与冻结 VLA 分工。同一 checkpoint 在标准 LIBERO 上的改善较小，部分分组下降，在 LIBERO-Pro 上的差异更大。STAGE 将交接细化到阶段内部，控制相同观察间隔和物理动作预算后，仍可区分切换执行器与保留上下文的贡献。[[Papers/2607-HarnessVLA#Evidence Ledger|HarnessVLA C1–C4]] · [[Papers/2611-STAGE#Evidence Ledger|STAGE C1–C3]]
 
 八条路线共享一个默认假设——改进最终要落进权重。一批 2026 年的工作绕开了它：底座 VLA 全程不微调，改进落在权重之外的一层。此前已有三个实例：[[2607-RobustExecAgenticRL]] 在冻结 VLA 上用 PPO 训一个 {Execute/Retry/Repair/Reset} 调度层，[[2606-AffordanceFieldInterventio]] 做 test-time rollback，[[2608-HyMeS|HyMeS]] 把 memory 逻辑整体挪成一段可执行程序。2026-08 有两篇把这条线推到两个更极端的位置——把 critic 做到动作频率上，以及把记忆做成部署期在线更新的 in-context 证据。
 
@@ -309,6 +317,8 @@ ZETA 的设定边界必须一并记，否则很容易把它读成比实际更强
 | HiFi-UMI / HiFi-UMI-2K | 2026 | full 20K+ hr / 4.32M+ episodes；released 2K hr / 482.1K+ episodes | UMI handheld → stationary bimanual robot | [[2607-HiFiUMI\|HiFi-UMI]] | CC BY 4.0；3 mm pose、<40 μs 同步、six-view；三 backbone 验证 target-task UMI-only post-training，但非 sample-matched |
 
 ### Manipulation sim benchmarks
+
+LIBERO-RECOVER 直接从执行失败的中间状态重新开始，部分恢复训练收益并未转为标准 LIBERO 上的同向收益。RoboDojo-Mirror 则固定任务与策略，通过有镜／无镜及匹配挡板对照，把反射观测和碰撞这两个失效来源拆开。两类测量分别隔离了失败后的恢复与失败发生的条件。[[Papers/2609-LIBERORecover#Evidence Ledger|LIBERORecover C1–C3]] · [[Papers/2611-RoboDojoMirror#Evidence Ledger|RoboDojoMirror C1–C5]]
 
 | Benchmark                    | 规模 / 定位                 | Metric             | SOTA (2026-08)                                                                                                                                        |
 | ---------------------------- | ----------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |

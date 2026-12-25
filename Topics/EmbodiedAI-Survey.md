@@ -1,16 +1,18 @@
 ---
 title: Embodied AI Survey
 tags: [survey, VLA, manipulation, navigation, embodied-ai, robotics, embodied-reasoning, mobile-manipulation]
-date_updated: "2026-12-23"
-year_range: 2023-2026
-papers_analyzed: 159
-keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real]
+date_updated: "2026-12-25"
+year_range: 2022-2026
+papers_analyzed: 189
+keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real, agentic manipulation, agentic robot, robotic arm, robot arm, gui manipulation, physical gui, robotic computer use]
 domain_map: EmbodiedAI
 ---
 
 > 2026-07-20 起，本 survey 整合了原 Embodied-Reasoning-Survey（18 篇，专题一）与原 LanguageConditioned-MobileManipulation-Survey（24 篇，专题二），作为 EmbodiedAI 方向的统一沉淀文档（VLA-Survey / VLN-Survey 因体量与独立性保持单列）。原文见 git history。
 
 ## Overview
+
+机械臂和 GUI 的数字—物理闭环见[[#专题三：机械臂闭环与数字—物理交互]]。通用 Agent 通过机器人接口执行任务的文献由 [[Topics/RobotUseAgents-Survey]] 单独维护。
 
 Embodied AI 是指让 AI 系统在物理或仿真环境中执行感知、决策、行动闭环的研究领域。核心是让 AI 从"理解"走向"操作"——不仅识别图像和文本，还能在 3D 世界中导航、操作物体、与人协作。这一方向处于 Vision-Language Model、Robot Learning、Reinforcement Learning、Control Theory 与 Human-Robot Interaction 的交叉地带，直接关系到家庭服务机器人、工业自动化、自动驾驶、仓储物流、辅助照护等多个真实应用场景。
 
@@ -30,10 +32,10 @@ Embodied AI 是指让 AI 系统在物理或仿真环境中执行感知、决策�
 
 7. **world model 从推理期部件退回训练期信号（2026-08）**：WAM 路线最大的部署阻力是每出一个 action chunk 就要跑一次视频去噪。[[Papers/2608-WorldTokens|World Tokens]]、[[Papers/2608-JEPAWAM|JEPA-WAM]] 与 [[Papers/2608-MobileWAM|MobileWAM]] 走同一条替代路线——world modeling 的梯度只在训练期塑造 policy 消费的表征，未来分支在部署时整体移除，推理开销退回到不含未来分支的水平（61.85 ms/chunk 在 π0.5 的 1.1× 以内；85 ms 对 ABot-M0 的 125 ms；938 ms 对同类 WAM 的 4950/8126 ms）。三者的消融同时给出一个更硬的读数：收益取决于监督如何接进主干（是否排他路由、目标是否保留空间对应、从哪些层取信号、承载递归的模块多宽），接口设计错了就是负收益（路线 3，Open Problem 11）。
 
-8. **接口成为独立于模型能力的竞争维度（2026-08）**：同一批能力可以挂在不同接口上，而接口选择正在产生比模型规模更大的性能差。动作侧，[[Papers/2608-GalaxeaG05|Galaxea G0.5]] 用跨本体 RVQ 把 27 维统一动作空间离散成与语言共享词表的 token、[[Papers/2608-Hydra0|Hydra-0]] 把动作写成图像平面上的稀疏点轨迹、[[Papers/2608-DreamXPhi|DreamX-Phi]] 按注意力头分组注入每臂 SE(3) 相对变换，与既有的 optical flow（FlowWAM）、3D point flow（PointWorld）构成五种互不兼容的取法。语义侧，指令可以走冻结文本编码器（GSR）、只读工具链注入（In-Context VLA）或检索来的示范前缀（[[Papers/2608-StellaVLA|StellaVLA]]），而 G0.5 反向主张连推理带动作都收进同一条自回归流。闭环治理侧，[[Papers/2608-Zetta|Zetta]] 与 [[Papers/2608-HyMeS|HyMeS]] 把 VLA 权重整体冻结、把可靠性逻辑挪到 harness 的代码空间（路线 6、8）。这些取法之间基本没有交叉实验（路线 3、Open Problem 6）。
+8. **接口成为独立于模型能力的竞争维度（2026-08）**：同一批能力可以挂在不同接口上，而接口选择正在产生比模型规模更大的性能差。动作侧，[[Papers/2608-GalaxeaG05|Galaxea G0.5]] 用跨本体 RVQ 把 27 维统一动作空间离散成与语言共享词表的 token、[[Papers/2608-Hydra0|Hydra-0]] 把动作写成图像平面上的稀疏点轨迹、[[Papers/2608-DreamXPhi|DreamX-Phi]] 按注意力头分组注入每臂 SE(3) 相对变换，与既有的 optical flow（FlowWAM）、3D point flow（PointWorld）构成五种互不兼容的取法。语义侧，指令可以走冻结文本编码器（GSR）、只读工具链注入（In-Context VLA）或检索来的示范前缀（[[Papers/2608-StellaVLA|StellaVLA]]），而 G0.5 反向主张连推理带动作都收进同一条自回归流。闭环治理侧，[[Papers/2608-Zetta|Zetta]] 与 [[Papers/2608-HyMeS|HyMeS]] 把 VLA 权重整体冻结、把可靠性逻辑挪到 harness 的代码空间（路线 6、8）。这些取法之间基本没有交叉实验（路线 3、Open Problem 6）。执行通道是另一条尚未被这五种动作表示覆盖的接口：联合预训练后的分开评测、软件包裹上 GUI 与文本 API 的小差距、以及外部视觉加真触屏，测到的不是同一件事。同一批目标、同一官方评测器下，数字完成数换成仿真机械臂与外设后也不保留，但观察和动作是一起换的（路线 1，Datasets）。
 
 9. **判定者与评测口径本身进入评测范围（2026-09）**：被测对象从策略与世界模型继续上移到"谁来判定成功"以及"分数在什么口径下产生"。[[Papers/2609-FailBench|FailBench]] 把 14 个来源的 2,197 段操作视频统一成"这次操作是否成功"这一个判定任务，最好的通用模型只有 0.77 macro balanced accuracy，而五个专门训练的失败检测器全部低于各自的基座模型（最大差 −0.088）；[[Papers/2609-DroneCATS|DroneCATS]] 把"宣布任务完成"当成一项独立测量的能力，小模型能飞到目标却不会宣布、前沿模型在 0.20–0.39 的距离比上过早宣布。口径侧的碎片化同时发生：[[Papers/2609-LatentInterfaceTraining|LIT]] 记录 LIBERO-Plus 需要设置 `LIBERO_PLUS_FIX_LANG` 才可比、其 Overall 为七轴非加权均值（按实例加权低约 2pp），[[Papers/2609-PhysBrain15|PhysBrain 1.5]] 用自研 micro-F1 重跑 28 个 benchmark 建立了第二套互不兼容的口径，[[Papers/2609-OpenWAM|OpenWAM]] 同一篇论文里 Avg 一列在两个基准上加权、在另两个上不加权且未声明。数字的可排序性因此不再是默认属性，须与协议一同引用（路线 3、Datasets & Benchmarks、Open Problem 14）。
-10. **执行期闭环从"失败后切出"分化为四个介入点（2026-09/10）**：路线 6 的 RobustExec / Zetta 在 chunk 级判定失败并切出 policy，2026-09 的三篇把介入点移到了三处新位置——[[Papers/2609-VLAFeedback|VLA-Feedback]] 在去噪最后一步消费最新观测（动态任务 27.5% → 85.0%，静态持平），[[Papers/2609-CommitFlow|CommitFlow]] 在阶段转换处核验语义承诺（π0.5 在 RoboTwin 2.0 Avg.10 53.2 → 75.9），[[Papers/2609-SelfCompVLA|SelfComp-VLA]] 在动力学层用执行残差在线更新 LoRA（RoboStress 49.1 → 56.6，而直接用残差修正动作只得 23.6）；[[Papers/2609-VLAScope|VLAScope]] 则在介入之前做滚动风险预测（第 60 步 ROC-AUC 0.8497，但偏移类型是闭集）。四处全部冻结 base policy，全部缺少互比与平凡规则对照。同一时期 harness 自演化到达真机（[[Papers/2610-PhysEvo|PhysEvo]]，无权重更新，PiPER 五任务 84.00%，评分无噪声底），WAM 作为 policy 的上下文轴被证明与预训练方式绑定（[[Papers/2610-LongWAM|Long-WAM]]，因果预训练下 19.2 s 上下文 63.3% → 78.7%，双向初始化下不涨）（路线 2、3、6、8，Key Takeaway #14，Open Problem 9）。
+10. **执行期闭环从"失败后切出"分化为四个介入点（2026-09/10）**：路线 6 的 RobustExec / Zetta 在 chunk 级判定失败并切出 policy，2026-09 的三篇把介入点移到了三处新位置——[[Papers/2609-VLAFeedback|VLA-Feedback]] 在去噪最后一步消费最新观测（动态任务 27.5% → 85.0%，静态持平），[[Papers/2609-CommitFlow|CommitFlow]] 在阶段转换处核验语义承诺（π0.5 在 RoboTwin 2.0 Avg.10 53.2 → 75.9），[[Papers/2609-SelfCompVLA|SelfComp-VLA]] 在动力学层用执行残差在线更新 LoRA（RoboStress 49.1 → 56.6，而直接用残差修正动作只得 23.6）；[[Papers/2609-VLAScope|VLAScope]] 则在介入之前做滚动风险预测（第 60 步 ROC-AUC 0.8497，但偏移类型是闭集）。四处全部冻结 base policy，全部缺少互比与平凡规则对照。同一时期 harness 自演化到达真机（[[Papers/2610-PhysEvo|PhysEvo]]，无权重更新，PiPER 五任务 84.00%，评分无噪声底），WAM 作为 policy 的上下文轴被证明与预训练方式绑定（[[Papers/2610-LongWAM|Long-WAM]]，因果预训练下 19.2 s 上下文 63.3% → 78.7%，双向初始化下不涨）（路线 2、3、6、8，Key Takeaway #14，Open Problem 9）。增益还要看落在哪一个成功率上：冻结 VLA 的外部调度可以在扰动协议上拉开差距，同时在标准 LIBERO 上接近持平、部分子集下降；从失败状态 reset 测到的恢复提升，也不对应同方向的标准成功率（路线 6）。
 
 **核心挑战**：Embodied AI 面临四大关键瓶颈：
 
@@ -68,6 +70,8 @@ Embodied AI 是指让 AI 系统在物理或仿真环境中执行感知、决策�
 - VLA 数据占据与 VLM 分布大部分分离的紧凑区域——直接 fine-tune 会损失 generalization
 - Data selection 应偏向 spatial reasoning 而非 text-centric tasks
 - Mid-training 为 downstream VLA fine-tuning 提供更强初始化
+
+**异质动作监督可以进同一次预训练，评测仍然分开。** [[Papers/2502-Magma|Magma]] 用 Set-of-Mark 连接可操作目标与语言，用 Trace-of-Mark 提供视频中的标记轨迹，把界面、视频和机器人数据放进同一次预训练。同一预训练模型分别做软件端 GUI 与仿真机器人评测。WidowX-250 上的四种桌面任务是微调之后的结果，每任务 10 次。直接混合 UI 与机器人数据时，部分 GUI 及机械臂指标低于对应单域设置；统一标记监督后，Full 设置高于未用 SoM 与 ToM 的对应行。Act2Answer 表里的 Magma retention 86.7% 是那篇对 Magma checkpoint 的知识保留测量，不是这一混合实验的数字。论文没有用需要交替使用两类执行器的在线策略做验证。
 
 **Data scaling 证据**（[[Papers/2607-XiaomiRobotics1|Xiaomi-Robotics-1]]）：data scale 的边际收益大于 billion 级 model size——同一 5B 模型下 action 预训练数据从 0 到 20K 小时把 unseen 环境真机成功率从 26% 提到 75%；固定 20K 小时数据时 2B/5B/10B 仅 61%/75%/79%。RoboCasa365 57.4% 超前 SOTA 10.8pt。注意：正式 scaling curve 只用了 ~20K 小时 subset，100K+ 全量的 scaling law 结论仍有限。
 
@@ -161,10 +165,16 @@ TurboVLA 的 task-ID 读数被 [[Papers/2609-MINERVA|MINERVA]]（2026）推到�
 
 读数的边界有三条。其一，与 Show-Harness 一样，增益不能归到表示本身：异步调度（Monitor 并发、Verifier 事后）与 mid-level 参数化在该文里没有分开消融，"VLM 擅长提出参数"与"外围环路兜住了错误"两种解释并存。其二，Show-Harness 与 MotorMind 同在冻结 VLM 加解释器这条线上，却没有任何共同基准，两种动作粒度（离散符号 / 参数化原语）哪一种更能把 VLM 的常识接到执行上，目前只能各看各的真机成功率，而真机任务集完全不同；路线 8 的 [[Papers/2610-PhysEvo|PhysEvo]] 在同一问题上给出第三个数据点，且方向相反（关节级自由度 100 对 TCP 40）。其三，论文内部有两处口径不一致（240 episodes 与 200 configs 并存、π0.5 checkpoint 未指明），笔记记录在案。专题一的"推理与执行之间的 gap"在这里有一个具体落点：240 道本地诊断题上，动作推理一项 Qwen 36.25%、GPT-6 Astra 60.00%，提出参数这一步本身对 VLM 档次高度敏感，该差距如何传导到任务成功率尚无库内证据。
 
-冻结 VLM 并不是这条线的必要条件。[[Papers/2610-CaPtain|CaPtain]]（2026）训练一个 Qwen3.5-4B 直接写调用 22 个底层原语的代码（不提供 grasp / place 一类技能），先 SFT、再做多轮 RL；RL 阶段由一个读取仿真特权状态的 critic 按每次请求的 ΔV 分配 credit，测试时 critic 移除。在同 40 个任务、未见初始状态的 held-out LIBERO 上，未训练模型为 0，SFT 后 55.4、RL 后 73.8；LIBERO-PRO 三个 suite 78.5，LIBERO-Plus 48.6 → 66.1，SimplerEnv WidowX 零样本 83.3，每个 episode 约 \$0.03–0.06（对照 OpenRUA \$8–22）。它与 Show-Harness / MotorMind 的差别在于把"VLM 能否提出合适参数"从提示工程问题改成了可训练的量。边界有三处：没有只用 outcome reward 的端到端 GRPO 对照，特权 critic 的作用只有离线证据（梯度噪声尺度 9.0k → 6.7k）；RoboTwin Hard 上 22.6 低于 π0.5 的 46.0，双臂任务 0/35，说明 22 个单臂原语的词表在协同操作上直接失效；checkpoint 选择轻度依赖测试 seed。
+冻结 VLM 并不是这条线的必要条件。[[Papers/2610-CaPtain|CaPtain]]（2026）训练一个 Qwen3.5-4B 直接写调用 22 个底层原语的代码（不提供 grasp / place 一类技能），先 SFT、再做多轮 RL；RL 阶段由一个读取仿真特权状态的 critic 按每次请求的 ΔV 分配 credit，测试时 critic 移除。在同 40 个任务、未见初始状态的 held-out LIBERO 上，未训练模型为 0，SFT 后 55.4、RL 后 73.8；LIBERO-PRO 三个 suite 78.5，LIBERO-Plus 48.6 → 66.1，SimplerEnv WidowX 零样本 83.3，每个 episode 约 \$0.03–0.06（对照 [[Papers/2610-OpenRUA|OpenRUA]] \$8–22）。它与 Show-Harness / MotorMind 的差别在于把"VLM 能否提出合适参数"从提示工程问题改成了可训练的量。边界有三处：没有只用 outcome reward 的端到端 GRPO 对照，特权 critic 的作用只有离线证据（梯度噪声尺度 9.0k → 6.7k）；RoboTwin Hard 上 22.6 低于 π0.5 的 46.0，双臂任务 0/35，说明 22 个单臂原语的词表在协同操作上直接失效；checkpoint 选择轻度依赖测试 seed。
+
+**辅助原语的符号随模型变；软件包裹上的小差距不是物理接触。** [[Papers/2611-AMP1|AMP1]] 让通用多模态模型经具身 harness 读取视觉状态并发出受约束的动作。RoboLab-120 保持观测与提示基本一致，只比较基础动作请求和辅助抓放例程：辅助例程使前四个强模型下降、末组六个上升。实验没有把反馈信息和动作原语拆开，真机试验与这一消融分开陈述。[[Papers/2611-CUAEmbodiedGeneralists|CUA Embodied Generalists]] 把三维导航、对话导航、点云分割和视频分割包成软件，交给同一个 CUA。四个验证设置上，GUI 相对文本 API 的绝对差距至多 4.0 个各自指标点，两边调用的是同一套软件动作。另一项独立的双臂仿真用文本序列表示低层动作：同样 1,000 条演示、两个装礼盒任务的 1,000 个未见实例上，Qwen3.5-9B 完成 56%，π0.5 为 59%。这两组都没有测量相机看真实场景、机械臂做物理接触时的任务成功。
+
+**控制程序可以在仿真里很高，生成和物理回执仍然分开。** [[Papers/2209-CodeAsPolicies|Code as Policies]] 让语言模型写出可运行的控制程序，并递归补全未定义的函数。实验覆盖真机，但长程比较的 80% 对 64% 来自仿真 Table III。程序通常先生成再执行，语言模型不必在当前任务里逐次消费物理回执。[[Papers/2610-OpenRUA|OpenRUA]] 用文档、原生 ROS 2、起步工具和空白工作区，在任务进行中构造控制程序。CaP-Bench 仿真 693/700，LIBERO-PRO 八个条件 696/800。全部定量结果来自仿真，推理可以暂停物理时间。RoboCasa365 的难复合任务分数低于更窄的 CaP-Bench，两套协议各自独立，696/800 也不能与 LIBERO-Pro 的 40 对全量均值排序。[[Papers/2609-RoboHarnessK1|Robo-Harness K1]] 的感知接口覆盖区域、几何、跨帧跟踪和抓取建议。Piper 三任务上 Clean 1/9、完整系统 8/9，比较带人工辅助边界。SFT 从 107 条教师成功轨迹抽出 2,482 次工具调用，结果带仿真留出条件。8/9 是整套系统对 Clean，不是单个工具的贡献。
 
 **优势**：Zero-shot/few-shot task generalization；可理解自然语言指令；利用 web knowledge（如 "how to use a tool"）。  
-**局限**：推理开销大；对 fine-grained manipulation（如 dexterous grasping）精度不足；real-time deployment 困难——但"大"是否为能力所必需，目前缺少能鉴别的评测（TurboVLA）。"VLM 编码器 + 独立动作专家"这一惯例本身也不再是唯一选项：[[Papers/2608-GalaxeaG05|G0.5]] 在同数据同算力的真机微调上以单条自回归流取得 76.7% 对 π0.5 的 53.3%，但其优势只在真机、BEHAVIOR 与 DROID 三个 regime 上有区分度，仿真两项落在饱和区。更极端的两种取法也各有真机数字：[[Papers/2609-ShowHarness|Show-Harness]] 用语义动作单元加确定性解释器在十个取放任务上拿到 86–89% 对 π₀.₅ 的 39%，而 [[Papers/2609-PhysBrain15|PhysBrain 1.5]] 把统一离散词表推到 8B 却没有给出任何闭环成功率——接口选择的收益目前只在低维离散化的任务族上被闭环验证过；把动作单元改成参数化原语、VLM 完全冻结的 [[Papers/2609-MotorMind|MotorMind]] 在 LIBERO-PRO 零样本 66.7% 对微调 π0.5 的 98.3%，说明冻结 VLM 这条线在干净设定上的代价仍是 30pp 量级，只在扰动设定下缩到 10pp 以内。训练过的代码策略（[[Papers/2610-CaPtain|CaPtain]]）在 LIBERO-PRO 三个 suite 上为 78.5，但在双臂 RoboTwin Hard 上不到 π0.5 的一半（22.6 对 46.0）；而 [[Papers/2609-MINERVA|MINERVA]] 的 0.54M task-ID 策略在 LIBERO 拿到 95.05，说明在这一基准上"大"不是能力所必需。
+**局限**：推理开销大；对 fine-grained manipulation（如 dexterous grasping）精度不足；real-time deployment 困难——但"大"是否为能力所必需，目前缺少能鉴别的评测（TurboVLA）。"VLM 编码器 + 独立动作专家"这一惯例本身也不再是唯一选项：[[Papers/2608-GalaxeaG05|G0.5]] 在同数据同算力的真机微调上以单条自回归流取得 76.7% 对 π0.5 的 53.3%，但其优势只在真机、BEHAVIOR 与 DROID 三个 regime 上有区分度，仿真两项落在饱和区。更极端的两种取法也各有真机数字：[[Papers/2609-ShowHarness|Show-Harness]] 用语义动作单元加确定性解释器在十个取放任务上拿到 86–89% 对 π₀.₅ 的 39%，而 [[Papers/2609-PhysBrain15|PhysBrain 1.5]] 把统一离散词表推到 8B 却没有给出任何闭环成功率——接口选择的收益目前只在低维离散化的任务族上被闭环验证过；把动作单元改成参数化原语、VLM 完全冻结的 [[Papers/2609-MotorMind|MotorMind]] 在 LIBERO-PRO 零样本 66.7% 对微调 π0.5 的 98.3%，说明冻结 VLM 这条线在干净设定上的代价仍是 30pp 量级，只在扰动设定下缩到 10pp 以内。训练过的代码策略（[[Papers/2610-CaPtain|CaPtain]]）在 LIBERO-PRO 三个 suite 上为 78.5，但在双臂 RoboTwin Hard 上不到 π0.5 的一半（22.6 对 46.0）；而 [[Papers/2609-MINERVA|MINERVA]] 的 0.54M task-ID 策略在 LIBERO 拿到 95.05，说明在这一基准上"大"不是能力所必需。[[Papers/2611-AMP1|AMP1]] 上，辅助抓放例程的符号随模型强弱翻转。[[Papers/2611-CUAEmbodiedGeneralists|CUA Embodied Generalists]] 把 GUI 与文本 API 的差距压到 4.0 个各自指标点以内，测的是同一软件动作的两种调用，不是物理接触。写控制程序的高分同样绑在仿真上：[[Papers/2610-OpenRUA|OpenRUA]] 的 693/700 与八条件 696/800 在推理时可暂停物理，[[Papers/2209-CodeAsPolicies|Code as Policies]] 的长程 80% 对 64% 来自仿真 Table III。
+
+What Transfers to Action 在 RoboTwin 的 50 项仿真任务上对齐视觉输入与策略，用相同 PI-v3 适配流程比较五个 VLM 底座。当前多视角问答与策略成功率呈正相关，但只加宽 4B 的动作头，就能改变它与默认 2B 的排名。对于“哪类视觉预训练能迁移到操作”这个问题，比较底座时需要把动作头当作实验变量。[[Papers/2612-WhatTransfersToAction#Evidence Ledger|What Transfers to Action C1–C3]]
 
 ---
 
@@ -340,6 +350,8 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 
 ### 4. RL for Embodied Policy 路线
 
+PEAR 在仿真中训练按接口行动的策略。YAM 真机试验的两类任务都在仿真训练中出现过，最强设置完成 18/30 次。因此这个结果检验的是已学任务跨物理载体的迁移，未见目标的泛化需要单独比较。[[Papers/2611-PEAR#Evidence Ledger|PEAR C1–C3]]
+
 **代表论文**：LongNav-R1 (2026)、ARPO (2025)
 
 **核心思路**：将 imitation learning 的 single-step supervision 转向 trajectory-level RL optimization，直接优化 long-horizon success。
@@ -372,6 +384,8 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 ---
 
 ### 5. Cross-Embodiment / Multi-Agent 路线
+
+ACAP 把不同控制组分给常驻 coding agent，主 Agent 仍可接管动作。真机对照的任务均衡耗时由 19.04 降至 13.67 分钟；成员使用更轻的推理配置，因此相对单 Agent 的总差值还包含模型调用成本。[[Papers/2611-ACAP#Evidence Ledger|ACAP C1–C2、C11]]
 
 **代表论文**：RT-X (2023)、OmniActor (2025)、MultiWorld (2026)
 
@@ -407,6 +421,8 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 ---
 
 ### 6. Safety & Reliability 路线
+
+镜面场景会同时改变外观与碰撞几何。RoboDojo-Mirror 在相同布局下加入同形的非反光板，观察到部分仅在镜面失败的配对回合从未碰板。这为视觉诱导的错误提供了可区分的行为证据；仅凭接触日志仍无法识别策略内部如何估计深度。Aegis-VLA 提供另一种诊断：离线学习修正何时获准，并分别测试重新训练与部署时关闭门控，两种消融回答的问题不同。[[Papers/2611-RoboDojoMirror#Evidence Ledger|RoboDojoMirror C3–C6]] · [[Papers/2611-AegisVLA#Evidence Ledger|AegisVLA C5–C8]]
 
 **代表论文**：VLA Safety Survey (2026)
 
@@ -448,6 +464,12 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 动力学级自补偿：[[Papers/2609-SelfCompVLA|SelfComp-VLA]]（2026）把介入点压到策略下方——命令动作与实际执行动作之间的 proprioception 残差作为自监督，在线更新 action expert 的 LoRA，不改任何上层判据。其 RoboStress 把摩擦、齿隙、柔顺、重力补偿误差四类退化组合成 7 个场景；LIBERO 均值（不含 Clean）π0.5 Base 49.1 / DR 51.0 / RobustVLA 49.8 / Ours 56.6，π0 41.7 / 39.8 / 38.8 / 44.2，Clean 上 π0.5 97.0 → 95.8、π0 91.1 → 92.6。最有信息量的是负面消融：**直接用残差校正动作得 23.6，远低于 Base 的 41.7**——残差信号本身是对的，把它当成即时修正量却是灾难性的，只有经 LoRA 吸收进策略参数才有效；η^obs=0 为 40.8、无 anchor 为 41.8，两条都退回基线。真机两台 AgileX Piper 每任务 25 次：π0.5 43 → 76（RobustVLA 52）、π0 40 → 72，第二台 43 → 74、38 → 71；对照 DOB 56 对 84；未见物体 64% 对 16%。与路线 1 的 CofactVLA 共享 π0.5 加 Piper 这一组合与小 OOD 预算，两者未互比。
 
 把这四处（含路线 2 的 [[Papers/2609-VLAFeedback|VLA-Feedback]]）放在一起看：检测后截断（RobustExec / Zetta）、执行中改写（VLA-Feedback）、语义前置核验（CommitFlow）、动力学补偿（SelfComp-VLA）各有一套自建场景与各自的 π0 / π0.5 基线，没有任何两篇在同一基准上比过；每一篇都省掉了"去掉学习组件、只留平凡规则"的对照（CommitFlow 的 IK 行是唯一例外，而它恰好说明零学习组件能拿走一部分增益）。它们共同的隐含假设是 base policy 的失败在介入点处可识别——VLAScope 的闭集偏移类型与 CommitFlow 缺失的误阻率都说明这一假设尚未被测。
+
+**调度增益和恢复增益都要看落在哪一个成功率上。** [[Papers/2607-HarnessVLA|Harness VLA]] 不改冻结 VLA 的权重。任务级 Agent 检索成功经验与失效模式；解析原语承担定位、预接触准备和运输，接触交给 `vla_act`，原语边界再看反馈。LIBERO-Pro 上同表、同 checkpoint：直接 50.0%，Codex 72.1%，Claude Code 82.4%。标准 LIBERO 总体 95.3%→96.0%，Spatial 99→97、Goal 97→94。解析原语与记忆同时进入，二者没有拆开。真机由人重置场景并判定成功。[[Papers/2609-LIBERORecover|LIBERO-RECOVER]] 从常规仿真 rollout 保存失败状态，再从中途状态 reset：2,178 个场景、130 项子任务、16 个维度，评测时加扰动并覆盖夹爪开闭。检测和触发不在测量内。Table 2 的可配对子集上，GR00T N1.5 混入恢复数据后 reset recovery 17.8%→21.2%，初态标准 LIBERO 86.5%→87.2%；OFT 的 LIBERO-100 恢复 19.3%→23.6%，同子集标准成功率 94.5%→91.6%。OFT 的正文汇总基线与这张表的分套均值不一致，这里只用表内可配对子集。标准成功率不是恢复条件概率的代理。
+
+**只改操作指导时，仿真多轮曲线不能当真机持续学习的幅度。** [[Papers/2611-EmbodiedHarness|Embodied-Harness]] 的 Actor 与 Reflector 都冻结，操作指导按执行证据更新。Piper 真机三任务各 10 次：系统 96.7%，π0.5 40.0%。第 0 至 4 轮的仿真曲线是 RoboTwin C2R 59.2%→82.4%、RoboSPA-Long 43.0%→59.5%。这条曲线来自仿真，不能用来估计真机持续学习的幅度。
+
+**高层语义规划器的运动期监控与中断与底层 VLA 介入形成另一条边界。** 当规划器在机械臂运动期间继续推理或预排动作时，失效不再只在动作块结束后暴露，而是需要决定局部重定位、抢占停流还是清空待执行队列。[[Papers/2612-StreamRUA|StreamRUA]] 在每条受限 DSL 命令提交前核对场景版本与动作相关位移阈值（抓取 3.5 cm、预抓取 6 cm），小漂移就地更新目标、越界或改口则中止流并清队；仿真 Spatial-Swap（每组 10 次）显示，仅给阻塞版加监控就把换目标延迟从 8.09 s 降到 1.17 s，逐行流式为 1.26 s（关 thinking 0.41 s），而 2.9 cm 漂移下把累计失效次数从 22 降到 0 并未提高成功数（两组均 5/10）。[[Papers/2612-Lento|Lento 1.0]] 由共享策略权重的视觉 Observer 比较运动前参考图与实时图，连续两次确认异常即同时停机并中止 Python 进程；Franka 人为干扰下平均回合时长从 88.3 s 降到 78.9 s，含传输动作延迟中位数从 2.03 s 降到 1.74 s，两组成功数同为 8/10（单次图像检查耗时仿真 172.4 ms、真机 416.8 ms）。[[Papers/2611-RART|RA-RT]] 则用物理动作独占写锁与版本号隔离运动期旧读数，滑落或卡滞触发停机、清队与重规划。三篇合看，运动期监控缩短等待或减少重规划并不自动对应更高的任务成功率，且均未提供从物理扰动发生到机械臂实际停稳的同一时钟端到端测量（[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C3–C6、C8]] · [[Papers/2612-Lento#Evidence Ledger|Lento C4–C5、C7]] · [[Papers/2611-RART#Evidence Ledger|RA-RT C2]]）。
 
 第五个介入点是动作出手之前的候选重排。[[Papers/2610-DiVeR|DiVeR]]（2026）对 VLA 做 Best-of-N：用 K=32 次策略采样下 action expert 表征的方差识别决策关键状态，并据此给验证器打分加权。RoboCasa 18 个 atomic 任务、N=16 时 π0 32.2 → 38.1、π0.5 43.1 → 54.7，其中加权本身相对均匀加权贡献 +3.2 / +4.1；LIBERO-Long 上 π0.5 93.5 → 97.5（SVM 97.0）；Franka 真机 4 任务 × 24 次为 Base 58.3 / Uniform 65.6 / DiVeR 71.9。关键状态代理与 oracle 关键性的 Spearman 只有 0.493，超参在 RoboCasa π0.5 配置上调定，相对 RoboMeter 的"700×"效率比较双方所用信息不对等。[[Papers/2609-EmbodiedSkills|EmbodiedSkills]]（2026）在同一介入点用 3 个基于 V-JEPA 2 特征的 latent WAM 给 5 个候选打分（均值减标准差聚合 + 比较头）：MT50（π0.5）76.28 → 78.64，但按任务簇 bootstrap 的区间 [−1.32, 6.16] 跨零，而免训练的 KeyStone 已到 78.20、只差 11 个 episode；CLIPort 33.94 → 36.83 只是对第一个 primitive 的离线重排，CALVIN SR5 77.10 → 77.90。它最可靠的一条读数是聚合方式：均值减标准差把有害替换从 71 次降到 37 次，比较头只多 2 次成功；训练需要仿真里的同状态恢复，超参可能在评测集上选定。两篇合看，重排的收益更多取决于何时重排（DiVeR 的加权）与如何保守地聚合（EmbodiedSkills 的 mean−std），而不是打分器学得多好；EmbodiedSkills 被免训练基线几乎追平，是 Key Takeaway #13 那条零成本对照的又一处读数。
 
@@ -505,6 +527,8 @@ judge 的判定规则本身也参与结果。在 750 个人工标注 rollout 上
 [[Papers/2607-HarnessVLA]] 将检索的成功经验、失败模式和动作反馈输入任务级 Agent，用解析原语完成预接触/运输等阶段，再交由冻结 VLA 实现接触。它改变调用条件和恢复编排，并非直接更新 VLA 的局部动作能力。
 
 ### 8. Memory 机制路线（2026-07 新增）
+
+在连续导航中，RevolveVLN 单独关闭历史刷新、跨帧关联与相对位姿关系。作者在 R2R-CE 的消融中发现关闭跨帧关联影响最大；实验条件与训练数据规模见 [[Topics/VLN-Survey#2) Streaming VLA（Video-LLM as end-to-end navigator）|VLN 路线对比]]。[[Papers/2611-RevolveVLN#Evidence Ledger|RevolveVLN C1–C3]]
 
 **代表论文**：LaMem-VLA (2026)、ABot-AgentOS (2026)、HyMeS (2026)
 
@@ -570,6 +594,7 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 | **LIBERO-Mem** | Benchmark | 10 个需要跨子任务记忆的长程任务 | Completion / Relaxed SR / Strict SR | [[Papers/2609-2AM\|2AM]] 76.29 / 63.00 / 11.83（同篇对齐复现的 π0 为 70.79 / 37.42 / 12.25） | 三档指标的分离本身是该基准的主要产出——宽松与严格成功率可以反向移动（+25.58 对 −0.42），只报其一会得到相反结论；严格成功率的绝对水平极低（11.83 中有 7.33 来自两个任务），关系型重排任务宽松成功率仅 10.0% |
 | **InstructMove** | Benchmark | Isaac Lab，1,757 精选资产 / 7 域 / 18 超类 / 103 类，四个任务族 | Reach / Success（按指令一致性判定） | [[Papers/2608-InstructMove\|InstructMove]] 报 π0.5 pick_category 0.74 / 0.48，pick_spatial Reach 0.46–0.51 | 本表中唯一以 **text-indispensability** 为构造要求的基准：场景中至少两个物理可执行候选、恰有一个与指令匹配，成功判据改为"命中与指令一致的那个"。反事实列是主要读数——泛指 / 空串 / 无关指令下 any-object Reach 仍为 1.00 / 1.00 / 0.99。缺"目标条件化但不给语言"的对照，因此该性质目前由构造保证而非测量得到 |
 | **LIBERO-Pro** | Benchmark | LIBERO 的 40 个 task-setting pair（Object / Spatial / Goal / Long × 多 setting） | Success Rate | [[Papers/2608-Zetta\|Zetta]] 71.13（冻结 π0.5 基座 32.00） | 分 setting 后鉴别力远高于原版 LIBERO；读数须认口径——Zetta 摘要标的 90.8% 只是 Goal 两个 setting 的均值，全量 40 对为 71.13，LIBERO-10 的 S setting 仅 40.0%（四对任务停在 0%）；零样本冻结 VLM 加确定性控制器（[[Papers/2609-MotorMind\|MotorMind]]）为 66.7 / 53.8（干净 / 扰动），同评测微调 π0.5 98.3 / 63.3，两套口径与 Zetta 的 40 对全量均值不互通 |
+| **LIBERO-RECOVER** | Benchmark | 2,178 场景 / 130 子任务 / 16 维，从仿真失败态 reset | reset recovery / 标准 LIBERO | [[Papers/2609-LIBERORecover\|LIBERO-RECOVER]]：GR00T N1.5 reset recovery 17.8%→21.2%（标准 86.5%→87.2%）；OFT 可配对子集恢复 19.3%→23.6%（标准 94.5%→91.6%） | 不测检测与触发。恢复提升不对应同方向的标准成功率。OFT 的正文汇总与 Table 2 分套均值不一致，表内只用可配对子集。与 LIBERO-Pro 的 40 对全量均值不是同一协议 |
 | **VLA-Arena** | Benchmark | 分级泛化评测（含真机 OOD-L2 分级） | Normalized Score / Progress | [[Papers/2608-StellaVLA\|StellaVLA]] 0.63（π0.5 0.44、Evo-Depth 0.41、OpenVLA-OFT 0.39、LingBot-VLA 0.22） | 原文"超过 strong prior models"的表述以最低基线为参照；对次强基线的实质差距是 +0.19。真机 OOD-L2 一档所有方法都低（StellaVLA progress 1.9/4） |
 | **UniVTAC** | Benchmark | 视触觉操作，8 任务 | Success Rate | [[Papers/2607-N0TWAM\|N0-TWAM]] 84.5 / [[Papers/2607-N0VTLA\|N0-VTLA]] 83.1（InternVLA-A1 67.1） | 触觉路线唯一的第三方公开基准；两篇总分领先但均有任务级输给基线（N0-VTLA 输 3/8） |
 | **Physics-IQ / IntPhys2** | Benchmark | 视频物理一致性（生成 / 判别） | IQ-Score / Accuracy | [[Papers/2607-PhiZero|Phi-Zero]] 41.2（Physics-IQ） | 两类指标可给出相反排序：Phi-Zero 生成端第一，IntPhys2 Hard 52.38 却近随机基线 50 |
@@ -584,7 +609,10 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 | **LeWM 规划四件套（PushT / Reacher / Cube / TwoRoom）** | Benchmark | latent world model 的在线规划评测 | Online Success Rate | 已发表口径（Table 5，10 epoch）：[[Papers/2608-DALeWM\|DA-LeWM]] 98.7 / 87.3 / 80.7 / 96.0；LeWM 96 / 86 / 74 / 87；DINO-WM 74 / 79 / 86 / 100；PLDM 78 / 78 / 65 / 97 | 无单一冠军，四个环境上的排名互不一致；跨表读会碰到反例——DA-LeWM 自家 Table 1 里 LeWM 一 epoch 的 TwoRoom 98.0 就高于 DA-LeWM 十 epoch 的 96.0。已发表数字与同预算复跑混排是这套基准的主要口径风险 |
 | **RoboMemArena** | Benchmark | 12 任务（本文采用的协议） | CSR（累计阶段成功） / TSR（任务成功） | [[Papers/2608-HyMeS\|HyMeS]] 66.2 / 60.1（π0.5 52.5 / 41.3）；[[Papers/2609-SimpleMemVLA\|SimpleMemVLA]] TSR 63.6（对其表内最强基线 +17.4，Transferring 类不领先） | 按遮挡、计数等类别分组，能暴露"预测式记忆在某些类别上是净损"——PrediMem 遮挡类 CSR 38.3 低于纯反应式 π0.5 的 50.4；12 任务协议为该文自定，与 PrediMem 发表的 26 任务口径不可比；SimpleMemVLA 的对比行有一部分引自 leaderboard，与 HyMeS 的数字不宜直接排序 |
 | **RoboStress** | Benchmark | LIBERO 上叠加摩擦 / 齿隙 / 柔顺 / 重力补偿误差四类执行退化，7 个场景 | Success Rate | [[Papers/2609-SelfCompVLA\|SelfComp-VLA]] π0.5 56.6（Base 49.1 / DR 51.0 / RobustVLA 49.8，不含 Clean） | 退化落在执行层而非感知层，与 LIBERO-Plus 的视觉扰动正交；Clean 上方法基本无损（97.0 → 95.8） |
-| **RoboDojo** | Benchmark | 42 任务，按 Memory / Precision / Generalization 等分项计分 | Score / Success Rate | [[Papers/2610-PhysEvo\|PhysEvo]] 68.14 / 62.00%（RoboDawn 54.63 / 47.17%） | 只有一个 score 口径、无噪声底；分项不同向（Generalization 反低），总分不代表泛化 |
+| **RoboDojo** | Benchmark | 42 任务，按 Memory / Precision / Generalization 等分项计分 | Score / Success Rate | [[Papers/2610-PhysEvo\|PhysEvo]] 68.14 / 62.00%（RoboDawn 54.63 / 47.17%） | 只有一个 score 口径、无噪声底；分项不同向（Generalization 反低），总分不代表泛化。另一套 harness 不是这一行：[[Papers/2611-UniRobotAgent\|UniRobotAgent]] 在同样 42 项仿真任务上 Qwen 31.39、Astra 51.90；19 项真机综合分 Qwen 53.50、Astra 80.50，该 agent 有深度输入，对照的 VLA 与 WAM 用 RGB |
+| **ROSWORLD** | Benchmark | 五模型、40 对目标，官方评测器，决策上限 100 | 完成数 | [[Papers/2611-ROSWORLD\|ROSWORLD]]：原生 185/200，单臂 49/200，双臂 47/200；条件保留 48/185、47/185。Astra 单臂 23/40、双臂 28/40，Opus 单臂 11/40、双臂 3/40 | 观察和动作一起变，不是单一硬件变量。推理时物理仿真暂停。239/304 个失败 episode 耗尽决策预算。真实键鼠、机器人和连续时延未测 |
+| **RobotWorld** | Benchmark | 五领域 84 个仿真任务 | 完成数（每模型每任务一条 rollout） | [[Papers/2610-RobotWorld\|RobotWorld]]：Astra 16/84，Opus 13/84，至少一个模型 21/84 | 主实验只经机器人动作工具改变环境。非动作预算、仿真暂停，以及各本体任务不同，挡住把差值读成形态效应。每个 model-task 一条 rollout，不支持稳定排序 |
+| **RoboARCade** | Benchmark | 三类机器人、22 项长程仿真任务 | 子任务 rubric 的 Success | [[Papers/2611-RoboARCade\|RoboARCade]]：VIA 下 Astra 与 Opus 的错误成功声明分别占已尝试子任务的 24% 与 39% | Success 是子任务 rubric 的汇总。提高观测丰富度会同时抬高部分模型的任务分和每次试验成本。全部仿真 |
 | **SIMPLER / SimplerEnv** | Benchmark | WidowX + GoogleRobot 的真机对齐仿真评测 | Success Rate | [[Papers/2608-WorldTokens\|World Tokens]] WidowX 71.5 / GoogleRobot 82.1；Bridge 四任务 [[Papers/2608-GalaxeaG05\|G0.5]] 87.3（次优 Xiaomi-Robotics-0 79.2，G0.5 摘要只引 π0.5 的 57.1） | 各文所取任务子集与训练数据不同——World Tokens 用 BridgeV2+Fractal 训练，[[Papers/2608-InContextVLA\|In-Context VLA]] 报 4 个 held-out WidowX 任务均值 72.4 且其中 Carrot 一项 56.3 低于四个基线——跨论文分数不可比；专题一表内同名行的 56.2%（Embodied-R1）取自另一套任务子集 |
 | **REAL-Bench** | Benchmark | 241 任务 / 4 族（含用户交互） | Success Rate | REAL 8B（SUL 56.9%） | Privilege-free（无 oracle 感知 API）+ simulated user 模糊指令 |
 | **FailBench** | Benchmark | 2,197 段操作视频 / 14 个来源统一成单一判定任务 | Macro Balanced Accuracy | [[Papers/2609-FailBench\|FailBench]] 报最好通用模型 0.77 | 被测对象是**成功判定器**而非策略：五个专门训练的失败检测器全部低于各自的基座模型（最大差 −0.088），最高分的已发表检测器 0.806 与"一律答失败"的 0.797 几乎无差，即公开分数可由类别不平衡解释。跨表口径不自洽——Table 2 与 Table 8 在全部 14 个子集上不一致，摘要所称 0.60 的接触类天花板与自家表内的 0.608 / 0.652 相左，该文的核查状态为 partial |
@@ -615,6 +643,8 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 - 归一化与聚合口径已足以改变名次，须与分数一起引用：LIBERO-Plus 的 Overall 为七轴非加权均值（按实例加权约低 2pp）且需要 `LIBERO_PLUS_FIX_LANG` 才可比（[[Papers/2609-LatentInterfaceTraining|LIT]]）；[[Papers/2609-OpenWAM|OpenWAM]] 同一张表里 Avg 在两个基准上加权、另两个不加权且未声明；[[Papers/2609-PhysBrain15|PhysBrain 1.5]] 用自研 micro-averaged F1 重跑十个点定位基准并统一重评 28 个 benchmark，等于在既有口径之外另立一套
 - 基线档位也需要声明：不微调预训练 policy checkpoint 的工作（LIT）与微调档的绝对值处在不同 regime，混排会得到反向结论
 - 执行层退化（RoboStress）与感知层扰动（LIBERO-Plus）是两套正交的鲁棒性口径，一篇只报其一时不能推断另一侧；执行期介入方法（CommitFlow / VLA-Feedback / SelfComp-VLA）目前各用自建扰动集，跨篇数字不可排序
+- 动作通道本身是评测条件。[[Papers/2312-RoboTest|RoboTest]] 用外部视觉和四自由度触屏臂探索 20 个 Android App，覆盖率事后用 Jacoco 评估，另有两个 LVGL App；不报告语言指令下的任务成功率。[[Papers/2512-SeeControl|See-Control]] 的画面来自实时屏幕镜像，动作是真机械臂的单点接触：ESO 155 项，其中 140 项单 App、15 项跨 App；标准单 App 简单 11/13、困难 1/11、跨 App 2/15。镜像不包含相机眩光和运动模糊。[[Papers/2604-RFNIT|RFNIT]] 在五个 Android App 上给出组件原型（2.0 mm、91% mAP@0.5、OCR 大于 95%），端到端长程比较仍是评测计划。这三篇与软件包裹里 GUI 相对文本 API 至多 4.0 个指标点的差距（路线 1）不是同一个动作通道，不能互相外推
+- 同一官方评测器下的配对目标，仍可能把观察和动作绑在一起换。[[Papers/2611-ROSWORLD|ROSWORLD]] 的完成数下降因此不能当成某一硬件变量的因果估计。写控制程序的仿真高分（[[Papers/2610-OpenRUA|OpenRUA]]）在推理时可暂停物理，与 LIBERO-Pro 的 40 对全量均值不是同一协议。跨本体完成数（[[Papers/2610-RobotWorld|RobotWorld]]）里各本体的任务不同，不能单独读出形态效应
 
 ---
 
@@ -647,7 +677,7 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 12. **"VLM 编码器 + 独立动作专家"不再是唯一可行的 foundation 配方**：[[Papers/2608-GalaxeaG05|Galaxea G0.5]] 让单个 transformer decoder 在共享 token vocabulary 上以单一 next-token cross-entropy 同时产出 CoT 与离散动作码，在同数据、同算力、同控制栈的真机微调上拿到 76.7%，对照 π0.5 的 53.3% 与 GR00T-N1.7 的 24.4%；2025 BEHAVIOR Challenge 上 1 个 post-training epoch（0.2904）即超过四 checkpoint 的冠军方案（0.2605）。让这条路在 foundation 规模上可行的是三个组件而非架构本身——跨本体 RVQ action tokenizer（27 维统一动作空间 + active-part 预测）、原生 CoT 流、ViT 内插的 factorized spatio-temporal visual memory；单条自回归流带来的结构性红利也很具体：CoT 可在推理期换成本换收益、GRPO 无需改架构即可接入、零样本指令跟随有语言先验兜底。但它的区分度只在真机、BEHAVIOR 与 DROID 三个 regime 上成立，LIBERO 对次优 +0.2pp、RoboTwin 2.0 +1.1pp 都落在饱和带；原文"零样本指令跟随超过 post-train 过的 π0.5"这句与自家 Fig 10 相反（π0.5 在 50H post-training 下 68.8% 高于 G0.5 零样本 65.6%），本 survey 不采纳该表述；低对比度与半透明物体上 60% 对 π0.5 的 90%；模型只训了 2B 一个尺寸，无 scaling 证据。
 
 13. **零参数或冻结对照能吃掉相当一部分头条增益，而多数论文不报这条基线**：2026-08/09 的九处独立读数指向同一件事——[[Papers/2609-H3World|H3-World]] 的恒定动作对照里冻结骨干加一句提示得 301.8，适配后的模型 300.5；[[Papers/2609-SparseResidualWM|SparseResidualWM]] 的 no-op 基线在被推动物体上与结构化模型持平（0.470 对 0.466），整体 L2 在 N=8 时完全相同；[[Papers/2608-PRACTICE|PRACTICE]] 不含任何学习的 BPE 技能库贡献 +16.4，全部三个学习阶段合计只有 +9.0；[[Papers/2608-ZeroWAM|Zero-WAM]] 只用文本、不给人类视频的变体已拿到 39.44（完整模型 46.95）；[[Papers/2609-ShowHarness|Show-Harness]] 的任意符号加书面约定 19/20 与语义名称加约定 20/20 基本无差；[[Papers/2609-FailBench|FailBench]] 里得分最高的已发表失败检测器 0.806 与"一律答失败"的 0.797 几乎无差；[[Papers/2609-2AM|2AM]] 只留语言的消融三项均低于同篇 π0 复现；[[Papers/2609-RealTimeExpoFT|Real-Time EXPO-FT]] 的延迟无感知 RL 18.8/30 与无 RL 但带实时分块的 18.0/30 打平；[[Papers/2609-ProgrammableWM|ProgrammableWM]] 的像素对齐控制图本身已编码被计分的状态。可操作的推论是把这条基线升格为投稿前的必做项——**给每个"学出来的组件"配一个零参数的平凡对照，给每个"新增的外部环路"配一个只保留其额外条件与额外执行步数的对照**。[[Papers/2609-LatentInterfaceTraining|LIT]] 提供了正面模板：其消融表专门为三种最自然的竞争解释各配一行（纯 query 接口 65.70 / 分阶段训练 65.46 / 仅加 pose 监督 65.45），三行都停在离完整方法 6pp 以外，主张因此可被证伪地立住。2026-09/10 又添三处：[[Papers/2609-EmbodiedSkills|EmbodiedSkills]] 的学习式 WAM 重排在 MT50 上 78.64，免训练的 KeyStone 78.20；[[Papers/2609-ReactHuman|ReactHuman]] 七个 MLLM 的平均 SAA 54.0 只比"一律躲开"高 3 点；[[Papers/2609-WISE|WISE]] 不加调度、在全部状态上想象只得 60.4，与基座 57.8 相近，而其调度器本身又缺一条按夹爪开合选状态的零成本对照。
-14. **执行期闭环已分化出五个互不替代的介入点，而它们之间没有共同基准（2026-09/11）**：chunk 级截断与换技能（[[Papers/2607-RobustExecAgenticRL|RobustExec]] / [[Papers/2608-Zetta|Zetta]]）、去噪末步改写（[[Papers/2609-VLAFeedback|VLA-Feedback]]，动态任务 27.5% → 85.0%）、阶段级语义前置核验（[[Papers/2609-CommitFlow|CommitFlow]]，π0.5 在 RoboTwin 2.0 Avg.10 53.2 → 75.9）、动力学级残差自补偿（[[Papers/2609-SelfCompVLA|SelfComp-VLA]]，RoboStress 49.1 → 56.6），以及介入之前的运行时风险预测（[[Papers/2609-VLAScope|VLAScope]]，第 60 步 ROC-AUC 0.8497）。四处都把 base policy 冻结、把改动放在外面，但各用自建场景与自家 π0 / π0.5 基线，没有任何两篇互比。两条反向读数应随结论一起传播：直接用残差修正动作得 23.6、远低于基线 41.7（SelfComp-VLA），局部恢复率 45.8% 只换来 18.1% 的任务成功（CommitFlow）——介入信号正确不等于介入有效，介入成功不等于任务成功。harness 侧出现了第一个到真机的无权重自演化（[[Papers/2610-PhysEvo|PhysEvo]]，PiPER 五任务 84.00%），其评分没有噪声底，而接口自由度一项（Joint 100 对 TCP 40）与 Show-Harness 的离散符号答案相反。第五个介入点是出手前的候选重排（[[Papers/2610-DiVeR|DiVeR]]，RoboCasa 18 个 atomic 任务上 π0.5 Best-of-16 43.1 → 54.7），同样只对自家基线报告；学习式 WAM 打分器在 MT50 上被免训练的 KeyStone 几乎追平（[[Papers/2609-EmbodiedSkills|EmbodiedSkills]] 78.64 对 78.20，区间跨零）。
+14. **执行期闭环已分化出五个互不替代的介入点，而它们之间没有共同基准（2026-09/11）**：chunk 级截断与换技能（[[Papers/2607-RobustExecAgenticRL|RobustExec]] / [[Papers/2608-Zetta|Zetta]]）、去噪末步改写（[[Papers/2609-VLAFeedback|VLA-Feedback]]，动态任务 27.5% → 85.0%）、阶段级语义前置核验（[[Papers/2609-CommitFlow|CommitFlow]]，π0.5 在 RoboTwin 2.0 Avg.10 53.2 → 75.9）、动力学级残差自补偿（[[Papers/2609-SelfCompVLA|SelfComp-VLA]]，RoboStress 49.1 → 56.6），以及介入之前的运行时风险预测（[[Papers/2609-VLAScope|VLAScope]]，第 60 步 ROC-AUC 0.8497）。四处都把 base policy 冻结、把改动放在外面，但各用自建场景与自家 π0 / π0.5 基线，没有任何两篇互比。两条反向读数应随结论一起传播：直接用残差修正动作得 23.6、远低于基线 41.7（SelfComp-VLA），局部恢复率 45.8% 只换来 18.1% 的任务成功（CommitFlow）——介入信号正确不等于介入有效，介入成功不等于任务成功。harness 侧出现了第一个到真机的无权重自演化（[[Papers/2610-PhysEvo|PhysEvo]]，PiPER 五任务 84.00%），其评分没有噪声底，而接口自由度一项（Joint 100 对 TCP 40）与 Show-Harness 的离散符号答案相反。第五个介入点是出手前的候选重排（[[Papers/2610-DiVeR|DiVeR]]，RoboCasa 18 个 atomic 任务上 π0.5 Best-of-16 43.1 → 54.7），同样只对自家基线报告；学习式 WAM 打分器在 MT50 上被免训练的 KeyStone 几乎追平（[[Papers/2609-EmbodiedSkills|EmbodiedSkills]] 78.64 对 78.20，区间跨零）。同一条边界出现在离线 reset 和扰动协议上：[[Papers/2609-LIBERORecover|LIBERO-RECOVER]] 的恢复数据提升不跟着标准成功率走；[[Papers/2607-HarnessVLA|Harness VLA]] 在 LIBERO-Pro 上从直接 50.0% 到 Claude Code 82.4%，标准 LIBERO 总体只从 95.3% 到 96.0%，Spatial 与 Goal 下降。冻结 Actor 与 Reflector、只改操作指导的 [[Papers/2611-EmbodiedHarness|Embodied-Harness]] 在 Piper 真机三任务各 10 次上为 96.7% 对 π0.5 的 40.0%；第 0 至 4 轮的仿真曲线（RoboTwin C2R 59.2%→82.4%，RoboSPA-Long 43.0%→59.5%）不能用来估计真机持续学习的幅度。
 
 ---
 
@@ -661,7 +691,7 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 
 3. **Long-Horizon Credit Assignment**：Multi-step tasks 中 reward 稀疏，LongNav-R1 的 horizon-adaptive advantage 是有价值的尝试，但 generalizable solution 仍需更多验证。
 
-4. **Real-Time Inference Constraint**：VLA 模型推理开销大，diffusion policy 需要 multiple denoising steps。如何在保持 policy quality 的同时满足 sub-second latency 是 deployment bottleneck。WAM 路线加剧此矛盾——每次出 action chunk 需跑 5B 级视频去噪（RynnWorld-4D 890ms 前向 / 9Hz），且多数 WAM 论文回避报告 latency（FlowWAM）。反向证据来自 [[Papers/2607-TurboVLA|TurboVLA]]：完全不含 LLM 的 V+L→A 架构以 0.2B / 32 Hz 在 LIBERO 与 RoboTwin 2.0 保持竞争力，说明至少在闭集任务分布上 latency 与成功率不构成硬 trade-off。真正未解的是开放指令与 OOD 条件下这一 trade-off 是否重新出现——该文没有相应实验，问题从"能不能又快又准"变成"快的代价落在哪类泛化上"。WAM 侧的部分答案已经出现：把 world modeling 降为训练期信号、推理时删除未来分支，可以把开销压回不含该分支的水平（[[Papers/2608-WorldTokens|World Tokens]] 61.85 ms、[[Papers/2608-JEPAWAM|JEPA-WAM]] 85 ms、[[Papers/2608-MobileWAM|MobileWAM]] 938 ms）。但这条答案是有代价的——推理期的想象、搜索与重规划一并被放弃，planner 与 evaluator 两个角色不能这样做；剩下的问题是"训练期塑造的表征"能否替代"推理期的显式前瞻"，目前没有任何工作在同一任务上直接对比这两种用法。同一 trade-off 的第三个落点是语言分支本身：[[Papers/2608-StellaVLA|StellaVLA]] 若在推理期联合解码语言，单步 3177 ms；把整条语言分支摘掉、只留它在训练期塑造出的动作表征，回到 91 ms（示范前缀 KV 缓存复用），代价约 36×。这与路线 1 的三行对照（生成并监督文本 / 注入但对证据计 loss / 注入且只监督 action token）指向同一个量——推理期生成文本的开销与它带来的动作增益至今没有在同一 backbone 上被正面核算过。延迟的第四个落点在去噪过程内部：[[Papers/2609-VLAFeedback|VLA-Feedback]] 让冻结 planner 在倒数第二步停下，由一个 1.19M 参数的模块以 2 ms 完成最后一步并消费最新观测，planner 0.625 Hz 与反馈 10 Hz 分频运行；收益只在动态任务上出现（27.5% → 85.0%），静态任务持平，反应窗口有闭式上界。上下文长度是另一条代价轴——[[Papers/2610-LongWAM|Long-WAM]] 的 per-chunk 延迟随历史从 74.6 ms 升到 341.0 ms（RTX 5090），NVFP4 量化可压回 107.4 ms 而成功率只降 0.9。"训练期塑造能否替代推理期显式前瞻"已有第一批同 backbone 读数（路线 3）：[[Papers/2610-WAVE0|WAVE-0]] 的显式条件化相对只做辅助损失多约 2 点、多付 18.8 ms，[[Papers/2609-FOCAL-VLA|FOCAL-VLA]] 多 4.9 点；planner 与 evaluator 两种角色上的同类对照仍然缺席。
+4. **Real-Time Inference Constraint**：VLA 模型推理开销大，diffusion policy 需要 multiple denoising steps。如何在保持 policy quality 的同时满足 sub-second latency 是 deployment bottleneck。WAM 路线加剧此矛盾——每次出 action chunk 需跑 5B 级视频去噪（RynnWorld-4D 890ms 前向 / 9Hz），且多数 WAM 论文回避报告 latency（FlowWAM）。反向证据来自 [[Papers/2607-TurboVLA|TurboVLA]]：完全不含 LLM 的 V+L→A 架构以 0.2B / 32 Hz 在 LIBERO 与 RoboTwin 2.0 保持竞争力，说明至少在闭集任务分布上 latency 与成功率不构成硬 trade-off。真正未解的是开放指令与 OOD 条件下这一 trade-off 是否重新出现——该文没有相应实验，问题从"能不能又快又准"变成"快的代价落在哪类泛化上"。WAM 侧的部分答案已经出现：把 world modeling 降为训练期信号、推理时删除未来分支，可以把开销压回不含该分支的水平（[[Papers/2608-WorldTokens|World Tokens]] 61.85 ms、[[Papers/2608-JEPAWAM|JEPA-WAM]] 85 ms、[[Papers/2608-MobileWAM|MobileWAM]] 938 ms）。但这条答案是有代价的——推理期的想象、搜索与重规划一并被放弃，planner 与 evaluator 两个角色不能这样做；剩下的问题是"训练期塑造的表征"能否替代"推理期的显式前瞻"，目前没有任何工作在同一任务上直接对比这两种用法。同一 trade-off 的第三个落点是语言分支本身：[[Papers/2608-StellaVLA|StellaVLA]] 若在推理期联合解码语言，单步 3177 ms；把整条语言分支摘掉、只留它在训练期塑造出的动作表征，回到 91 ms（示范前缀 KV 缓存复用），代价约 36×。这与路线 1 的三行对照（生成并监督文本 / 注入但对证据计 loss / 注入且只监督 action token）指向同一个量——推理期生成文本的开销与它带来的动作增益至今没有在同一 backbone 上被正面核算过。延迟的第四个落点在去噪过程内部：[[Papers/2609-VLAFeedback|VLA-Feedback]] 让冻结 planner 在倒数第二步停下，由一个 1.19M 参数的模块以 2 ms 完成最后一步并消费最新观测，planner 0.625 Hz 与反馈 10 Hz 分频运行；收益只在动态任务上出现（27.5% → 85.0%），静态任务持平，反应窗口有闭式上界。上下文长度是另一条代价轴——[[Papers/2610-LongWAM|Long-WAM]] 的 per-chunk 延迟随历史从 74.6 ms 升到 341.0 ms（RTX 5090），NVFP4 量化可压回 107.4 ms 而成功率只降 0.9。"训练期塑造能否替代推理期显式前瞻"已有第一批同 backbone 读数（路线 3）：[[Papers/2610-WAVE0|WAVE-0]] 的显式条件化相对只做辅助损失多约 2 点、多付 18.8 ms，[[Papers/2609-FOCAL-VLA|FOCAL-VLA]] 多 4.9 点；planner 与 evaluator 两种角色上的同类对照仍然缺席。在高层语义规划器侧，通过流式生成、运动期视觉中断或异步条件排队把推理与机械臂运动重叠已成为另一条降时延路径（[[Papers/2612-StreamRUA|StreamRUA]]、[[Papers/2612-Lento|Lento 1.0]]、[[Papers/2611-RART|RA-RT]]），但单轮首 token 耗时、排除传输的云端稳态均时与含中断重规划的整回合耗时之间差异显著，从物理扰动发生到机械臂实际停稳的统一时钟时延仍普遍缺失。
 
 ### 数据与评测挑战
 
@@ -669,13 +699,13 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 
 6. **Cross-Embodiment Morphology Gap**：RT-X 展示 positive transfer，但不同 robot 的 kinematics、dynamics、action space 差异仍限制 transfer efficiency。如何设计更 universal action representation？候选正在收敛：相机系相对 state-action（EgoSteer）、end-effector delta pose（Xiaomi-Robotics-1）、optical flow（FlowWAM）、frame-level latent action（ABot-M0.5）、由 URDF 经正向运动学生成的 3D point flow（[[Papers/2606-PointWorld|PointWorld]]，每个 gripper 约 300–500 点，state 与 action 落在同一空间因而与关节数、自由度、夹爪构型脱钩）——共同点是 embodiment-agnostic 的中间表示，但无定论。PointWorld 还给出一个反直觉的方向性证据：gripper-only flow 优于 whole-body flow，说明这类表示的收益不随建模点数单调增长；其未闭合处在于主指标是 ℓ2 flow error 而非任务成功率。2026-08 又添了三种互不兼容的取法：图像平面上的稀疏点轨迹（[[Papers/2608-Hydra0|Hydra-0]]，N 条轨迹 × H+1 个像素位置 + 可见性，几何路线由 URDF 投影生成、纯视频路线由 tracker + 分割掩码分配）、按注意力头分组注入的每臂 SE(3) 相对变换（[[Papers/2608-DreamXPhi|DreamX-Phi]]，把 PRoPE 的相机位姿换成末端执行器位姿，夹爪开合作为 per-arm bias）、与语言共享词表的 RVQ 离散码（[[Papers/2608-GalaxeaG05|G0.5]]，27 维统一动作空间 + active-part 预测）。这是分歧扩大而非收敛：五种接口之间没有任何交叉实验，且各文对"哪一路信息更重要"的方向性结论互相矛盾——PointWorld 报 gripper-only 优于 whole-body，Hydra-0 的 gripper EPE 被证明主要测条件复制，DreamX-Phi 则把 optical flow 从主通道降为两条互补通道之一。现有指标还不中立，所以连一个能把这些接口排序的公共评测都尚不存在。
 
-7. **真实环境评测的覆盖率与鉴别力**：Benchmark 多在 simulation 或特定 lab setup，缺少真实 home/factory/outdoor 环境的 systematic evaluation。Safety-critical scenario testing 几乎空白。World model surrogate 评估（GigaWorld-1 / WMBench）提供低成本替代路径，但对 contact-sensitive failure 的 optimistic bias 未解——false-success 会系统性放行危险 checkpoint，false-success rate 应成必报指标。覆盖率之外还有鉴别力：LIBERO 上把语言指令换成 task-ID embedding 只掉 2.3pp（[[Papers/2607-TurboVLA|TurboVLA]]），意味着它主要测闭集任务执行而非语言理解，"语言条件化"类方法的收益在其上无法被验证；物理侧同构——生成类指标（Physics-IQ）与判别类指标（IntPhys2 Hard）在 [[Papers/2607-PhiZero|Phi-Zero]] 上给出相反排序，而 [[Papers/2608-WorldExam|WorldExam]] 给出同规模证据：language-driven 一族的视觉质量均值只跨 1.4 分（79.64–81.04），任务均值却跨 25 分（39.85–65.02），用 FVD / aesthetic 类指标论证 world model 质量在这份数据里没有支撑。需要的是带 held-out 指令改写、未见物体与显式判别项的评测设计。其中"指令改写"这一项已被 LIBERO-Para 做出来（4,092 条改写 episode，物理任务与成功判据不变，同一批模型从 72-98% 回落到 4-77%），证明这类协议成本极低且立刻恢复鉴别力；仍缺的是未见物体、新动作、新组合与显式判别项——而 LIBERO-Goal 的 10 个任务共享同一视觉场景这一事实，使它连"语言条件化 vs 任务索引"都还分不开。[[Papers/2608-WorldSimProbe|WorldSimProbe]] 在 world-model 侧给出两条可直接照搬的做法。其一，换评测轨迹分布而非换任务就能恢复鉴别力——同一批 ACWM 生成的数据训 policy，standard 轨迹下成功率挤在 78–86% 分不开，OOD 轨迹下分离成 53 / 34 / 21% 且与 probe 排序一致。其二，judge 的判定规则必须作为实验条件报告：750 个人工标注 rollout 上，基于光流的 RMFA 与人工分级 ρ=0.750，VLM 二元判断只有 0.450（VLM 判 91.7% 的样本"动作被跟随"，人类 42.2%），而 [[Papers/2608-WorldExam|WorldExam]] 那条"无法核实一律记为不满足"的保守规则会把同一批结果推向相反方向。VLA 侧的评测预算问题同样具体：[[Papers/2608-CofactVLA|CofactVLA]] 的 LIBERO 每 suite 10 episodes、LIBERO-Plus 每任务 1 episode、无 seed 与误差棒，这种预算下 98.5 与 98.2 之类的差距不可解释；而它在真机 OOD 上把 π0.5 的逐任务 0/25/29/40 收窄到 67–83，说明被改善的主要是失败方差而不只是均值——把逐任务分布连同均值一起报告，是比再加一个任务更便宜的鉴别力来源。第三层问题落在基准之外的报告约定上：同一基准名下已经流通多套聚合口径——WorldArena 2.0 用 ground truth 给三项分量设上限后，同一模型的两项分量从 88.71 / 100.00 变成 22.90 / 5.81，而两篇论文记录的同名条目 EWMScore 相差 3.5–3.7、Trajectory Accuracy 却完全一致（[[Papers/2608-DreamXPhi|DreamX-Phi]] 与 [[Papers/2607-FlowWAM|FlowWAM]]）；报告方式本身也能制造领先幅度——best-of-10 选择只施于自家行而 baseline 无同等规则（[[Papers/2608-SpatialMemoryAgent|SMA]]）、摘要取有利子集（[[Papers/2608-Zetta|Zetta]] 的 90.8% 对全量 71.13%）、指标偏向条件复制（[[Papers/2608-Hydra0|Hydra-0]] 的 gripper EPE 上零样本模型比微调基线低一个数量级）。最低要求是引用 leaderboard 分数时带版本与快照日期，并把选择规则是否对称写进表注。2026-09 又添了一层——**判定成功这件事本身的误差还没有被量化**：[[Papers/2609-FailBench|FailBench]] 把 14 个来源统一成单一判定任务后，最好的通用模型只有 0.77 macro balanced accuracy，五个专门微调的失败检测器全部低于各自的基座模型（最大差 −0.088），而最高的已发表分数 0.806 与"一律答失败"的 0.797 几乎无差，即公开分数可由类别不平衡解释。runtime monitor、自动课程与 rollout 筛选三类基础设施都建在这个判定之上，其误差因此会沿整条管线传播。判据本身也是可选的实验条件而非基准的固有属性——[[Papers/2609-DroneCATS|DroneCATS]] 的审计显示换一条判据会翻转 182 次成功中的 95 次或 58 次。口径碎片化则在同一时间加速：LIBERO-Plus 的 Overall 为七轴非加权均值且需要 `LIBERO_PLUS_FIX_LANG` 才可比（[[Papers/2609-LatentInterfaceTraining|LIT]]），[[Papers/2609-OpenWAM|OpenWAM]] 同一张表内加权与不加权混用且未声明，[[Papers/2609-PhysBrain15|PhysBrain 1.5]] 用自研 micro-F1 统一重跑 28 个 benchmark 等于另立一套。基线档位同样需要声明：不微调预训练 policy checkpoint 的工作与微调档的绝对值处在不同 regime。
+7. **真实环境评测的覆盖率与鉴别力**：Benchmark 多在 simulation 或特定 lab setup，缺少真实 home/factory/outdoor 环境的 systematic evaluation。Safety-critical scenario testing 几乎空白。World model surrogate 评估（GigaWorld-1 / WMBench）提供低成本替代路径，但对 contact-sensitive failure 的 optimistic bias 未解——false-success 会系统性放行危险 checkpoint，false-success rate 应成必报指标。覆盖率之外还有鉴别力：LIBERO 上把语言指令换成 task-ID embedding 只掉 2.3pp（[[Papers/2607-TurboVLA|TurboVLA]]），意味着它主要测闭集任务执行而非语言理解，"语言条件化"类方法的收益在其上无法被验证；物理侧同构——生成类指标（Physics-IQ）与判别类指标（IntPhys2 Hard）在 [[Papers/2607-PhiZero|Phi-Zero]] 上给出相反排序，而 [[Papers/2608-WorldExam|WorldExam]] 给出同规模证据：language-driven 一族的视觉质量均值只跨 1.4 分（79.64–81.04），任务均值却跨 25 分（39.85–65.02），用 FVD / aesthetic 类指标论证 world model 质量在这份数据里没有支撑。需要的是带 held-out 指令改写、未见物体与显式判别项的评测设计。其中"指令改写"这一项已被 LIBERO-Para 做出来（4,092 条改写 episode，物理任务与成功判据不变，同一批模型从 72-98% 回落到 4-77%），证明这类协议成本极低且立刻恢复鉴别力；仍缺的是未见物体、新动作、新组合与显式判别项——而 LIBERO-Goal 的 10 个任务共享同一视觉场景这一事实，使它连"语言条件化 vs 任务索引"都还分不开。[[Papers/2608-WorldSimProbe|WorldSimProbe]] 在 world-model 侧给出两条可直接照搬的做法。其一，换评测轨迹分布而非换任务就能恢复鉴别力——同一批 ACWM 生成的数据训 policy，standard 轨迹下成功率挤在 78–86% 分不开，OOD 轨迹下分离成 53 / 34 / 21% 且与 probe 排序一致。其二，judge 的判定规则必须作为实验条件报告：750 个人工标注 rollout 上，基于光流的 RMFA 与人工分级 ρ=0.750，VLM 二元判断只有 0.450（VLM 判 91.7% 的样本"动作被跟随"，人类 42.2%），而 [[Papers/2608-WorldExam|WorldExam]] 那条"无法核实一律记为不满足"的保守规则会把同一批结果推向相反方向。VLA 侧的评测预算问题同样具体：[[Papers/2608-CofactVLA|CofactVLA]] 的 LIBERO 每 suite 10 episodes、LIBERO-Plus 每任务 1 episode、无 seed 与误差棒，这种预算下 98.5 与 98.2 之类的差距不可解释；而它在真机 OOD 上把 π0.5 的逐任务 0/25/29/40 收窄到 67–83，说明被改善的主要是失败方差而不只是均值——把逐任务分布连同均值一起报告，是比再加一个任务更便宜的鉴别力来源。第三层问题落在基准之外的报告约定上：同一基准名下已经流通多套聚合口径——WorldArena 2.0 用 ground truth 给三项分量设上限后，同一模型的两项分量从 88.71 / 100.00 变成 22.90 / 5.81，而两篇论文记录的同名条目 EWMScore 相差 3.5–3.7、Trajectory Accuracy 却完全一致（[[Papers/2608-DreamXPhi|DreamX-Phi]] 与 [[Papers/2607-FlowWAM|FlowWAM]]）；报告方式本身也能制造领先幅度——best-of-10 选择只施于自家行而 baseline 无同等规则（[[Papers/2608-SpatialMemoryAgent|SMA]]）、摘要取有利子集（[[Papers/2608-Zetta|Zetta]] 的 90.8% 对全量 71.13%）、指标偏向条件复制（[[Papers/2608-Hydra0|Hydra-0]] 的 gripper EPE 上零样本模型比微调基线低一个数量级）。最低要求是引用 leaderboard 分数时带版本与快照日期，并把选择规则是否对称写进表注。2026-09 又添了一层——**判定成功这件事本身的误差还没有被量化**：[[Papers/2609-FailBench|FailBench]] 把 14 个来源统一成单一判定任务后，最好的通用模型只有 0.77 macro balanced accuracy，五个专门微调的失败检测器全部低于各自的基座模型（最大差 −0.088），而最高的已发表分数 0.806 与"一律答失败"的 0.797 几乎无差，即公开分数可由类别不平衡解释。runtime monitor、自动课程与 rollout 筛选三类基础设施都建在这个判定之上，其误差因此会沿整条管线传播。判据本身也是可选的实验条件而非基准的固有属性——[[Papers/2609-DroneCATS|DroneCATS]] 的审计显示换一条判据会翻转 182 次成功中的 95 次或 58 次。口径碎片化则在同一时间加速：LIBERO-Plus 的 Overall 为七轴非加权均值且需要 `LIBERO_PLUS_FIX_LANG` 才可比（[[Papers/2609-LatentInterfaceTraining|LIT]]），[[Papers/2609-OpenWAM|OpenWAM]] 同一张表内加权与不加权混用且未声明，[[Papers/2609-PhysBrain15|PhysBrain 1.5]] 用自研 micro-F1 统一重跑 28 个 benchmark 等于另立一套。基线档位同样需要声明：不微调预训练 policy checkpoint 的工作与微调档的绝对值处在不同 regime。动作通道也要和分数一起读。外部视觉加真触屏（[[Papers/2312-RoboTest|RoboTest]]、[[Papers/2512-SeeControl|See-Control]]、[[Papers/2604-RFNIT|RFNIT]]）与软件包裹上 GUI 相对文本 API 至多 4.0 个指标点（[[Papers/2611-CUAEmbodiedGeneralists|CUA Embodied Generalists]]）测量的不是同一种执行。本综述已核笔记里，还没有同任务、同观察、只换注入事件或物理接触的对照。[[Papers/2611-ROSWORLD|ROSWORLD]] 用同一批 40 对目标、同一官方评测器和至多 100 次决策，把完成数从原生 185/200 降到单臂 49/200、双臂 47/200（条件保留 48/185、47/185）。配对同时改了观察和动作，推理时物理仿真暂停，239/304 个失败 episode 耗尽决策预算，因此仍不是只换接触方式的对照。真实键鼠、机器人和连续时延没有硬件测量。
 
 ### 安全与部署挑战
 
 8. **VLA Certified Robustness**：Adversarial attack 防护需要理论上可证明的 robustness bound，但 VLA 的 multi-modal input space 和 continuous action space 使 certified defense 困难。BadWAM 新增 WAM 特有攻击面：action 与 imagination 的同步性本身需要防护，"检查生成未来是否合理"不构成安全保障。
 
-9. **不可逆操作的风险控制**：Physical operation 一旦执行难以撤销。如何设计 safety-aware policy、runtime monitor、emergency intervention mechanism？RobustExec 的 {Execute, Retry, Repair, Reset} 调度是一次尝试，但回滚只恢复机器人不恢复世界状态，不可逆失效（液体、易碎物、物体位移）仍无解。2026-09 的三篇把介入点推到 chunk 级之外（路线 6）：[[Papers/2609-CommitFlow|CommitFlow]] 在阶段转换处核验语义承诺，[[Papers/2609-VLAScope|VLAScope]] 在执行中滚动预测失败风险，[[Papers/2609-SelfCompVLA|SelfComp-VLA]] 在动力学层用执行残差自补偿。CommitFlow 给出了这条问题最硬的一个数字——局部重抓恢复率 45.8% 对应的任务成功只有 18.1%（π0）——不可逆性不只来自物体状态，也来自"恢复了局部却回不到任务进度"。
+9. **不可逆操作的风险控制**：Physical operation 一旦执行难以撤销。如何设计 safety-aware policy、runtime monitor、emergency intervention mechanism？RobustExec 的 {Execute, Retry, Repair, Reset} 调度是一次尝试，但回滚只恢复机器人不恢复世界状态，不可逆失效（液体、易碎物、物体位移）仍无解。2026-09 的三篇把介入点推到 chunk 级之外（路线 6）：[[Papers/2609-CommitFlow|CommitFlow]] 在阶段转换处核验语义承诺，[[Papers/2609-VLAScope|VLAScope]] 在执行中滚动预测失败风险，[[Papers/2609-SelfCompVLA|SelfComp-VLA]] 在动力学层用执行残差自补偿。CommitFlow 给出了这条问题最硬的一个数字——局部重抓恢复率 45.8% 对应的任务成功只有 18.1%（π0）——不可逆性不只来自物体状态，也来自"恢复了局部却回不到任务进度"。[[Papers/2609-LIBERORecover|LIBERO-RECOVER]] 把恢复从在线介入改成失败状态 reset：恢复数据带来的提升并不对应同方向的标准 LIBERO 提升。[[Papers/2607-HarnessVLA|Harness VLA]] 在扰动协议上的调度增益可以与标准套件上的持平或子集下降并存。[[Papers/2611-EmbodiedHarness|Embodied-Harness]] 冻结 Actor 与 Reflector、只更新操作指导，真机三任务各 10 次为 96.7% 对 π0.5 的 40.0%；第 0 至 4 轮的仿真曲线不能用来估计真机持续学习的幅度。
 
 10. **开放场景的 Language Understanding**：用户指令可能模糊、不一致或超出 robot capability。如何 robustly parse and ground natural language in physical context？目前的位置比预想的靠后——连"同义改写"这一最弱的语言变化都尚未解决（主流 VLA 在 LIBERO-Para 上掉 19-68pp），而 [[Papers/2608-GSRParaVLA|GSR]] 的诊断表明瓶颈不在语言理解本身，而在动作策略与 joint V-L 编码之间的信息路由。这意味着"模糊指令""个性化偏好"这类更高阶目标的前置条件，是先把措辞不变性做成架构性质而非数据性质。更靠前的一层缺口由 [[Papers/2608-InstructMove|InstructMove]] 点出：现有基准里语言常常根本不被需要——泛指、空串或完全无关的指令下 any-object Reach 仍为 1.00 / 1.00 / 0.99，因此"语言鲁棒性"的分数在这类基准上先天缺少可解释性。它给出的构造要求（至少两个物理可执行候选、恰有一个与指令匹配，成功判据按指令一致性改写）是目前所见对这条空白最明确的成文解法，但它自己也没有报"目标条件化但不给语言"的对照，因此该性质仍是构造保证而非测量所得。
 
@@ -855,6 +885,205 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 
 ---
 
+## 专题三：机械臂闭环与数字—物理交互
+
+屏幕可以提供机器人控制接口，也可以成为机械臂实际触碰的目标。以下按控制层次和 GUI 的角色比较，区分软件执行、物理仿真和真机。
+
+### 机械臂 · 证据范围
+
+Agentic 机械臂的核心问题是如何用动作后的观测维持任务进度。
+
+机械臂系统里的「闭环」至少发生在三个时间尺度。控制器用位置、速度或接触反馈维持轨迹和约束。VLA 可以滚动生成短动作序列，根据新观测修正执行。任务级 Agent 则判断当前目标是否已经实现、出现了什么偏差，以及应该重试、改变策略还是停止。执行同一个任务可能需要三层，单层实验只能支持相应尺度的结论。[[Papers/2303-DiffusionPolicy]] · [[Papers/2603-RoboClaw]] · [[Papers/2609-LIBERORecover]]
+
+GUI 在这一系统里有四种可观察的角色。
+
+| GUI 的角色 | 输入与输出 | 直接代表 | 证据回答的问题 |
+|:--|:--|:--|:--|
+| **控制界面** | 人或 CUA 看浏览器界面，键鼠动作映射成机械臂语义命令 | [[Papers/2609-ShowHarness\|Show-Harness / GUMI]] | GUI 能否提供操作或采集接口 |
+| **物理操作对象** | 辨认手机界面，机械臂用笔尖实际触碰屏幕 | [[Papers/2312-RoboTest\|RoboTest]]、[[Papers/2512-SeeControl\|See-Control]]、[[Papers/2604-RFNIT\|RFNIT]] | 屏幕目标如何转为接触，以及接触后 App 是否更新 |
+| **数字任务的物理入口** | 从工作站相机观测，经机械臂驱动鼠标或键盘，最终检查软件状态 | [[Papers/2611-ROSWORLD\|ROSWORLD]] | 同一个软件目标改走物理执行时，原有能力保留多少 |
+| **跨域模型和接口** | 在两域共享预训练或动作表示，或把具身任务包成 CUA 可操作的软件 | [[Papers/2502-Magma\|Magma]]、[[Papers/2606-ShowUIp\|ShowUI-π]]、[[Papers/2611-CUAEmbodiedGeneralists\|Computer-Use Agents Are Embodied Generalists]] | 数据、表示或接口能否在不同执行域复用 |
+
+对这 20 篇核心论文，实证最清楚的是两个方向。受控真机可以通过触屏执行部分手机任务，具身 Agent 也可以通过语义动作接口调度机械臂。对同一批桌面目标，ROSWORLD 显示，在机械臂和外设物理仿真中执行时，完成率远低于软件端直控。把物理和数字动作编排在同一个真机任务里，并在等预算下测出二者的边际贡献，仍是这批文献留下的证据缺口。[[Papers/2512-SeeControl#Evidence Ledger|C1–C3]] · [[Papers/2609-ShowHarness]] · [[Papers/2611-ROSWORLD#Evidence Ledger|C1–C4]]
+
+```mermaid
+flowchart LR
+    Goal["语言目标"] --> Agent["任务级 Agent"]
+    Agent --> Dispatcher["调度与状态核验"]
+    Dispatcher -->|软件动作| GUI["数字 GUI"]
+    Dispatcher -->|子目标或语义原语| Policy["VLA / 几何规划"]
+    Policy --> Controller["控制器、限位与停止"]
+    Controller --> Arm["机械臂与夹爪"]
+    Arm -->|物理接触| GUI
+    Arm -->|运动与接触反馈| Obs["相机 / 本体状态 / 力觉"]
+    GUI -->|后置状态| Obs
+    Obs --> Dispatcher
+    Obs --> Policy
+```
+
+图中两条执行路径可以完成同一数字目标，也可以在一次任务中交替。关键接口是每次动作之后能读出哪些状态，以及哪个模块有权判断成功、重试或停止。
+
+### 机械臂 · 1. 范围与检索
+
+主体覆盖 2023 年至 2026 年 11 月 25 日，向前纳入 2022 年的 SayCan 作为技能编排锚点。近年的核心语料优先覆盖机械臂或夹爪动作、可归因的系统设计，以及可在原文定位的评测。工业示教界面、视觉伺服、软件测试和纯数字 GUI 在直接解释接口或评测边界时作为背景。移动底座只在与操控有关时讨论。
+
+检索结合 OpenAlex 与公开网络。检索词覆盖 robot manipulation、VLA、agentic manipulation、robotic GUI exploration、non-intrusive touch testing、GUI teleoperation、failure recovery 与 shortcut solvability。关键对照使用论文全文、图表与版本链接。本文属于叙述性研究综述，语料按问题选取，结论的外推范围以实验设置为准。相邻综述分别按 VLA 的生命周期、具身系统组成与跨域能力组织文献。 [VLA 生命周期](https://arxiv.org/html/2611.18372) · [数据与评测](https://arxiv.org/abs/2604.23001) · [Towards Agentic Robots](https://arxiv.org/abs/2610.20442) · [From Computer-Use to Robot-Use](https://arxiv.org/abs/2610.30108)
+
+### 机械臂 · 2. 机械臂控制与 VLA
+
+早期视觉—运动策略解决的是怎样从相机观测生成可执行轨迹。ACT 将若干时刻的动作一起预测，Diffusion Policy 通过条件去噪生成动作序列，再用 receding horizon 根据新观测重算。RT-2 将 VLM 扩展到机器人动作 token，使图像、语言和动作进入同一训练配方。OpenVLA 延续离散方案，π0 用连续 flow matching 输出 action chunk。OpenVLA-OFT 则表明，连续动作和并行解码也可以用于对已有 VLA 做下游微调。[[Papers/2303-DiffusionPolicy]] · [[Papers/2307-RT2]] · [[Papers/2406-OpenVLA]] · [[Papers/2410-Pi0]] · [[Papers/2502-OpenVLA-OFT]] · [ACT / ALOHA](https://arxiv.org/abs/2304.13705)
+
+对部署而言，动作表示的选择决定了模型输出由谁解释、能否频繁更新，以及何时需要更强的局部反馈。下表按动作接口组织代表方法。
+
+| 控制接口 | 模型输出 | 代表 | 使用条件与主要边界 |
+|:--|:--|:--|:--|
+| 几何规划 / 视觉伺服 | 末端位姿、轨迹或基于误差的增量 | [[Papers/2307-VoxPoser\|VoxPoser]] 的规划执行、RoboTest 的坐标映射 | 依赖可用的坐标系、可达性和观测。接触敏感时需单独处理力或顺应性 |
+| 离散动作 token | 量化后的末端动作与夹爪指令 | [[Papers/2307-RT2\|RT-2]]、[[Papers/2406-OpenVLA\|OpenVLA]] | 与语言模型共享序列接口，量化、逐 token 解码和动作频率会影响部署 |
+| 连续动作块 | 未来若干采样时刻的关节或末端动作 | [[Papers/2303-DiffusionPolicy\|Diffusion Policy]]、[[Papers/2410-Pi0\|π0]]、[[Papers/2502-OpenVLA-OFT\|OpenVLA-OFT]] | 能表达不同可行轨迹。重规划间隔、推理延迟和轨迹切换共同决定反应速度 |
+| 可引导的层级策略 | 语言子目标和低层连续动作 | [[Papers/2604-Pi07\|π0.7]] | 作者展示人工实时语言指导，也展示学习到的高层策略给下层发指令。效果受接口粒度和训练覆盖影响 |
+
+软件坐标、相机像素、机器人基座和工具坐标是不同状态空间。对物理触屏，通常要把屏幕位置映射到机器人可达的面内目标，再处理沿法向接近、接触、抬起和下一帧确认。对夹取和插入，末端位姿只是控制目标，执行还受夹爪、碰撞、力和轨迹约束。屏幕触点和相机中的物体框都可作为中间目标，但它们提供的深度、可达性与接触信息不同。[[Papers/2312-RoboTest]] · [[Papers/2512-SeeControl]] · [[Papers/2307-VoxPoser]]
+
+动作块的预测长度、实际执行长度和低层伺服频率应分别报告。较长预测区间能让动作连续，较长的实际承诺区间则会推迟利用新观测的时刻。Real-Time Chunking 通过保留已经在执行或即将执行的部分来衔接异步生成的动作块。恢复场景里，LIBERO-RECOVER 另外报告了执行块缩短时的收益，实验只支持相应策略与仿真设置。部署比较还需要把传感到闭环动作的时延，以及停顿和重规划成本，一起纳入。[[Papers/2609-LIBERORecover]] · [Real-Time Execution of Action Chunking Flow Policies](https://arxiv.org/abs/2506.07339)
+
+### 机械臂 · 3. Agentic Manipulation 的技术路线
+
+#### 3.1 技能编排与显式几何
+
+SayCan 用语言模型选择符合目标的技能，并以当前状态下技能可执行性的估计约束选择。VoxPoser 把语言指定的空间约束构造成 3D value maps，交给运动规划器生成轨迹。前者依赖技能库能覆盖任务，后者依赖能从感知中恢复足够的几何信息。二者都把基座模型的语言理解与机器人的可执行性通过显式接口连接起来。[[Papers/2204-SayCan]] · [[Papers/2307-VoxPoser]]
+
+这条路线允许分别检查语义目标和物理可行性，但检测到前置条件缺失后，系统还需要知道怎样补齐条件。交互反馈因此成为后续系统的核心。Inner Monologue 给规划器回传场景、执行结果或人类反馈。RoboClaw 进一步面向长程数据采集和执行，以成功判断连接子任务，并把部分可修复失败引入恢复环。[[Papers/2603-RoboClaw]] · [Inner Monologue](https://arxiv.org/abs/2207.05608)
+
+#### 3.2 把 VLA 当作受调度的控制器
+
+STAGE 允许在一个尚未完成的子目标内交替使用 VLA 与代码，并在交接时保留上下文。RoboCasa365 的匹配消融固定任务种子、观察间隔和物理动作预算，分开比较了“始终固定执行器”与“切换时遗失上下文”。RoboHarness-RL 则直接训练模型选择固定的机器人操作工具，两种工作对能力提升的归属不同。[[Papers/2611-STAGE#Evidence Ledger|STAGE C1–C3]] · [[Papers/2611-RoboHarnessRL#Evidence Ledger|RoboHarnessRL C1–C4]]
+
+RoboClaw 用状态判断区分能直接重试的操作与需要先恢复场景的失败。Harness VLA 把几何前置动作、运输和可观察的局部 VLA 接触操作组合起来。它的 LIBERO-Pro Table 3 在同一内部协议下报告直接运行冻结策略 50.0%，few-shot Codex 72.1%、Claude Code 82.4%。方向并非在每个场景一致。标准 LIBERO 上的整体平均变化较小，某些子集下降。真机实验由人完成初态重置与结果验收。[[Papers/2603-RoboClaw]] · [[Papers/2607-HarnessVLA#Evidence Ledger|C1–C4]]
+
+这些结果表明，改动 VLA 之外的执行方式可以改变成功率。要判断收益由什么产生，需要固定 checkpoint、传感器和重试预算，并分别移除几何原语、记忆、验证器或额外观测。用解析动作完成原本交给 VLA 的阶段，也是系统级收益的一部分。[[Papers/2607-HarnessVLA]] · [Auriga 的 planning–execution 诊断](https://arxiv.org/html/2611.01112v1)
+
+#### 3.3 让 VLM 直接执行语义动作
+
+JustRUA 的几何工具与决策预算在最后一档一起变化，自建技能库也没有提高总过程分；Embo-Harness 则固定前序设计，逐项改动作粒度与执行接口。前者的测量是多项设计累积后的过程分，后者的全量结果混合了 IK 和策略辅助。两者都需要从同配置对照估计接口收益。[[Papers/2611-JustRUA#Evidence Ledger|JustRUA C2–C3]] · [[Papers/2611-EmboHarness#Evidence Ledger|EmboHarness C1、C5、C10–C15]]
+
+Show-Harness 让 VLM 输出细粒度语义操作单元，经硬件专属解释器落到末端指令。GUMI 把同一套操作单元做成浏览器界面，用于人或模型采集示范。在主评测里，模型直接发语义命令。因此，主评测支持「语义接口＋解释器能驱动真机」，GUMI 报告支持「GUI 可以用来采集操作数据」。两个实验回答的是不同问题。[[Papers/2609-ShowHarness]] · [§§3–5](https://arxiv.org/html/2609.10522v1)
+
+AMP1 同样让通用模型借助 harness 读图与发动作，并比较基础接口和带抓放辅助例程的接口。RoboLab-120 中从基础接口换为辅助接口，Opus 5.5 从 82.8% 降至 75.3%，Qwen3.6-35B-A3B 从 14.2% 升至 31.8%。固定模型比较接口可以识别单个系统的收益，跨模型重复同一对照才能识别这种交互。[[Papers/2611-AMP1#Evidence Ledger|C1–C2]]
+
+PyRUA-Coder 把多步控制写进一个可执行的代码块。作者在本地 LIBERO 测得 0.91 秒的单轮模型推理延迟。双臂 Franka 的连续真机试验测的是另一种时长：目标图堆叠与杂物寻物各做十次，分别成功七次和八次，成功试次的整任务均值为 99.6 和 108.8 秒。比较实时性时，需要同时说明每轮生成多少动作、整项任务何时完成，以及失败试次是否计入耗时。[[Papers/2612-PyRUACoder#Evidence Ledger|PyRUA-Coder C1、C4–C5]]
+
+把推理与机械臂运动重叠时，规划器与运行时之间出现了三种分工。[[Papers/2612-StreamRUA|StreamRUA]] 让默认规划器 DeepSeek-V4.1-Flash-1214 每轮流式输出至多六行受限 DSL（单执行器运行几何动作，LIBERO 系列可调用冻结 π0.5），每条命令携带场景版本并在提交前按动作阈值（抓取 3.5 cm、预抓取 6 cm）本地复核，小漂移就地重定位，换目标或异常则停流、清队并重规划；静态消融关闭 thinking 时，流式与阻塞的首动均时（排除初扫）接近（290.9 vs 295.3 ms），平均回合耗时从 15.65 s 降到 9.42 s（各成功 7/10），开启 low thinking 后两组回合耗时接近（16.45 vs 16.18 s，各成功 8/10），且全部评估仅限仿真。[[Papers/2612-Lento|Lento 1.0]] 以 6,253 条纯仿真闭环轨迹（102,865 个保留恢复过程的规范化 Python cell）对 Qwen3.8-27B 做语言注意力 LoRA 微调，每轮生成单个可按回执分支的 cell，并由共享权重的 Observer 在运动中比对参考图与实时图、连续两次确认异常后中止运动与后续代码；LIBERO-Dynamic（目标 0.03 m/s 漂移）总成功率由 44.2 ± 2.9% 升至 49.2 ± 5.8%（Long 子集均为 33.3%），四套静态 Franka 任务成功率 82.5%（GPT-6 Astra 为 97.5%），8 × H100 上排除预热与上传的稳态单动作均时为 0.89 s，不可与人为干扰实验中含传输的 1.74 s 中位数直接相减。[[Papers/2611-RART|RA-RT]] 把“提交”与“执行”拆开：物理技能启动即返回 `pending`，实参已知且触发条件可由前驱回执与机器人状态核验时写入 `run_if` 提前排队（条件满足后本地启动约 4 ms），未知位姿则等待新图；训练在 2,593 条异步仿真轨迹（55,412 个决策样本）初训后引入 Time-aligned DAgger，在学生决策时刻暂停仿真取教师标注并按学生延迟推进物理，使监督对齐学生可见状态。固定 DeepSeek-V4.1-Flash、保护逻辑与 600 s 上限时，串行切异步使 LIBERO / LIBERO-Pro / LIBERO-Plus 三基准均值从 80.2% 升至 86.8%、全任务中位完成时间从 158.5 s 降至 60.0 s；四套真机九任务上，单张 RTX PRO 5000 的本地 Qwen3.5-9B 串行与异步分别成功 25/60 和 37/60（单轮首 token 393 vs 395 ms），异步教师为 48/60（938 ms），但双臂 RealMan 折盒两种 9B 均为 0/5（教师 3/5），且作者指出技能交界仍有停顿，Time-aligned DAgger 与权重合并在同一行消融中也无法拆分单因素收益。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C1–C10]] · [[Papers/2612-Lento#Evidence Ledger|Lento C1–C9]] · [[Papers/2611-RART#Evidence Ledger|RA-RT C1–C7]]
+
+#### 3.4 从一次恢复走向跨轮改进
+
+SEEK 在同一任务多次尝试间保存条件程序与动作后果；PyRUA-Dex 把探索所得写成每个任务专属的冻结程序，测试时无需语言模型。前者检验复用反馈能否改善后一次尝试，后者检验改好的程序能否应对未见布局。RoboEvo² 再把成功轨迹与同状态动作对写回策略，分别评测独立策略和带 harness 的系统，见 [[Topics/SelfEvolvingAgents-Survey#7.4 天花板：scaffold vs weights|策略与 harness 的归因]]。[[Papers/2611-SEEK#Evidence Ledger|SEEK C1–C4]] · [[Papers/2611-PyRUADex#Evidence Ledger|PyRUADex C1–C4]] · [[Papers/2611-RoboEvo2#Evidence Ledger|RoboEvo2 C1–C4]]
+
+一次回合内纠正抓取、跨回合写入经验和重训低层 policy 是三种干预。Embodied-Harness 使用冻结的 Actor 和 Reflector，将轨迹诊断写回 harness。预印本报告 Piper 真机三任务各 10 次，系统成功 29/30、π0.5 12/30。逐轮改进曲线来自仿真，因而真机横向对照和跨轮学习是两份证据。ENPIRE 及后续 ASPIRE 提供另一类研究设置，允许编码 Agent 通过试验改动控制程序或积累可复用技能。任务验证、自动重置覆盖与人为提供的执行基础设施决定这类循环的适用范围。[[Papers/2611-EmbodiedHarness#Evidence Ledger|C1–C3]] · [ENPIRE](https://research.nvidia.com/labs/gear/enpire/) · [ASPIRE](https://research.nvidia.com/labs/gear/aspire/)
+
+证明跨任务改进需要冻结一次改动后的系统，在预先隔离的任务和机器人条件上重新评测。还需与同预算重试、只扩充示范和人工维护的 harness 比较，区分持久改进与对同一批试验的适配。[[Papers/2611-EmbodiedHarness]] · [[Papers/2611-AMP1]]
+
+LoEI 提出，从同一 checkpoint 留出一组关闭目标更新的机器人，匹配任务和人工帮助规则，在后续时段交错测试两组的留出任务表现。这个对照能检验实际运行带来的改进是否持续。作者从 85 个机器人系统中定向选出 24 个，按截至 2026 年 10 月 13 日的公开报告审计；23 个只有部分或不足证据，另 1 个的已报告设置不满足其中一项条件。完整达标数 0/24 取决于作者设定的审计门槛和选样范围。[[Papers/2612-LevelsOfEmbodiedIntelligence#Evidence Ledger|LoEI C2–C4]]
+
+### 机械臂 · 4. GUI × 机械臂的实证
+
+物理 GUI 交互首先出现在非侵入式软件测试。RoboTest 只从外部相机观察界面，以四自由度机械臂实施触屏动作，用探索策略发现界面和潜在 bug。See-Control 把目标改为语言指定的手机任务，输入使用屏幕镜像，动作由真机械臂实施。RFNIT 提出外部摄像、LLM 推理与真实触屏的组合，正文给出视觉与物理点击原型结果，并将完整长程验证列为评测计划。[[Papers/2312-RoboTest]] · [[Papers/2512-SeeControl]] · [[Papers/2604-RFNIT]]
+
+| 工作 | 观察与执行 | 原文实验 | 证据边界 |
+|:--|:--|:--|:--|
+| RoboTest，ICSE 2024 | 外部相机 → 控件提取 → 真机四自由度触屏 | 20 个 Android App，另有 XiUOS 上两个 LVGL App 的 case study | 指标为覆盖率、bug、耗时。代码覆盖通过额外 instrumentation 采集。[[Papers/2312-RoboTest#Evidence Ledger\|C1–C2]] |
+| See-Control，2025 | 实时屏幕镜像 → MLLM 和定位工具 → 真机三轴单触点机械臂 | ESO 共 155 项，跨 App 完成 2/15 | 屏幕读取绕过了真实摄像障碍。执行依赖离散原语，双指等手势需要另行验证。[[Papers/2512-SeeControl#Evidence Ledger\|C1–C3]] |
+| RFNIT，ICSE Companion 2026 | 外部摄像、视觉检测、真实触屏原型 | §4 在五个 Android App 上报告局部组件结果 | 长程策略和完整对照出现在 §5 Evaluation Plan。[[Papers/2604-RFNIT#Evidence Ledger\|C1–C2]] |
+| Show-Harness / GUMI，2026 | 通过浏览器向机械臂发语义命令 | 论文报告 164 条真机演示，其中 Franka 101、单臂 AgileX 63 | 演示采集与主自主评测是两个实验。主评测通过语义动作接口直接执行。[[Papers/2609-ShowHarness]] · [§§4–5](https://arxiv.org/html/2609.10522v1) |
+| ROSWORLD，2026 | 工作站相机与机器人状态 → 仿真末端运动 → 真实桌面软件 | 五个模型 × 40 个配对目标。原生桌面 185/200，单臂触杆 49/200，双臂 47/200 | 机械臂、外设与接触仿真。每次最多 100 次模型决策，三条件不具有相同物理时间成本。[[Papers/2611-ROSWORLD#Evidence Ledger\|C1–C4]] |
+| Computer-Use Agents Are Embodied Generalists，2026 | CUA 通过为任务设计的软件观察和发动作 | 导航 / 对话导航 / 3D 分割 / 视频分割四项。独立双臂装礼盒仅在仿真 | 各任务适配器提供各自的底层能力。双臂实验采用独立的文本控制设置。[[Papers/2611-CUAEmbodiedGeneralists#Evidence Ledger\|C1–C3]] |
+| Magma，CVPR 2025 | 同一预训练模型同时学习 GUI grounding 与机器人动作预测 | 软件 GUI、机器人仿真分别评测，真机桌面任务用示范微调 | 数据与表示共享已有对照。混合工作流中的跨执行器调度仍待实证。[[Papers/2502-Magma#Evidence Ledger\|C1–C3]] |
+| ShowUI-π，CVPR 2026 | 软件端屏幕观测 → 连续鼠标轨迹 | ScreenDrag，5 个领域共 505 项 | 迁移的是 VLA 的连续生成方式，执行器是软件光标。[[Papers/2606-ShowUIp]] · [§§3–5](https://arxiv.org/html/2512.24965) |
+
+ROSWORLD 的全量分母给出绝对成功率。若在原生桌面已经成功的同一 model-task pair 中计算保留率，触杆为 48/185，双臂为 47/185。触杆的 49 次绝对成功里有 1 次来自原生桌面未完成的 pair。更复杂的身体接口也没有统一收益，例如 Astra 从触杆 23/40 升至双臂 28/40，Opus 从 11/40 降至 3/40。这里能支持的是模型与身体接口存在相互作用，具体掉点还需要拆解观测、语义、几何和接触。[[Papers/2611-ROSWORLD#Evidence Ledger|C2–C4]]
+
+用 GUI 控制机械臂，与让机械臂操作 GUI，有相反的数据流。前者把物理操作压缩成可供软件选择的动作，AccessTeleopKit 和 GUMI 分别把这种接口用于人类遥操作和示范采集。后者把软件意图展开成带几何和接触约束的运动。把两者组合进同一回合时，验证器必须同时辨别软件是否更新，以及硬件动作是否完成。单独的软件点击、夹爪到位或相机观测都可能只看到其中一部分。[[Papers/2609-ShowHarness]] · [[Papers/2512-SeeControl]] · [[Papers/2611-ROSWORLD]] · [AccessTeleopKit](https://pmc.ncbi.nlm.nih.gov/articles/PMC13015952/)
+
+### 机械臂 · 5. Datasets & Benchmarks
+
+RoboARCade 的长程任务按子任务 rubric 给分。涉及视觉接口的两个模型分别为 24% 和 39% 的已尝试子任务过早报出成功；读总分时应同时看 Agent 在哪一步声称完成，以及环境当时记录到的进度。RUIBench 进一步把接口差异带到匹配的真机任务：同一模型在仿真中从程序式交互获益，真机五任务上程序式与逐次交互分别为 36% 和 42%。[[Papers/2611-RoboARCade#Evidence Ledger|RoboARCade C1–C3]] · [[Papers/2611-RUIBench#Evidence Ledger|RUIBench C1–C3]]
+
+下表将训练数据、受控评测和真实机器人评测分开。选择基准时，应先决定要测训练迁移、任务完成、失败恢复还是物理 GUI 执行，再选择对应的观测和终态验证器。
+
+| 资源 | 环境与对象 | 可回答的问题 | 比较时需要记录 |
+|:--|:--|:--|:--|
+| [Open X-Embodiment](https://arxiv.org/abs/2310.08864) / [DROID](https://arxiv.org/abs/2403.12945) | 多数据源机器人演示 / 多地点真实演示 | 数据如何覆盖不同硬件、场景、操作和示范方式 | 训练子集、action schema、是否存在训练和评测场景重叠 |
+| [LIBERO](https://arxiv.org/abs/2306.03310) / [CALVIN](https://arxiv.org/abs/2112.03227) | 仿真操作和知识迁移 / 语言条件的连续任务 | 标准初态成功与任务链完成 | suite、checkpoint、控制频率与执行长度、任务采样和评测上限 |
+| [LIBERO-Plus](https://arxiv.org/html/2510.13626) | 在 LIBERO 上分别改变视觉、语言、初态等因素 | 哪类扰动使同一 checkpoint 退化 | 原始与扰动用同版本、同聚合口径。复合扰动另报 |
+| [[Papers/2609-LIBERORecover\|LIBERO-RECOVER]] | 用策略执行中的失败构造仿真恢复初态与历史 | 从失败态重启能否完成，在常规运行中是否能恢复 | 区分已告知失败、从历史自检和在线实际触发 |
+| [SimplerEnv](https://simpler-env.github.io/) / [RoboTwin 2.0](https://arxiv.org/abs/2506.18088) | 以真机策略为参照的仿真 / 双臂仿真及随机化 | 受控仿真评测、环境或外观变化 | 机器人、视觉匹配或随机化配置、是仿真还是硬件成绩 |
+| [[Papers/2611-AMP1\|RoboLab-120 / AMP1]] | 作者定义的操作任务与 AMP1 harness 消融 | 感知通路、模型选择、辅助接口对表现的作用 | 单独报告 benchmark 与真机试验，不把消融方向外推到不同硬件 |
+| [[Papers/2611-RoboARCade\|RoboARCade]] | 22 项长程操作、3 种仿真 embodiment | 更换 Agent 接口，比较视觉、推理、精细执行与经验利用 | 同顶层目标也要报告相机接口、模型开销与设备动作预算 |
+| [[Papers/2512-SeeControl\|ESO]] / [[Papers/2611-ROSWORLD\|ROSWORLD]] | 真机械臂手机操作 / 仿真机械臂与真实桌面软件 | 屏幕任务通过物理接触能完成多少 | 观测来源、接触模拟或真机、动作预算、独立软件终态 verifier |
+
+对真机混合任务，一个最小报告单元包括终态成功、子目标完成、定位/接触/语义失败数、恢复后成功、人工干预、耗时与停止原因。每个任务应尽可能用同一初始状态做配对试验，并给出分母和区间。仅报告最终成功率会把「没触发输入」「输入触发但软件响应未达目标」「Agent 判断错误」混到一起。[[Papers/2611-ROSWORLD]] · [[Papers/2609-LIBERORecover]]
+
+RoboEscape 在 Isaac Sim 用参考控制器逐关验证可执行性，给长程移动操作提供了明确的失败起点。失败时，求解器会根据终态和初始参考计划计算剩余进度；它允许重新打开已解锁的门，也放宽了线索可见条件。因此分数能描述关卡还剩多少符号步骤，推断 agent 是否读懂线索、能否完成下一次抓取还需要轨迹证据。[[Papers/2612-RoboEscape#Evidence Ledger|RoboEscape C1、C6]]
+
+Robot Daily Exam 同时记录模拟用户是否验收、仿真物理状态是否满足子任务。960 个工作日中，两种子任务完成率有 410 天不同，其中 314 天用户验收率更高。用户反馈可以进入后续会话的记忆，评测端仍需要独立读取物理状态。此处比较的是子任务完成率；论文的正式物理分另按各场所自己的评分单元汇总。[[Papers/2612-RobotDailyExam#Evidence Ledger|RDE C1–C2、C5]]
+
+### 机械臂 · 6. 失败模式与负证据
+
+**标准分数会掩盖对观测扰动的敏感性。** LIBERO-Plus Table 1 中，OpenVLA-OFT 原始设置为 97.1%，改变相机为 59.7%，改变初始位姿为 37.2%。这是同表上的单因素结果。另有独立 benchmark audit 发现部分操作任务可被捷径完成，并指出小幅增益对抽样和评测口径敏感。因而「标准设置有高成功率」与「能根据改变过的场景可靠行动」需要不同证据。 [LIBERO-Plus §2.3 Table 1](https://arxiv.org/html/2510.13626) · [What Are We Actually Benchmarking in Robot Manipulation? §§3–6](https://arxiv.org/html/2606.04233)
+
+**从已知失败态启动和正常执行需要各自测量。** LIBERO-RECOVER 把从已知失败状态重新启动的测试，与从标准初态出发的测试区分开来。加入恢复数据后，从失败态启动的成绩上升，标准初态的总成功率变化较小且方向不一致。标准分数仍无法直接估计在线发生失误后的条件恢复率。失败检测、及时中断和修复动作需要分别测量。[[Papers/2609-LIBERORecover#Evidence Ledger|C1–C3]]
+
+**接口辅助的收益依赖模型与任务。** AMP1 的额外辅助抓放例程在不同模型上的消融方向相反。Harness VLA 在扰动协议中的增益也没有在标准 LIBERO 的各个子集重现。比较 agentic 架构时，接口复杂度、额外信息与执行预算都必须显式计入。[[Papers/2611-AMP1#Evidence Ledger|C2]] · [[Papers/2607-HarnessVLA#Evidence Ledger|C3]]
+
+**物理动作与数字结果会分离。** ROSWORLD 记录了触点偏离、无意触发与输入焦点错误，且多数失败在耗尽决策预算后发生。See-Control 的跨 App 成绩说明即使具备物理接触手段，任务规划、动态页面跟踪和长程状态仍能成为瓶颈。两组实验证据来自不同任务与装置，不能把差异归给单一因素。[[Papers/2611-ROSWORLD#Evidence Ledger|C4]] · [[Papers/2512-SeeControl#Evidence Ledger|C3]]
+
+**跨域混合数据可能降低两域表现。** Magma 的朴素混合条件在 ScreenSpot 和两个 SimplerEnv embodiment 的指标上低于各自单域配方。引入统一标记与轨迹监督后，这三项相对于同数据配方的无标记对照提高。结论对应这组数据配方与模型，跨域共享的收益还需要在混合工作流中测量。[[Papers/2502-Magma#Evidence Ledger|C3]]
+
+### 机械臂 · 关键证据矩阵
+
+`source-verified` 表示独立验源确认论文写了相应内容。`single-source` 指具体实验由一篇报告提供。`unknown` 对应当前语料无法回答的问题。所有真机或仿真结果均依各论文协议解读。
+
+| Survey claim | State | Evidence objects | Claim IDs / locators | 反例与边界 |
+|:--|:--|:--|:--|:--|
+| 真臂可执行部分手机 GUI 任务，跨 App 实证有限 | 单源结果与相邻实现均有全文支持 | [[Papers/2512-SeeControl]]、[[Papers/2312-RoboTest]]、[[Papers/2604-RFNIT]] | See-Control C1–C3、RoboTest C1–C2、RFNIT C1–C2 | See-Control 使用屏幕镜像。RoboTest 评测软件探索。RFNIT 长程为研究计划 |
+| 同一软件目标改走物理仿真后成功率大幅下降 | single-source | [[Papers/2611-ROSWORLD]] | C1–C4，§§3–5、Tables 2–4 | 同一目标和 verifier。身体接口附带不同观测和执行开销 |
+| 由 GUI 收集真机操作数据与直接语义动作自主控制可同时存在 | single-source | [[Papers/2609-ShowHarness]] | [§§3–5、Appendix §7.2](https://arxiv.org/html/2609.10522v1) | 主成功率来自直接语义动作。尚缺 GUI 比较的独立因果估计 |
+| 共享 CUA 接口可复用于多项软件包裹的具身任务 | single-source | [[Papers/2611-CUAEmbodiedGeneralists]] | C1–C3，§§2–4、Tables 1–2 | 双臂为独立仿真实验。接口统一与执行器跨域泛化是不同命题 |
+| 外部编排对 VLA 的收益因协议而异 | single-source，另有相邻反例 | [[Papers/2607-HarnessVLA]]、[[Papers/2611-AMP1]] | Harness VLA C2–C3，AMP1 C2 | 前者固定 checkpoint 改调度，后者模型和辅助接口有交互 |
+| 将反思写进 harness 可配合提高同类任务表现 | single-source | [[Papers/2611-EmbodiedHarness]] | C1–C3，§§3–4、Table 5 / Figure 6b | 真机横向对照与仿真逐轮曲线分离。固定留出任务族上的持久收益未知 |
+| 常规任务成功率不能替代在线恢复测量 | 多源现象，恢复迁移为 single-source | [[Papers/2609-LIBERORecover]]、[LIBERO-Plus](https://arxiv.org/html/2510.13626) | LIBERO-RECOVER C1–C3，LIBERO-Plus Table 1 | OOD 扰动是鲁棒性实验，在线失误后的恢复是另一种测试 |
+| 同一策略从软件操作迁移到真机物理操作的净收益 | unknown | [[Papers/2611-ROSWORLD]]、[[Papers/2512-SeeControl]]、[[Papers/2502-Magma]]、[[Papers/2606-ShowUIp]] | ROSWORLD C1–C3、See-Control C1–C3、Magma C1–C3、ShowUI-π §§3–5 | 仿真配对、真臂触屏、共享预训练、软件轨迹迁移由不同工作覆盖 |
+
+### 机械臂 · 主要结论
+
+1. **比较 GUI＋机械臂系统时先固定 GUI 的角色。** 真臂触屏可从 See-Control 和 RoboTest 入手，GUI 发指令可从 Show-Harness 入手，数字任务改为物理输入的配对比较可从 ROSWORLD 入手。三类任务所依赖的观测和 verifier 不同。[[Papers/2512-SeeControl]] · [[Papers/2312-RoboTest]] · [[Papers/2609-ShowHarness]] · [[Papers/2611-ROSWORLD]]
+2. **同时测任务反馈与运动反馈。** 机械臂到达屏幕并不保证软件接收了预期事件。把接触事件、界面变化与终态分别记录，才能判断下一步应重做动作、换目标还是重新规划。[[Papers/2611-ROSWORLD]] · [[Papers/2609-LIBERORecover]]
+3. **用等预算消融判断 agentic 模块的净收益。** 固定同一低层策略、传感与评测任务，分别打开重规划、状态核验与经验记忆。额外执行轮数或几何捷径也要记入资源与因果比较。[[Papers/2607-HarnessVLA]] · [[Papers/2611-AMP1]]
+4. **对持续改进做隔离后的第二次评测。** 在已见任务上用执行反馈改 harness 之后，冻结版本，在同种能力但新任务族上评测首次成功和成本。逐轮重试曲线只能回答原试验协议下系统是否变好。[[Papers/2611-EmbodiedHarness]]
+
+### 机械臂 · 开放问题
+
+**Observed Tension — GUI 到物理接触的成本来自哪里。** 以 ROSWORLD 的同任务配对为起点，在真实固定工作站复跑三个设置：原生软件输入、外部相机下的校准触屏、可观测接触的触屏。固定任务计划和软件 evaluator，分别操纵几何定位与接触确认。若修正接触后任务仍失败，才能把主要成本定位到对界面状态或进度的判断。最接近的设计是 ROSWORLD 的配对协议与 See-Control 的真机接触。[[Papers/2611-ROSWORLD]] · [[Papers/2512-SeeControl]]
+
+**Observed Tension — GUI 作为通用前端的收益是否独立于底层执行器。** 让同一基座模型通过 GUI 和 schema-matched API 操作同一机械臂。两条件暴露相同观测、原语、历史和安全约束，另加有无 VLA 局部控制的二乘二消融。用任务成功、步骤、耗时和人工干预判断收益来自前端、执行器还是它们的交互。最近证据在 GUMI 的接口设计与 CUA 的软件对照，仍缺等口径真机机械臂结果。[[Papers/2609-ShowHarness]] · [[Papers/2611-CUAEmbodiedGeneralists]]
+
+**Observed Tension — 如何把已知失败态下的恢复变成在线能力。** 用同一批可恢复失误，分开比较从失败快照开始、在线检测后重规划、等预算盲重试。观测指标包括误报、发现时延、恢复率和不可恢复状态比例。最接近的 prior art 是 LIBERO-RECOVER 与 RoboClaw。对 GUI 与机械臂的混合任务，错误可能仅出现在一种状态可见性里。[[Papers/2609-LIBERORecover]] · [[Papers/2603-RoboClaw]]
+
+**Observed Tension — 经验证的经验能否在新任务继续减少干预。** 对同一机械臂、同一预算比较空白 harness、写入失败诊断、写入诊断并做独立回归验证三种设置，训练任务与测试任务按任务族隔离。主要指标用新任务首次成功、干预次数和旧任务回退。Embodied-Harness 给出接近的反思机制，AMP1 提供模型与接口交互的对照动机。[[Papers/2611-EmbodiedHarness]] · [[Papers/2611-AMP1]]
+
+可用一个固定工作站实现最小混合任务。软件工单给出待分拣对象和容器，机械臂完成放置，软件随后录入取自物理现场的容器标记。分别核验工单状态、对象是否在正确容器、记录中的标记是否匹配。按回合记录三次状态变化的时间与证据，可以区分 GUI 定位、实体选择、接触控制和回写错误。HomeLoop 对机器人与 IoT 的仿真协同提供了时序结果评测的参照。 [HomeLoop §§3–4](https://arxiv.org/html/2611.08914)
+
+### 机械臂 · 核心论文索引
+
+下表按用途列出纳入详细分析的 20 篇论文。其余链接用于基准、历史背景及延伸阅读。
+
+| 主线 | 论文与原文 |
+|:--|:--|
+| VLA 与局部动作 | [[Papers/2303-DiffusionPolicy\|Diffusion Policy]] [2023](https://arxiv.org/abs/2303.04137) · [[Papers/2307-RT2\|RT-2]] [2023](https://arxiv.org/abs/2307.15818) · [[Papers/2406-OpenVLA\|OpenVLA]] [2024](https://arxiv.org/abs/2406.09246) · [[Papers/2410-Pi0\|π0]] [2024](https://arxiv.org/abs/2410.24164) · [[Papers/2502-OpenVLA-OFT\|OpenVLA-OFT]] [2025](https://arxiv.org/abs/2502.19645) |
+| Agentic 真机 / VLA 编排 | [[Papers/2204-SayCan\|SayCan]] [2022](https://arxiv.org/abs/2204.01691) · [[Papers/2307-VoxPoser\|VoxPoser]] [2023](https://arxiv.org/abs/2307.05973) · [[Papers/2603-RoboClaw\|RoboClaw]] [2026](https://arxiv.org/html/2603.11558v3) · [[Papers/2607-HarnessVLA\|Harness VLA]] [2026](https://arxiv.org/html/2607.08448v5) · [[Papers/2609-ShowHarness\|Show-Harness]] [2026](https://arxiv.org/html/2609.10522v1) · [[Papers/2611-AMP1\|AMP1]] [2026](https://arxiv.org/html/2611.09892v1) · [[Papers/2611-EmbodiedHarness\|Embodied-Harness]] [2026](https://arxiv.org/html/2611.27689v2) |
+| 数字—物理 GUI 联接 | [[Papers/2312-RoboTest\|RoboTest]] [ICSE 2024](https://doi.org/10.1145/3597503.3639161) · [[Papers/2512-SeeControl\|See-Control]] [2025](https://arxiv.org/html/2512.08629v1) · [[Papers/2604-RFNIT\|RFNIT]] [ICSE Companion 2026](https://doi.org/10.1145/3774748.3787623) · [[Papers/2611-ROSWORLD\|ROSWORLD]] [2026](https://arxiv.org/html/2611.27467v1) · [[Papers/2611-CUAEmbodiedGeneralists\|CUA Embodied Generalists]] [2026](https://arxiv.org/html/2611.09847v1) · [[Papers/2606-ShowUIp\|ShowUI-π]] [CVPR 2026](https://arxiv.org/html/2512.24965) |
+| 跨域预训练 | [[Papers/2502-Magma\|Magma]] [CVPR 2025](https://openaccess.thecvf.com/content/CVPR2025/papers/Yang_Magma_A_Foundation_Model_for_Multimodal_AI_Agents_CVPR_2025_paper.pdf) |
+| 失败恢复测量 | [[Papers/2609-LIBERORecover\|LIBERO-RECOVER]] [2026](https://arxiv.org/html/2609.05178v4) |
+
 ## 参考文献
 
 ### Foundation Model Papers
@@ -884,6 +1113,12 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 - [[Papers/2609-MINERVA]] - 0.54M task-ID 小 CNN 在 LIBERO 得 95.05：LIBERO 可由按任务索引的视觉运动记忆解出
 - [[Papers/2611-VLAGradientRouting]] - Knowledge Insulation 与梯度耦合的 2×2：同时训练下耦合更好
 - [[Papers/2610-CaPtain]] - 可训练的 code-as-policy：底层原语 + 特权状态 critic 的多轮 RL
+- [[Papers/2502-Magma]] - 同一预训练模型分开评测软件 GUI 与机器人；朴素混合低于单域，统一标记监督后改善
+- [[Papers/2611-AMP1]] - 辅助抓放例程的符号随模型强弱翻转
+- [[Papers/2611-CUAEmbodiedGeneralists]] - 软件包裹的具身任务；GUI 与文本 API 的绝对差距至多 4.0 个各自指标点
+- [[Papers/2209-CodeAsPolicies]] - 语言模型写可运行控制程序；长程 80% 对 64% 来自仿真
+- [[Papers/2610-OpenRUA]] - 空白工作区里实时构造控制程序；定量结果均为仿真，推理可暂停物理
+- [[Papers/2609-RoboHarnessK1]] - 感知工具增强的 robot-use harness；Piper 上完整系统 8/9 对 Clean 1/9，带人工辅助边界
 - [[Papers/2609-FOCAL-VLA]] - 子任务实体掩码内蒸馏几何与运动 latent 作为动作专家条件
 
 ### Diffusion Policy Papers
@@ -954,7 +1189,11 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 - [[Papers/2608-Zeva]] - in-context 因果学习驱动的可泛化操作
 - [[Papers/2609-2AM]] - agent 侧记忆作为可引导动作模型的外部 guidance
 - [[Papers/2610-PhysEvo]] - 冻结 VLM meta-agent 改写整套 harness 的无权重自演化（到真机）
+- [[Papers/2611-UniRobotAgent]] - 同一 harness 上的开放与闭源对照；RoboDojo 分数与 PhysEvo 不是同一协议
 - [[Papers/2609-SimpleMemVLA]] - 原生带时间戳视频历史作为 VLA 记忆
+- [[Papers/2611-RART]] - 异步条件排队、写锁版本控制与 Time-aligned DAgger 的实时机器人 Agent
+- [[Papers/2612-Lento]] - 闭环回执分支 Python cell 策略与共享权重视觉 Observer 运动期中断
+- [[Papers/2612-StreamRUA]] - 流式受限 DSL 生成、提交前本地几何复核与抢占停流的 Robot-Use Agent
 
 ### RL Papers
 
@@ -990,6 +1229,8 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 - [[Papers/2609-VLAScope]] - 冻结 VLA 隐状态上的两级运行时失败风险预测
 - [[Papers/2609-SelfCompVLA]] - 执行残差自监督的在线 LoRA 自补偿 + RoboStress
 - [[Papers/2610-DiVeR]] - 决策关键状态加权的 VLA Best-of-N 验证器
+- [[Papers/2607-HarnessVLA]] - 冻结 VLA 加解析原语调度；扰动协议上的增益不迁到标准 LIBERO
+- [[Papers/2611-EmbodiedHarness]] - 冻结 Actor 与 Reflector，按执行证据更新操作指导；仿真多轮曲线不能估计真机持续学习幅度
 
 ### Benchmark Papers
 
@@ -1004,14 +1245,49 @@ A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，
 - [[Papers/2608-MNISTPro]] - MNIST 改造成的部分可观测世界
 - [[Papers/2606-PanoEnv]] - 全景环境下 3D 空间智能的 RL 环境与基准
 - [[Papers/2609-ReactHuman]] - MLLM 作人形机器人决策层的危险反应基准
+- [[Papers/2609-LIBERORecover]] - 从仿真失败态 reset 的恢复评测；提升不对应同方向的标准成功率
+- [[Papers/2312-RoboTest]] - 外部视觉与四自由度触屏臂的 App 探索，不报告指令成功率
+- [[Papers/2512-SeeControl]] - 屏幕镜像加真单点触屏臂；跨 App 2/15
+- [[Papers/2604-RFNIT]] - 物理 GUI 测试的组件原型，端到端比较仍是评测计划
+- [[Papers/2611-ROSWORLD]] - 同一官方评测器下数字完成数对仿真机械臂；观察和动作一起变
+- [[Papers/2610-RobotWorld]] - 五领域 84 个仿真任务；每模型每任务一条 rollout，不能读成形态效应
+- [[Papers/2611-RoboARCade]] - 长程仿真的子任务 rubric；错误成功声明占已尝试子任务的 24% 与 39%
 
 ---
 
 ## 调研日志
 
+### 2026-12-25 survey-refresh
+- **来源**：[[Papers/2612-StreamRUA|StreamRUA]]、[[Papers/2612-Lento|Lento 1.0]]、[[Papers/2611-RART|RA-RT]]（均为 full-text / source-checked）。
+- **结构变化**：未新开路线。路线 6 补充高层语义规划器的运动期监控与中断段落；Open Problem 4 补一句规划器侧流式/异步重叠与延迟口径边界；专题三 3.3 增补三篇在流式 DSL、共享权重 Observer 中断与异步 `run_if` 条件排队上的分工与受控对照；参考文献 Memory & Agent 系统层 Papers 增 3 条。
+- **跳过**：无。
+- **证据边界**：仅使用三篇笔记 Evidence Ledger 中 `source-verified` 的 claim，原文一致性已核查而非独立复现。StreamRUA 全部评估仅限仿真且扰动扫描与注入器未隔离；Lento 闭环 vs 离线消融存在代码长度与原语比例混杂，0.89 s 排除传输均时与 1.74 s 含传输中位数分开表述；RA-RT 的 Time-aligned DAgger 与权重合并在同一行消融未拆分，真机仅报首 token 耗时。三篇均未报告从物理扰动发生到机械臂实际停稳的统一时钟测量。
+- **papers_analyzed 对账**：frontmatter 由 186 更新为 189（全文唯一 `Papers/` wikilink 189，正文不含调研日志为 186，差额为历史日志中记录的 3 篇跳过条目）。
+
 ### 2026-12-23 survey-refresh 增量并入 7 篇
 
 - JustRUA、PEAR、RUIBench、NativeRUA → A4；WorldWalker → A5；ContinualRUA、GrimoDex → Memory。区分同模型接口、训练、物理状态保存、重用技能。原章节结构不变。
+
+### 机械臂专题的历史记录
+
+- **调研日期** 2026-11-25。
+- **覆盖缺口** 既有 VLA 笔记已覆盖动作生成和策略学习。新增检索优先处理物理 GUI、软件前端控制与失败恢复。证据正文以全文为主。
+- **文献计数** 10 篇既有笔记，10 篇新 digest。2026 年近期研究集中在预印本，需按本文链接版本解释结果。
+- **未解决问题** 真机配对、硬件之间的迁移和持久学习的开放问题保留在正文。相关证据建议在后续研究中纳入 EmbodiedAI Domain Map。
+
+### 2026-11-26 survey-refresh 增量并入 8 篇（第二批）
+- **来源**：[[Papers/2209-CodeAsPolicies|Code as Policies]]、[[Papers/2609-RoboHarnessK1|Robo-Harness K1]]、[[Papers/2610-OpenRUA|OpenRUA]]、[[Papers/2610-RobotWorld|RobotWorld]]、[[Papers/2611-EmbodiedHarness|Embodied-Harness]]、[[Papers/2611-ROSWORLD|ROSWORLD]]、[[Papers/2611-RoboARCade|RoboARCade]]、[[Papers/2611-UniRobotAgent|UniRobotAgent]]（均为 full-text / source-checked）。
+- **结构变化**：未新开路线。路线 1 写入写控制程序的三条测量（仿真长程对照、可暂停物理的定量结果、带人工辅助边界的整机对照）。路线 6 写入只改操作指导的真机对照，并标明仿真多轮曲线不能估计真机持续学习幅度。Datasets 增 ROSWORLD、RobotWorld、RoboARCade 三行，RoboDojo 行注明另一套 harness 的分数。Overview 第 8 条、Key Takeaway 14、Open Problem 7 与 9 各补一句。参考文献增 8 条。
+- **证据边界**：OpenRUA 的 \$8–22 仍是 CaPtain 句中的对照，未当成 OpenRUA 自己的 ledger 数字。UniRobotAgent 只用分数 31.39 / 51.90，未引用笔记 Key Results 里的 SR 百分比。RoboARCade 的少样本适配、K1 的仿真 SFT 分数、ROSWORLD 的触点偏差数字均未写入。未新建 Key Evidence Matrix。
+- **papers_analyzed 对账**：正文不含调研日志，表内 `\|` 去掉转义反斜杠后唯一链接 148→156。未归一的原始出现次数不采用。
+
+### 2026-11-26 survey-refresh 增量并入 8 篇
+- **来源**：[[Papers/2312-RoboTest|RoboTest]]、[[Papers/2502-Magma|Magma]]、[[Papers/2512-SeeControl|See-Control]]、[[Papers/2604-RFNIT|RFNIT]]、[[Papers/2607-HarnessVLA|Harness VLA]]、[[Papers/2609-LIBERORecover|LIBERO-RECOVER]]、[[Papers/2611-AMP1|AMP1]]、[[Papers/2611-CUAEmbodiedGeneralists|CUA Embodied Generalists]]（均为 full-text / source-checked）。
+- **结构变化**：未新开路线。路线 1 写入 Magma 的分开评测，以及 AMP1 的接口符号翻转和软件包裹上 GUI/API 差距至多 4.0。路线 6 写入 Harness VLA 与 LIBERO-RECOVER：扰动协议或 reset recovery 上的提升不对应同方向的标准成功率。Datasets 增 LIBERO-RECOVER 行，并记下外部视觉与真触屏的三条测量。Overview 第 8、10 条，Key Takeaway 14，Open Problem 7、9 各补一句。参考文献增 8 条。
+- **跳过**：无。
+- **证据边界**：原文一致性核查，不是独立复现。AMP1 只采用 ledger 的方向（前四个强模型下降、末组六个上升），不写 Figure 5B 里未进入 ledger 的百分数。LIBERO-RECOVER 的四个百分比在笔记 Key Results，对应 ledger C3 指向的 Table 2；OFT 只用可配对子集。See-Control 不采用未进入 ledger 的 37/103 划分。CUA Embodied Generalists 不采用未进入 ledger 的比赛名次。本 survey 无 Key Evidence Matrix，未新建。
+- **papers_analyzed 对账**：正文不含调研日志。表内 `\|` 会把同一链接再计一次；去掉转义反斜杠后，HEAD 为 140，本轮新增 8 篇，为 148。未归一的原始计数是 186→195，不采用。
+- **status**: success
 
 ### 2026-11-13 survey-refresh 增量并入 15 篇
 - **来源**：[[Papers/2610-SSpace|SSpace]]、[[Papers/2610-WAVE0|WAVE-0]]、[[Papers/2610-CaPtain|CaPtain]]、[[Papers/2611-VLAGradientRouting|VLAGradientRouting]]、[[Papers/2609-SimpleMemVLA|SimpleMemVLA]]、[[Papers/2609-FOCAL-VLA|FOCAL-VLA]]、[[Papers/2610-DiVeR|DiVeR]]、[[Papers/2609-ReactHuman|ReactHuman]]、[[Papers/2609-DEXTERA|DEXTERA]]、[[Papers/2609-WISE|WISE]]、[[Papers/2609-EmbodiedSkills|EmbodiedSkills]]、[[Papers/2609-MINERVA|MINERVA]]、[[Papers/2609-WorldAgen|WorldAgen]]、[[Papers/2609-SyncWorld|SyncWorld]]（full-text / source-checked）；[[Papers/2610-UNITAS|UNITAS]]（full-text / partial）。

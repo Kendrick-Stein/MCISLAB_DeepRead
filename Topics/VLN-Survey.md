@@ -2,10 +2,10 @@
 title: Vision-Language Navigation Survey
 description: 系统梳理 VLN 四条主流技术路线（graph-based、streaming VLA、zero-shot MLLM with EWR、GRPO-based RFT）及其性能对比、benchmark 格局与 open problems；作为 VLN DomainMap 的 delta 报告，重点覆盖 2025–2026 的新进展
 tags: [VLN, navigation, embodied-reasoning]
-date_updated: "2026-09-07"
+date_updated: "2026-11-30"
 year_range: 2022-2026
 keywords: [vln, vision-language navigation, vision and language navigation, robot navigation]
-papers_analyzed: 30
+papers_analyzed: 31
 domain_map: EmbodiedAI
 ---
 
@@ -57,6 +57,8 @@ VLN 当前四条主流路线在 R2R-CE val-unseen 上的代表性数字见下表
 **记忆维度的扩展**：[[Papers/2603-Memoir|Memoir]]（TPAMI 2026）把 graph-based 底座（DUET/GR-DUET）扩展到 memory-persistent 设定（IR2R：同一环境连续 episode 的 tour 内累积经验），用 language-conditioned world model 想象未来导航状态作检索 query，从跨 episode 混合记忆库（观测 + 行为轨迹双库）选择性取用——IR2R +5.4 SPL / 8.3× 训练加速 / -74% 推理显存 over GR-DUET。消融显示收益主体是"选择性检索 + 行为记忆"框架本身（全量记忆注入 69.98 SPL 甚至低于随机检索 70.34），imagination query 相对朴素 state-based query 仅 +0.61 SPL；oracle 检索 93.4 SPL 揭示记忆访问机制仍有 20 点 headroom。
 
 ### 2) Streaming VLA（Video-LLM as end-to-end navigator）
+
+RevolveVLN 用单目 RGB 维护跨帧空间记忆。只用 R2R-CE、RxR-CE 演示时，两者 val-unseen 成功率分别为 64.2%、65.3%；加入 110 万额外样本后为 69.3%、70.0%。R2R-CE 的同设置消融中，关闭跨帧关联使成功率由 64.22% 降至 42.79%，单独关闭刷新或相对位姿模块的影响较小。跨模型比较应保留训练数据规模，同模型消融才定位记忆组件的贡献。[[Papers/2611-RevolveVLN#Evidence Ledger|RevolveVLN C1–C3]]
 
 **思路**：把 VLN-CE 建模成 multi-turn dialogue，Video-LLM 吃 egocentric RGB 流直接输出动作；通过 KV cache 复用 + memory compression 控制长程上下文。动作接口本身在迁移——早期是离散 atomic action（FORWARD/LEFT/RIGHT/STOP + 可选数值参数），2026 年的模型多改为一次输出若干步连续 SE(2) waypoint（ABot-N1 的 action expert、NavForesee 的 K=5 waypoint、LightNav-0 的 3 token 解 10 步轨迹）。
 

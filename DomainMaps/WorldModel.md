@@ -167,6 +167,8 @@ dWorldEval 将任务完成状态编码进 world model
 | Policy Eval | 研究 dWorldEval progress token 与 L3 Evolver 关联 |
 ## 近期格局变化
 
+- **2026-11-30**　动作筛选可以在生成器或基础策略冻结时改变执行结果。NoPeWorld 检验穿透障碍的比例，Aegis-VLA 检验动态操作的完成率；归因到 world model 本身时，还应给出同一候选动作下的预测质量。[[Papers/2611-NoPeWorld#Evidence Ledger|C1–C3]] · [[Papers/2611-AegisVLA#Evidence Ledger|C1–C6]] · [[Topics/WorldModel-Survey#10. 诊断式评测：把总分拆成可定位的失效环节|诊断式评测]]
+
 - **2026-11-13｜09-18 记下的"按任务域分裂"失效：预测的未来该不该进 policy，在操作域内部同样分裂**：支持侧 [[Papers/2610-WAVE0]] / [[Papers/2610-UNITAS]]、反对侧 [[Papers/2609-FOCAL-VLA]] / [[Papers/2609-OpenWAM]] 同在 manipulation，任务域不再能解释分歧。分界变量改为"被条件化的未来是什么表示"——动作后果类预测多经训练期监督兑现，几何/运动实体类预测在推理期条件化时贡献更大。尚无同 benchmark 的配对实验（[[Topics/WorldModel-Survey]] 路线 4、Takeaway 33）
 - **2026-11-13｜digital WM 的保真度从"无人测量"变成"一测就与世界内成功率背离"**：[[Papers/2610-Trace2Env]] 从交互轨迹重建 ALFWorld 环境，Direct Prompting 在重建世界内成功 97%，回到真实环境只有 3%；[[Papers/2610-AdvSim2Real]] 让冻结的 WebWorld-14B 当对抗训练环境，在浏览器里 60/60 全部 strict 失败的合取任务上 WM judge 仍接受 40.0–58.3%。08-11 记下的 fidelity 缺口由此有了第一批直接读数，而读数显示世界内分数不能当真实能力的代理。Trace2Env 逐步保真度依赖 gpt-5.2 judge，AdvSim2Real 的 Stage 2 未经真实浏览器验证（[[Topics/WorldModel-Survey]] 路线 7、Takeaway 34）
 - **2026-11-13｜外置、可回放、可被观测否决的世界模型在文本与游戏环境成形**：[[Papers/2610-EvoBelief]]、[[Papers/2610-Memento3]]、[[Papers/2610-AgentGarten]] 把世界模型做成 agent 之外的显式制品，与 CodeAsWorld、ProgrammableWM 同构。三篇的增益分别与手写 adapter、高起点 baseline（99.0）混淆，AgentGarten 缺视觉指标，所以目前成立的是形态收敛，不是效果（[[Topics/WorldModel-Survey]] 路线 11、Takeaway 45）

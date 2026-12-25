@@ -329,3 +329,16 @@
 - **status**: validated
 - **contradiction_audit**: 命中率非 100%——同期 MAGE（20/20）与 OnlineVideoLearning（18/18）未发现正文级缺陷，故 claim 写成"稳定非零"而非"普遍存在"；被命中的缺陷大多不改变论文主结论（改变主结论的是 MetaTeam、LocalCUAScaling、SCOPE 三例）；本条是对核验流程产出的计量归纳，证据对象是各篇笔记 Evidence Ledger 中的 contradicted / unsupported 行与 Notes 节记录，非受控实验；笔记自身的抽取错误（如 LongWAM 初稿误录 97.8、CommitFlow 笔记作者推算的分解）已排除在外、不计入
 - **status_history**: [2026-11-12] pattern → provisional（15 canonical sources、7 日期）→ 同轮 validated（≥3 source-verified 笔记为证据对象、反例已审计、无改变方向的反例）；confidence medium，未达 high（无受控复现），不触发 Human review
+
+### [2026-11-20] 同状态分叉的事后选优、独立估值和部署收益是三种不同读数
+
+- **claim**: 从同一状态生成多臂结果后，事后 oracle 暴露的选择空间可以远大于训练选择器或独立 rollout 能确认的增益；不应以单次 rollout 的事后最优替代固定 baseline 下的独立估值，更不应把任何离线差距当作部署收益。
+- **evidence**: [Agents’ Last Doubt v1](https://arxiv.org/html/2610.24194v1) §4.6、App. D.3/D.4（ToolSandbox 开发任务族离线对照：oracle +0.1107、selector +0.0092 utility；同一 split 事后取 best fixed）；[Same Winners v1](https://arxiv.org/html/2609.34215v1) §§5.1–5.2、App. H（Terminal-Bench 的选优与估值用不同 rollout 块；另一个 planning 实验的单动作选择在独立评估中未显示优于开发集选出的固定 `verify`）。逐项核对见 [[Ideas/MismatchTriage-LongHorizonRecovery-GUI#Evaluation — 2026-11-19（prior-art challenge）]]。
+- **source_ids**: `paper:arxiv:2610.24194`, `paper:arxiv:2609.34215`
+- **audit_logs**: [[Workbench/logs/2026-11-19]]
+- **confidence**: low
+- **source**: cross-validation
+- **impact**: 若以后在 AFE 中评估恢复选择，分别报告事后标签上界、用独立样本估值的候选策略相对冻结基线的差距，以及从任务起点运行 selector 的端到端收益。不可将该条用于替代 fork fidelity 证据或恢复 MismatchTriage pilot 的立项判据。
+- **status**: provisional
+- **contradiction_audit**: 两篇只确立了这些差距可分离；ToolSandbox 是行动前决策，不是 GUI 告警，0.1107 与 0.0092 也不是成功率百分点。Same Winners 的 planning 对照在比较时每个策略只执行一个动作，但动作选择本身多花 rollout，不能视为总成本配平。无共享任务、无 GUI 验证；不主张 selector 增益普遍接近零。
+- **status_history**: [2026-11-20] created provisional from 2 canonical primary sources（版本化原文已核查，未独立复现；日志与 idea 不是额外 evidence）。

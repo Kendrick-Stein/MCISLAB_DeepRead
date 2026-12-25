@@ -2,9 +2,9 @@
 title: "Robot-Use Agents：通用 Agent 如何使用机器人"
 description: "围绕 agent use robot，梳理语言与多模态 Agent 调用机器人执行任务的接口、闭环、训练、真机证据与评测。"
 tags: [embodied-reasoning, task-planning, manipulation, mobile-manipulation]
-date_updated: "2026-11-25"
+date_updated: "2026-12-25"
 year_range: "2022-2026"
-papers_analyzed: 15
+papers_analyzed: 24
 keywords: [robot use, robot use agent, robot use interface, agent as policy, agentic manipulation policy, agentic robot control, robot use reinforcement learning]
 domain_map: EmbodiedAI
 ---
@@ -51,6 +51,8 @@ flowchart LR
 
 ### 2.1 调用技能和 VLA
 
+STAGE 把当前阶段是否结束和下一步交给谁执行分开。在未完成的阶段内，Agent 可以在代码和 VLA 间交替并保留视觉上下文；RoboCasa365 匹配消融固定 80 个 task–seed 对以及动作预算。[[Papers/2611-STAGE#Evidence Ledger|STAGE C1–C3]]
+
 SayCan 把语言选出的下一步技能与机器人环境中的 affordance 相乘，减少语义上合理而物理上不可执行的决定。Inner Monologue 把动作成功、对象观测和必要时的人类反馈送回规划器。早期系统由此把固定指令序列变成状态依赖的技能调度。它们的任务能力受技能库覆盖和反馈质量限制。[[Papers/2204-SayCan]] · [Inner Monologue §§3–4](https://arxiv.org/html/2207.05608)
 
 将 VLA 接进技能库，可以把连续控制委托给已训练模型。Gemini Robotics 1.5 让 GR-ER 1.5 负责任务编排与工具调用，GR 1.5 负责动作。Harness VLA 把冻结策略用在局部接触步骤，外层以几何原语、工作记忆和执行结果决定何时调用。它在 LIBERO-Pro 同论文协议中将 πRLinf 的 50.0% 提高到 few-shot Claude Code 的 82.4%，标准 LIBERO 上增益较小。真机演示由人重置和验收。[[Papers/2510-GeminiRobotics15]] · [[Papers/2607-HarnessVLA#Evidence Ledger|C1–C4]]
@@ -59,9 +61,15 @@ SayCan 把语言选出的下一步技能与机器人环境中的 affordance 相�
 
 ### 2.2 写代码，通过机器人软件栈操作
 
+SEEK 与 PyRUA-Dex 都让 Agent 写可复用的操作程序。SEEK 还把动作的实测后果保留下来，供下一次尝试修订同一任务的程序；PyRUA-Dex 在随机布局上反复修订，测试时只执行冻结程序。报告前者的在线适应成本和后者的程序开发成本，才能判断部署时能省下多少模型调用。[[Papers/2611-SEEK#Evidence Ledger|SEEK C1–C4]] · [[Papers/2611-PyRUADex#Evidence Ledger|PyRUADex C1–C4]]
+
 Code as Policies 用 LLM 生成调用感知和控制原语的 Python。程序内部可以消费传感结果，生成阶段通常在执行前。OpenRUA 把 coding agent 放回执行循环，让它在同一任务中使用终端、读取原生 ROS 2 接口与文档、写程序、检查新观测、再改程序。工作区和机器人 API 构成 harness，Agent 自己组织具体操作流程。[[Papers/2209-CodeAsPolicies]] · [[Papers/2610-OpenRUA]]
 
 OpenRUA 的主要仿真结果包括 CaP-Bench 99.0% 与 LIBERO-PRO 八个测试条件 87.0%。这些数字描述的是完整系统。表内跨论文对照使用的基座模型、经验和执行预算各有不同，无法据此估计 ROS 2 接口本身的净贡献。程序化接口能合并多个动作、复用控制逻辑，也可能让计划在新观测到来前执行得过久。[[Papers/2610-OpenRUA#Evidence Ledger|C1–C3]] · [[Papers/2611-RUIBench]]
+
+PyRUA-Coder 让策略在持久 Python 会话中生成控制代码，把物体角色、空间关系等信息保存在行级注释里。同一底座和 2,048 条教师轨迹的 SFT 对照中，保留注释后，RoboLab-120 上陷入重复执行同一代码块的回合从 35.8% 降至 3.3%，成功率从 40.4% 升至 52.5%。受控实验中注释增加了输出 token；与等规模 PEAR 相比节省 18–45 倍输出 token 的数字比较了两套完整协议。[[Papers/2612-PyRUACoder#Evidence Ledger|PyRUA-Coder C1–C3]]
+
+Lento 将每轮生成约束为单个规范化 Python cell，基于 `move_pose`、`move_delta`、`set_gripper`、`ground` 和 `finish` 五个原语编写控制逻辑（由冻结的 MolmoPoint 配合深度与标定换算目标世界坐标），并在同一 cell 内根据结构化执行回执直接分支处理常规失败。对于运动期间尚未反映在控制器回执中的视觉异常，系统交由与策略共享权重的 Observer 比较运动前参考图与实时画面，连续两次确认异常后同时中止控制器与 Python 进程，再由策略根据中断回执和新观测重规划。[[Papers/2612-Lento#Evidence Ledger|Lento C1、C4]]
 
 ### 2.3 逐步发动作，让模型直接在执行环中
 
@@ -69,11 +77,17 @@ Show-Harness 将相对运动、旋转和夹爪动作做成带语义的离散指�
 
 逐步动作接口让 Agent 能在接触失败、目标移动或遮挡变化后马上重新观察。调用次数也会上升。需要短时连续纠偏的部分仍可交给已稳定的控制器。RUIBench 用两种交互形式和不同动作抽象级别做交叉实验，以同一机器人的对照区分这个取舍。[[Papers/2611-RUIBench]] · [[Papers/2611-JustRUA]]
 
+StreamRUA 针对动作生成与物理执行的时间差，让 VLM（默认 DeepSeek-V4.1-Flash-1214）在机械臂运动期间逐行流式输出受限 DSL（每轮至多 6 条，可调用几何动作或冻结的 π0.5 技能段），由执行器在每条命令提交前核对目标可见性、跟踪版本与测量年龄。小幅位移按动作类型决定局部重定位或作废（抓取阈值 3.5 cm，预抓取 6 cm）；遇目标替换、跟踪失效或抓空时则抢占旧版本、停止在途流并清空积压队列重规划。在 20 Hz Spatial-Swap 仿真（每组 10 次）中，low thinking 阻塞基线加上运行中监控后，换目标延迟从 8.09 s 降至 1.17 s（成功 6/10→7/10），再改为逐行流式为 1.26 s（7/10），关闭 thinking 的流式组为 0.41 s（6/10）；缩短改口等待主要来自运行中监控，而非单独切换流式。该工作的释放安全检查仅覆盖 DSL 动作，实验也限于仿真。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C1–C5、C8–C9]]
+
 ### 2.4 训练模型学会使用接口
+
+RoboHarness-RL 直接训练 9B VLM 选择感知、规划与控制工具。RoboTwin 和 LIBERO-Pro 分别训练。在同一 LiteHarness 中，LIBERO-Pro 的 SFT 与加交互 RL 的平均成功率为 57.8% 和 73.3%，Object Task 两者均为 86.0%。这给出了接口固定时学习策略的收益，并保留了无增益的条件。[[Papers/2611-RoboHarnessRL#Evidence Ledger|RoboHarnessRL C1–C4]]
 
 K1 将分割、几何估计、抓取建议等做成可调用感知工具，并用带工具调用的轨迹监督较小模型。uni-robot-agent 用同一模块化接口接闭源及开放权重模型，比较运行成本、感知和控制表现。PEAR 将真实与仿真包装为同类机器人接口，用仿真中的结果训练模型发动作和推理，保留部署时的相机、本体状态、逆运动学与执行闭环。[[Papers/2609-RoboHarnessK1]] · [[Papers/2611-UniRobotAgent]] · [[Papers/2611-PEAR]]
 
 PEAR 在双臂 YAM 上做 sim-to-real：同样的两类任务共 30 次，未做机器人后训练的 Qwen 为 **0/30**，只做 LIBERO RL 后为 **7/30**，加入对应两种 RoboDojo 仿真任务后为 **18/30**。这组正证据来自仿真相应任务到真机的迁移。额外真机新任务采用演示协议。它还报告语义改写、换物体和新任务三种扰动上的相对优势方向不同。[[Papers/2611-PEAR#Evidence Ledger|C1–C3]]
+
+Lento 采用纯仿真闭环 SFT，不使用真机示范或 RL：从 LIBERO-130、RoboTwin、RoboCasa 和 RoboPainter 筛选并规范化 6,584 条轨迹（其中 6,253 条训练、102,865 个目标 cell，331 条验证），去掉显式 CoT 但保留中途失误与后续恢复。训练冻结 Qwen3.8-27B 视觉编码器，仅更新语言注意力 LoRA（rank 64、5 epochs），以历史代码、回执与当前状态为条件，只对当前 Python cell token 计算按 cell 归一化的 NLL。在四套静态 Franka 任务（各 10 次）上，Lento 平均成功率 82.5%（GPT-6 Astra 为 97.5%），在 8×H100 上排除预热和上传后的稳态单动作均时为 0.89 s。只用 LIBERO 数据的三种子消融中，闭环监督在四项评测均值上达到 51.00%，高于离线编译 cell 的 14.08%，但两组的每轮代码长度与原语比例也存在差异。[[Papers/2612-Lento#Evidence Ledger|Lento C2–C3、C8–C9]]
 
 在 EmbodyAgent 的固定仿真任务中，蒸馏、SFT 和 outcome-based RL 是另一条把执行反馈写进权重的路线。ASPIRE 和 ENPIRE 则分别把反馈用于积累程序经验、搜索训练配方。按更新对象区分这些工作，有助于识别一次回合里的工具使用和跨轮训练获得的机器人能力。 [EmbodyAgent §§3–5](https://arxiv.org/html/2611.26196) · [ASPIRE §3](https://arxiv.org/html/2607.00272v2) · [ENPIRE §§2–3](https://arxiv.org/html/2606.19980v2)
 
@@ -84,12 +98,14 @@ PEAR 在双臂 YAM 上做 sim-to-real：同样的两类任务共 30 次，未做
 | 设计变量 | 取值示例 | 主要代价 | 有直接对照的工作 |
 |:--|:--|:--|:--|
 | 动作抽象 | 整体技能、抓取候选、末端原语、关节目标 | 高层动作减少决策和成本，原语暴露更多局部控制与修复机会 | [[Papers/2611-RUIBench]]、[[Papers/2611-AMP1]] |
-| 交互形式 | 一次发一条、动作块、执行时会读反馈的代码 | 批处理减少调用。观测或接触变化越快，重新检查越重要 | [[Papers/2611-RUIBench]]、[[Papers/2611-JustRUA]] |
+| 交互形式 | 一次发一条、动作块、执行时会读反馈的代码、流式逐行下发 | 批处理减少调用。观测或接触变化越快，重新检查越重要 | [[Papers/2611-RUIBench]]、[[Papers/2611-JustRUA]]、[[Papers/2612-StreamRUA]] |
 | 感知工具 | RGB-D、主动移动相机、分割、抓取检测、本体与力觉 | 信息更丰富也改变模型对照条件，感知错误可能沿后续动作传播 | [[Papers/2609-RoboHarnessK1]]、[[Papers/2611-UniRobotAgent]] |
-| 回执与验收 | 执行状态、实际位姿、区分可恢复错误、独立物理后置条件 | 只报告“命令已发送”时，Agent 可能误判目标完成 | [[Papers/2611-RoboARCade]] · [PLanAR §3](https://arxiv.org/html/2602.01662v4) |
+| 回执与验收 | 执行状态、实际位姿、区分可恢复错误、独立物理后置条件、运动中监测中断 | 只报告“命令已发送”时，Agent 可能误判目标完成 | [[Papers/2611-RoboARCade]] · [PLanAR §3](https://arxiv.org/html/2602.01662v4) · [[Papers/2612-StreamRUA]] · [[Papers/2612-Lento]] |
 | 状态寿命 | 回合历史、检索经验、可执行程序、权重 | 回合内适应、同任务练习、跨任务迁移是不同检验 | [[Papers/2611-JustRUA]]、[[Papers/2611-PEAR]] |
 
 在 RUIBench 对应设置里，Claude Code 的程序接口在仿真比逐次动作高 **23.3 个百分点**，真机则是 **36% 对 42%**。论文的工具层和任务定义允许测这种交互形式的反转。它为反馈频率的作用提供了证据，不能单凭这一对照把差异全部归给接触噪声或观察延迟。[[Papers/2611-RUIBench#Evidence Ledger|C2–C3]]
+
+执行期异常监测也分化出两条路线。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C3–C4]] 依赖缓存场景表与对象版本，在命令提交前做几何核对，把阈值内的目标位移吸收为局部参数重定位，超阈或目标失效时再停流重规划。[[Papers/2612-Lento#Evidence Ledger|Lento C4–C5]] 用共享权重的视觉 Observer 直接比对运动前参考图与实时画面（单次成对检查在仿真用时 172.4 ms，Franka 真机用时 416.8 ms），在控制器回执尚未报错时连续确认视觉异常并中止运动与后续脚本。前者减少不必要的模型重调用，后者覆盖几何跟踪之外的语义与场景变化。
 
 Robot-Use 也适用于移动机器人。HomeRobot 和 BUMBLE 把导航、找物、抓取和放置连接起来。TAMPAgent 将目标和未观测状态带进 belief-space 规划，让机器人在寻找对象、获取新观测和实际移动之间选择。移动操作把主动感知变成任务动作，且导航状态、物品位置和手中持物必须同时维持。RobotWorld 将覆盖扩大到移动操作、行走、驾驶和飞行的仿真；当前高强度定量真机证据仍更集中在操控。 [HomeRobot](https://arxiv.org/html/2306.11565) · [BUMBLE](https://arxiv.org/abs/2410.06237) · [TAMPAgent](https://arxiv.org/html/2611.03584) · [[Papers/2610-RobotWorld]]
 
@@ -109,6 +125,12 @@ Robot-Use 也适用于移动机器人。HomeRobot 和 BUMBLE 把导航、找物�
 
 对真机系统，建议报告首次成功率、给定固定重试预算后的成功率、任务完成所需的时间、人工干预、错误完成声明和物理失败类别。把推理、传感和设备动作分别计时，才能判断改进来自控制有效性、更多试错还是更高吞吐量。跨动作接口要同时固定相机、初态、动作可达性和独立终态验收。
 
+RoboEscape 给每个 Isaac Sim 密室保存符号解，并要求参考控制器在仿真中走通，才让 agent 挑战同一关卡。这个设计能区分“存在可行解”和“模型能执行它”。固定正确计划，把抓取、按压和放置目标扰动 1 cm，参考控制器仍能逃出 21/34 次；扰动 2 cm 时只剩 3/34 次。该消融刻画的是执行容差。模型失败中分别有多少来自规划与定位，还需要对模型自己的轨迹做干预。[[Papers/2612-RoboEscape#Evidence Ledger|RoboEscape C1、C5]]
+
+Robot Daily Exam 把 MuJoCo 里的同一工作场所连续运行十个工作日，每天重置物理场景与会话，保留 Agent 写下的笔记和脚本。餐厅与超市的 nav 模式中，只改变是否每晚清空工作区，Astra 与 DeepSeek V4.1 Flash 的物理评分分别相差 2.7 和 13.2 个百分点。工作区的收益随底座而变；这组对照检验同一组任务的跨日复用，迁移到新场所需要另测。[[Papers/2612-RobotDailyExam#Evidence Ledger|RDE C1–C4]]
+
+动态扰动与延迟评测需要明示计时边界。Lento 在 40 项 LIBERO-Dynamic 任务中令目标以 0.03 m/s 持续漂移且推理期间物理仿真不暂停，开启 Observer 和中途停机后总成功率从 44.2 ± 2.9% 升至 49.2 ± 5.8%（Long 子集均为 33.3%）；在 Franka 人为干扰实验中，两组均成功 8/10，含云端网络传输的稳态动作延迟中位数由 2.03 s 降至 1.74 s，平均回合时长由 88.3 s 降至 78.9 s。[[Papers/2612-Lento#Evidence Ledger|Lento C6–C7]] StreamRUA 在静态消融中将首动计时限定在初始扫描结束后至首个改变状态的仿真步下发前：off thinking 下流式与阻塞首动均时分别为 290.9 与 295.3 ms，平均回合耗时 9.42 与 15.65 s（均成功 7/10）；切到 low thinking 后，平均回合耗时为 16.45 与 16.18 s（均成功 8/10）。是否计入初扫、预热、网络上传与机械制动，会直接改变延迟数字的可比性。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C7、C10]]
+
 ## 5. 失败模式与负证据
 
 **仿真和真机可能排序相反。** RUIBench 的程序接口在仿真占优，在匹配真机任务上却低于逐次动作。AMP1 的真机表现也受相机标定、碰撞规划和工位结构约束。关掉控制器错误恢复后，AMP1 由 104/108 降至 94/108，说明错误处理本身也是系统能力的一部分。[[Papers/2611-RUIBench]] · [AMP1 §2A.2、Table S1](https://arxiv.org/html/2611.09892v4)
@@ -117,16 +139,20 @@ Robot-Use 也适用于移动机器人。HomeRobot 和 BUMBLE 把导航、找物�
 
 **更多接口、经验或推理的边际回报不稳定。** JustRUA 中部分示范和自动改进轨迹改变了动作行为，也增加了试验消耗。作者最终采用未保存经验的配置，报告未观察到稳定优于默认配置的证明。AMP1 的抓放辅助消融中，弱模型常受益，几个强模型反而下降。需要把每个额外组件的收益与配套成本一起测量。[[Papers/2611-JustRUA#Evidence Ledger|C3]] · [[Papers/2611-AMP1#Evidence Ledger|C2]]
 
+**减少重规划或缩短耗时，不一定转化为更高的任务成功率。** StreamRUA 在 2.9 cm 漂移对照中按动作重定位参数，将累计队列失效从 22 次降至 0 次，但两组均成功 5/10；Spatial-Swap 中关闭 thinking 虽将换目标延迟压至 0.41 s，成功率从 7/10 回到 6/10。Lento 在 Franka 人为干扰中开启 Observer 与中途停机缩短了平均回合时长（88.3 s→78.9 s），两组成功次数同为 8/10，LIBERO-Dynamic 的 Long 子集也维持在 33.3%。执行期纠偏节省的时间与任务完成率需要分开报告。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C5–C6]] · [[Papers/2612-Lento#Evidence Ledger|Lento C6–C7]]
+
 ## Key Evidence Matrix
 
 状态表示证据在当前文献中的范围。原文核查确认实验设置和结果，跨论文复现另外判断。
 
 | 结论 | 状态 | Evidence objects | Locator | 边界 |
 |:--|:--|:--|:--|:--|
+| 机器人的阶段进展与执行器交接可分别测量 | source-verified | [[Papers/2611-STAGE#Evidence Ledger\|C1–C3]] | §4.3 Table 2 | 固定 80 个 RoboCasa365 task–seed 对与物理动作预算；证据来自仿真。 |
 | 通用 Agent 能以代码或动作直接驱动机器人 | 多篇独立研究支持 | [[Papers/2610-OpenRUA]]、[[Papers/2611-AMP1]] | OpenRUA §3，AMP1 v4 §2A.2、§4F | 依赖控制栈、接口和任务分布 |
 | 仿真优胜的动作接口可能在真机丧失优势 | single-source | [[Papers/2611-RUIBench]] | C1–C3，§5.4、Table 5 | 作者实验的 FR3、任务和配置 |
 | 丰富接口的收益有计算、时间和调试成本 | 多源现象 | [[Papers/2611-RoboARCade]]、[[Papers/2611-JustRUA]] | RoboARCade C1–C3，JustRUA C1–C3 | 过程分、任务分与真实耗时分别核算 |
-| 感知接口和训练都可增强 RUA | 不同任务上的实证 | [[Papers/2609-RoboHarnessK1]]、[[Papers/2611-UniRobotAgent]]、[[Papers/2611-PEAR]] | K1 §§4.5–4.7，Uni §§3–4，PEAR C1–C3 | 视角和后训练条件异质 |
+| 感知接口和训练都可增强 RUA | 不同任务上的实证 | [[Papers/2609-RoboHarnessK1]]、[[Papers/2611-UniRobotAgent]]、[[Papers/2611-PEAR]]、[[Papers/2612-Lento#Evidence Ledger\|C2–C3、C8–C9]] | K1 §§4.5–4.7，Uni §§3–4，PEAR C1–C3，Lento Tables 3–4、8–9、11 | 视角和后训练条件异质；Lento 离线与闭环消融在代码长度与原语比例上未完全对齐 |
+| 运行中监测与中途中断可缩短扰动响应或回合耗时，但未必提升任务成功率 | source-verified | [[Papers/2612-StreamRUA#Evidence Ledger\|C5–C6]]、[[Papers/2612-Lento#Evidence Ledger\|C4–C7]] | StreamRUA Table 3，Lento Tables 5–6、16 | StreamRUA 仅限仿真且每组 10 次；Lento 真机干扰 10 次、LIBERO-Dynamic Long 子集无变化 |
 | 通用跨本体真机执行与长期独立运行 | unknown | [[Papers/2610-RobotWorld]]、[[Papers/2611-AMP1]] | RobotWorld C1–C2，AMP1 v4 §4F | 多任务、多本体的广度与真机硬件对照尚未联合覆盖 |
 
 ## Key Takeaways
@@ -146,13 +172,13 @@ Robot-Use 也适用于移动机器人。HomeRobot 和 BUMBLE 把导航、找物�
 
 ## 核心论文索引
 
-下表列出用于主要比较与证据分析的 15 篇论文。正文另链接领域综述、任务级前作和邻接研究。
+下表列出用于主要比较与证据分析的 17 篇论文。正文另链接领域综述、任务级前作和邻接研究。
 
 | 主线 | 论文 |
 |:--|:--|
 | 规划、技能与代码 | [[Papers/2204-SayCan]] · [[Papers/2209-CodeAsPolicies]] · [[Papers/2510-GeminiRobotics15]] · [[Papers/2607-HarnessVLA]] |
-| 直接 Robot-Use 与接口 | [[Papers/2609-ShowHarness]] · [[Papers/2610-OpenRUA]] · [[Papers/2611-AMP1]] · [[Papers/2611-RUIBench]] · [[Papers/2611-JustRUA]] |
-| 感知增强与后训练 | [[Papers/2609-RoboHarnessK1]] · [[Papers/2611-UniRobotAgent]] · [[Papers/2611-PEAR]] |
+| 直接 Robot-Use 与接口 | [[Papers/2609-ShowHarness]] · [[Papers/2610-OpenRUA]] · [[Papers/2611-AMP1]] · [[Papers/2611-RUIBench]] · [[Papers/2611-JustRUA]] · [[Papers/2612-StreamRUA]] |
+| 感知增强与后训练 | [[Papers/2609-RoboHarnessK1]] · [[Papers/2611-UniRobotAgent]] · [[Papers/2611-PEAR]] · [[Papers/2612-Lento]] |
 | 领域评测和失败模式 | [[Papers/2610-RobotWorld]] · [[Papers/2611-RoboARCade]] · [[Papers/2609-LIBERORecover]] |
 
 ## 调研日志
@@ -161,3 +187,4 @@ Robot-Use 也适用于移动机器人。HomeRobot 和 BUMBLE 把导航、找物�
 - **搜索入口** agent use robot、Robot-Use Agents、Agentic Robot Control、agent as policy。
 - **文献计数** 6 篇既有笔记，9 篇新 digest。近作含预印本，数字按文中可定位版本解读。
 - **留待检验** 匹配预算的异构真机迁移、长时间自主运行、在线失败与复原。可将接口与反馈证据纳入 EmbodiedAI Domain Map。
+- **2026-12-25 增量刷新** 并入 [[Papers/2612-StreamRUA]] 与 [[Papers/2612-Lento]]（均为 `full-text` / `source-checked`），补充流式 DSL 提交前几何核对、单 cell 最小接口闭环 SFT、运动中视觉监测中断及动态扰动计时边界，同步更新 Key Evidence Matrix 与 `papers_analyzed`（24）。

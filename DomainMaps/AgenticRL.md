@@ -123,6 +123,14 @@ Outcome 保真度高但稀疏，Process 密集但易 bias
 | Self-Improving | 监控 UI-Genie/SGV 进展 |
 ## 近期格局变化
 
+- **2026-12-25** · 运行时隔离与噪声标定在演化 gate 上是两项独立约束。Recurva 通过 Loop Layer 强制隔离方法可见反馈（$X$）与密封留出评估（$Y$），但在 WorkBuddy Bench 的外层策略 A/B 中（20 流任务、单次运行），直接用密封 $Y$ 的 `gain > 0` 作入库闸门仍无法与无条件入库拉开显著差距（0.684 对 0.675，95% CI $[-0.042, +0.061]$）：单次增益噪声 1 sd 达 0.019（11 条准入经验中 7 条在 $\pm 1$ sd 内、10 条在 $\pm 2$ sd 内），且内层更新过拟合 $X$（$+0.022$）而未泛化至 $Y$（$-0.000$）。同篇在 Harvey LAB 上测到 99.0%（297/300）的 harness 写入对应 0/252 次有效库读取，说明写入率不能代替消费审计。[[Topics/SelfEvolvingAgents-Survey]] · [[Papers/2612-Recurva]]
+
+- **2026-12-11** · 把“用到了经验”落实到实验时，可以在不同阶段做对照。B-Mem 只改变技能适配器是否看得到当前信念，MUSE 更新权重后临时撤除符号支持，SearchEvo 则冻结改好的流程再跑留出任务。三者分别测量读取、依赖和迁移。[[Topics/SelfEvolvingAgents-Survey]] · [[Papers/2612-BMem]] · [[Papers/2611-MetacognitiveUnisonSelfEvolution]] · [[Papers/2612-SearchEvo]]
+
+- **2026-12-10** · 评估跨轮学习时，应区分被带到下一轮的是规则、研究工件还是学习程序。DejaVuBench 能追踪过期规则如何影响新的退款工单，RSI-Exam 则冻结隐藏测试检验被修改的工件。LoEI 提出的学习程序测试要求把程序交给新的学习者，以检验后续学习能力。[[Topics/SelfEvolvingAgents-Survey]] · [[Papers/2612-DejaVuBench]] · [[Papers/2612-RSIExam]] · [[Papers/2612-LevelsOfEmbodiedIntelligence]]
+
+- **2026-11-30**　同一任务的多次探索可以改善未见布局，但跨任务保留还需要在后续更新后重测旧任务。SEEK 在前一种协议下评估操作程序；Self-Evolving Continual Learners 在后一种协议下还测到旧知识被错误检索覆盖。[[Papers/2611-SEEK#Evidence Ledger|SEEK C1–C4]] · [[Papers/2610-SelfEvolvingContinualLearners#Evidence Ledger|C9–C13]] · [[Topics/SelfEvolvingAgents-Survey#9.2 experience-driven lifelong benchmark|持续学习评测]]
+
 - **2026-11-13｜harness 自演化的验收闸门从"分数涨没涨"转向"噪声地板 + 事前行为预测 + 读 diff 查泄漏"，同起点下两篇都胜过 Meta-Harness，但赢在不同评测轴**：[[Papers/2610-GUIHARVEST]] 加行为预测 soft gate 后 sealed Test 49.36 → 53.18（同起点 Meta-Harness 47.40、Self-Harness 45.02），测的是同分布；[[Papers/2609-RRSI]] 用接受侧正则拿演化集分数换分布外迁移（91.5/41.0 → 90.5/43.6），而演化集分数最高的 Meta-Harness 在分布外只比 base 高 0.9。09-18 记下的"闸门拦不住环境规程"因此收窄为"只读分数的闸门拦不住"。两篇均为单次运行（[[Topics/SelfEvolvingAgents-Survey]] §6.2 / §10.7）
 - **2026-11-13｜技能演化的安全轴第一次被实测，结果是效用闸门把有害目标也算成功**：[[Papers/2608-SkillMisevolution]] 的 SkillMisevo-Bench 上，4 个 agent × 演化方法共 21 个组合全部写出不安全技能，19 个在新会话中检索到它们，15 个造成新会话危害（独立 judge 下 14 个）；演化在 17/21 个组合里抬高恶意任务成功率。专门的 SafeEvolve 不胜规则式 SecureClaw（C-ASR 4.00 对 4.67、C-Util 40.67 对 60.00）。EviSkill、SkillZipGraph、EvoSkill-GUI 的闸门都只读效用信号、未在该 benchmark 上测过，所以这是"安全轴未测"而非反例。只用良性任务做演化即可把 C-ASR 从 13.1 降到 1.5，提示风险主要来自演化时接触的任务分布（[[Topics/SelfEvolvingAgents-Survey]] §6.4 / §10.4）
 - **2026-11-13｜隔离"选哪一步"的对照出现分裂，特权自蒸馏的 teacher 会随迭代退化**：静态语义选择器（[[Papers/2503-ATLaS]] 等）的增益大多来自选择之外，而 [[Papers/2609-ReSAIL]] 按特权敏感度选步，Cycle 1 Top 62.2 对 Random 49.7，OOD 不缩小；同篇测到"学生当老师"循环中特权条件成功率 61.5 → 44.8，需显式保留才回升到 70.3。多篇自蒸馏 / prompt 优化的大幅相对增益分母是塌掉的基线（[[Papers/2609-AgentGrad]]、[[Papers/2609-PROPD]]），读相对增益前先看基线是否正常（[[Topics/StepCreditAssignment-Survey]] Takeaway 3）

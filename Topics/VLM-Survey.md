@@ -1,9 +1,9 @@
 ---
 title: VLM Survey
 tags: [survey, VLM, multimodal, vision-language-model, visual-reasoning]
-date_updated: "2026-11-13"
+date_updated: "2026-12-25"
 year_range: 2023-2026
-papers_analyzed: 72
+papers_analyzed: 107
 keywords: [vlm, vision language model, multimodal llm, visual reasoning]
 domain_map: VLM
 ---
@@ -118,6 +118,8 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 ### 2.6 多模态 RL 后训练与 Reward 设计
 
+RLVB 用模拟器的精确后验判断现有证据够不够作答，并用它奖励继续取证或提交答案。三个 VLM、三个 benchmark 上相对基础模型平均提高 17.1 个百分点。奖励并不读取模型写出的 belief line，这个结果首先约束何时停止，而非模型能否准确报告内部信念。[[Papers/2611-RLVB#Evidence Ledger|RLVB C1、C5、C7、C14]]
+
 **代表论文**：[[2607-BRAID]]、[[2607-SpectraReward]]、[[2607-SearchGenBoundary]]、[[2606-VisPlay]]、[[2607-HyGAE]]、[[2608-CoRLCohort]]、[[2606-PanoEnv]]、[[2608-CodeAsWorld]]、[[2609-FailBench]]、[[Papers/2610-Trinity|Trinity]]、[[Papers/2608-S2VOPD|S2VOPD]]、[[Papers/2609-WorldReward|WorldReward]]
 
 **核心结论**：统一模型（UMM）的竞争焦点已从架构转向后训练——RL 信用分配如何贯穿异构模态、reward 如何免标注获得，且三篇 UMM 工作全部收敛到 BAGEL 系 hybrid AR-diffusion 基座。免标注 reward 的探索同时延伸到理解侧：[[2606-VisPlay]] 用完全自含的 self-play（自身 majority-voting 伪标签 + 不确定性课程）替代人工标注与外部裁判。再往下一步是把"自含"放宽为"不含自己"——[[2608-CoRLCohort]] 让 reward 来自一个独立预训练的 peer 而非模型自身，这条路线的门槛因此从"模型自己的多数票够不够准"变成"两个模型会不会错到一块去"。另一条分支不换信号的提供者，而是把它换成模型自己的一个慢速副本：[[Papers/2610-Trinity|Trinity]] 在 Questioner–Solver 自博弈之上加一个参数取 EMA、不接收梯度的 verifier 来裁定题目与答案，[[Papers/2608-S2VOPD|S2VOPD]] 让学生在降采样的视图上作答、由 EMA 教师在原图上打分做 on-policy 蒸馏。后者的消融表明起作用的是两侧输入的不对称，而不是教师更强：教师冻结仍保住约 93% 的增益，两侧看同一张图时增益消失。reward 的来源还可以再往模型之外挪一格：[[2606-PanoEnv]] 与 [[2608-CodeAsWorld]] 都改从可程序化求值的环境里取 ground truth，前者用仿真器的 depth/segmentation/3D box，后者用可执行场景配置的运行结果，判据因此既不来自被训模型也不来自任何裁判模型。这条阶梯上还有一档一直被默认可行、最近才被系统测过一次：为某个判定任务专门训练一个 verifier。在 14 个独立来源、2,197 条真实与仿真机器人轨迹上，5 个专训失败检测器全部低于各自的基座模型，差值 −0.002 ~ −0.088，而 harness、prompt 与输入配方在两侧完全一致（[[2609-FailBench]]）。方向相反的读数来自近分布评测：[[Papers/2609-WorldReward|WorldReward]] 把 Qwen3.5-9B 专训成 camera-conditioned world model 的 pairwise judge，在自建 benchmark 上三个维度都高于 GPT-5.5，但该 benchmark 的生成器池与训练池约 7/8 重叠。两篇并读提示，专训 verifier 能否胜过通用模型，可能取决于测量落在训练分布之内还是之外；两者域不同，尚无同一个 verifier 在分布内外的配对测量。
@@ -139,7 +141,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 ### 2.7 VLM as CUA 基座：数据 Scaling、动作表示与外挂验证
 
-**代表论文**：[[2509-ScaleCUA]]、[[2602-ToolTok]]、[[2511-GuiAima]]、[[2606-HiViG]]、[[2603-SecAgent]]、[[2607-MHLC]]、[[2608-GUILens]]、[[2608-MissClick]]、[[2606-TowardsGUIAgents]]、[[2609-ShowHarness]]
+**代表论文**：[[2509-ScaleCUA]]、[[2602-ToolTok]]、[[2511-GuiAima]]、[[2606-HiViG]]、[[2603-SecAgent]]、[[2607-MHLC]]、[[2608-GUILens]]、[[2608-MissClick]]、[[2606-TowardsGUIAgents]]、[[2609-ShowHarness]]、[[Papers/2611-TimeToGround|Time to Ground]]
 
 **核心结论**：GUI/computer-use 场景对 VLM 的要求已从"看得清"（2.1 的高分辨率路线）推进到数据配比、动作表示、历史压缩与验证机制四个层面，且 grounding 能力与端到端 agent 能力被证明显著解耦。动作表示这一层在 2026H2 被从两端同时敲打：推理期的主动观察脚手架可以在完全不训练的前提下把通用 VLM 的定位精度抬到专用模型之上（[[2608-GUILens]]），而"坐标以 digit token 逐位发出"这个输出接口被证明是一个可被定向利用的非均匀误差面（[[2608-MissClick]]）——一个说明接口选择决定能力上限，另一个说明它同时决定攻击面。同一处接口在训练目标侧也留有余量：坐标文本里 `(x1,y1)` 锚定位置、`(x2,y2)` 定义范围，把这层层级显式排进 masking 调度后，同基座同语料下四个数据集一致涨点（[[2606-TowardsGUIAgents]]）。
 
@@ -156,6 +158,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 - **Towards GUI Agents**：唯一一个把坐标留在文本里、只改解码范式的对照点。LLaDA-V 8B（discrete diffusion）架构不动，只把 bbox 的生成顺序拆成两段——先在线性 masking 下学 action type 与锚点 `(x1,y1)`，再在 `(a_type, x1, y1, I, N)` 全部给定的条件下把余下 token 全部 mask，强制学 $p(x_2,y_2\mid\cdot)$。同基座、同 120K 语料、同推理配置下四个数据集 SSR 一致提升 +1.30~+6.10，且增益在缺 OCR 文字锚点的 icon 类最大（ScreenSpot-Web-Icon +5.30、VisualWebArena +6.10）、文本类最小（ScreenSpot-Web-Text +1.30）。代价是 conditional sequentiality：第二段依赖第一段的输出，延迟从 linear 的 3.02–3.36s 涨到 4.20–6.50s，而同任务的 Qwen2.5-VL-7B 只要 1.10s；把收敛步数压到 11–15 步以逼近 linear 的延迟后，四个数据集精度全面回落（VisualWebArena 67.50→59.20，反低于 linear 的 61.40），即该增益在等延迟预算下保不住。数据侧另有一条可迁移读数：语料从 7K 扩到 120K，精度上升的同时收敛步数从 25 降到 16–18，说明"需要多少去噪步"更多是训练充分度的函数而非架构常数；步数预算过 64 之后收益即平。**引用须避开一处**：论文正文称把与 AR 的差距"从约 25 分收窄到 15 分以内"，该表述无法由其自身主表得出（按各 benchmark 最强 AR 逐项计，linear 的均值差为 16.0、hybrid 为 12.5），零样本 LLaDA-V 的 SSR 本身是 0.00（[[2606-TowardsGUIAgents]]，primary home 为 [[Topics/CUA-Survey]]）
 
 - **Show-Harness**：证据来自真机 manipulation，但问的是本节同一个问题——VLM 面对一个离散动作词表时，它对每个 token 的效果的把握从哪里来。每步只选一个语义单元（`MV_FWD` / `ROTATE_CW` / `GRASP` / `DONE`），由 embodiment-specific 解释器确定性地落成一段有界的 6-DoF 位姿更新。2×2 的动作空间消融比主表硬得多：语义名 + 文字写明的方向约定 20/20，只给语义名 18/20，把语义名整体换成任意符号但保留约定 19/20，只给任意符号不给约定掉到 1/20，且模型自行探测推断出的映射只有 23.3% 正确（[[2609-ShowHarness]]）。这个结果反过来削弱了论文自己的 framing：起作用的不是"VLM 天然理解的动作语义"，而是上下文里那份 token→效果的确定性说明书，语义命名只提供一个弱先验。对 GUI 侧的推论是动作名称是否自然并非杠杆，把每个可用操作的效果显式写明才是——而这恰好是当前 CUA 系统普遍留在隐含约定里的部分。**打折**：每格 20 trials、无重复 run 与 error bar，19/20 与 20/20 的差不可解读；论文的主表另有一处更重的隐患——被对比的 VLA baseline 训练在"由同一批 2 cm 量化语义动作转换回去的连续轨迹"上，形态恰是它们的分布外，因此 89.0 对 39.0 里范式与数据格式的占比无法拆开，本节不引用该对照
+- **Time to Ground（ScreenSpot-Efficiency / H-GATE）**：把 GUI grounding 评测从静态准确率推进到"有效时间窗口内的人类参考效率"。基于 6 平台 36 类场景的 9,160 条真实录屏任务（Routine 5,149 条占 56.2%、Time-sensitive 4,011 条占 43.8%），为 SS-E 及 ScreenSpot-v2/Pro、OSWorld-G、VisualWebBench 全量标注 11 名人类专家的平均完成时间，并以样本级配对指标 H-GATE（33.33 中性基线、66.67 专家速度基线，200 样本人类偏好多数票一致率 84.00%，高于平均延迟 77.00% 与 Acc 60.75%）联合度量正确性与相对耗时。H200 上表现最好的配置 Qwen3.5-397B-A17B 仅得 42.2% Acc（50.8% Acc-S）、1.45 s 与 43.0 H-GATE，远低于人类专家的 99.0% Acc、2.35 s 与 66.2 H-GATE；全表配置从仅看空间的 Acc-S 到要求时间有效的 Acc 均下跌 5.5–14.3 pp。更直接的约束落在推理期换精度的两种常见做法上：3 组 thinking 对比中开启思考使 H-GATE 全部下降 7.7–25.0 分（Qwen3.5-9B 开启 `-T` 后 Acc-S 28.6%→34.5%，但平均耗时 0.74 s→53.90 s，时间有效 Acc 反降至 20.2%、H-GATE 36.4→11.4）；H200 上 9 组默认 vs. local zooming 对比中，zoom-in 将 Acc 提升 2.65–9.75 pp 却让全部 9 组的 H-GATE 下降 1.23–5.52 分。在 80 个延迟目标（send-after-upload，全模型 Acc-S=100%）任务上，显式输出 `wait` 让 UI-Venus-2-9B 从 0.0%→48.8% Acc、30.2→46.3 H-GATE（0.5→3.5 s），优于靠思考顺带拖延的 Qwen3.5-9B-T（43.8% Acc、12.7 s、39.9 H-GATE）。硬件维度同样改变最优模型选择：UI-Venus-1.5-8B 在 RTX 3090/4090/5090 上保持 37.6%–37.7% Acc-S，延迟由 6.44 降至 1.99 与 1.37 s（H-GATE 21.2→32.9→36.0）；A100 上 30B-A3B 领跑 Acc（32.2%）而 8B 领跑 H-GATE（35.4）（[[Papers/2611-TimeToGround|Time to Ground]]）。**引用须带三条限定**：Qwen3.5-397B-A17B 在 8 张 H200 上运行而其余 6 个 GPU 平台仅测单卡，该对比属部署级比较而非纯稀疏架构隔离；SS-E 分布偏斜明显（Windows 占 82.14%、单一 QHD 分辨率类占 78.36%、Region Cropping 与 Carousel Timing 两类合计 35.7%、手机与平板仅 6.42%）；评测为单帧开环回放，且失败无额外惩罚使瞬间乱猜的 H-GATE 趋近 33.33，低分段须与 Acc 并读
 
 **跨论文 pattern**：
 
@@ -167,10 +170,14 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 | 语义历史压缩缺 factuality 校验 | SecAgent/HiViG 的压缩状态由模型自述生成，silent corruption 会污染后续决策，两篇均未评测 context 本身准确率 |
 | 坐标的 digit 序列化是一个非均匀误差面 | [[2608-MissClick]]：单纯给交叉熵乘上 $10^{m-j}$ 的位权，targeted ASR 即从 35.24→44.86 / 50.69→62.67。同一杠杆在训练侧已被位权重加权类工作（NTL、DIST2Loss、Phi-Ground）独立利用，说明这是接口性质而非某个模型的实现偶然；其推论是任何噪声源（量化、采样温度、解码扰动）在高位上的一次失误都会造成大位移 |
 | 坐标文本序列的内部结构不被均匀的 token 目标覆盖 | [[2606-TowardsGUIAgents]]：随机 linear masking 很少稳定制造"anchor 可见、extent 被 mask"的训练情形，模型因而学不到 $p(x_2,y_2\mid a_{\text{type}},x_1,y_1,I,N)$；把这类情形显式排进调度，四个数据集一致 +1.30~+6.10，且缺文字锚点的 icon 类受益最大。与上一行的位权观察同形——一侧表现为学不到的条件分布，另一侧表现为可被定向利用的误差面，两者指向同一件事：坐标即文本这个接口带有结构信息，而均匀的 token 级损失看不见它 |
-| 推理期脚手架的边际价值取决于它补的是能力缺口还是信息瓶颈 | [[2608-GUILens]] 三 backbone 消融：coordinate priming −1.0/−2.0/−7.3、visual verification −1.7/−1.7/−4.8，收益随 backbone 变弱而放大；而 cropping 对最强的 GPT-5.5 仍值 −10.4。前两者替补基座缺失的能力、会随基座进步贬值，裁剪解的是高分辨率输入的信息瓶颈、不随能力增强而消失。单篇证据，尚无独立复现。还有第三个变量：同一批裁剪框对不同 consumer 的价值可以相差整个效应量——[[2609-FailBench]] 用一个只看 4 帧与任务描述、看不到结果的独立定位器裁 ROI，同一批框给 Gemini 3 Flash 值 +10.7 分，给 Gemma-4-31B-it 为 0；整条流水线在 14 个子集上净收益 +2.4 分（修好 223 例、弄坏 160 例，exact McNemar $p=0.0015$），其中 4 个子集反而下降。裁剪的收益因此不是框的属性，而是框与消费者的联合属性（机器人视频域证据） |
+| 推理期脚手架的边际价值取决于它补的是能力缺口还是信息瓶颈，且静态准确率增益未必转化为端到端效率 | [[2608-GUILens]] 三 backbone 消融：coordinate priming −1.0/−2.0/−7.3、visual verification −1.7/−1.7/−4.8，收益随 backbone 变弱而放大；而 cropping 对最强的 GPT-5.5 仍值 −10.4。前两者替补基座缺失的能力、会随基座进步贬值，裁剪解的是高分辨率输入的信息瓶颈、不随能力增强而消失。但同一套裁剪/思考脚手架纳入真实耗时与时间窗口后方向反转：[[Papers/2611-TimeToGround|Time to Ground]] 在 H200 上测得 9 组 local zooming 全部提升 Acc（+2.65–9.75 pp）却全部拉低 H-GATE（−1.23–5.52），3 组 extended reasoning 使 H-GATE 降 7.7–25.0 分。还有第三个变量：同一批裁剪框对不同 consumer 的价值可以相差整个效应量——[[2609-FailBench]] 用一个只看 4 帧与任务描述、看不到结果的独立定位器裁 ROI，同一批框给 Gemini 3 Flash 值 +10.7 分，给 Gemma-4-31B-it 为 0；整条流水线在 14 个子集上净收益 +2.4 分（修好 223 例、弄坏 160 例，exact McNemar $p=0.0015$），其中 4 个子集反而下降。裁剪的收益因此是框、消费者与延迟预算三者的联合属性 |
 | 动作接口的 grounding 来自写明的映射，不来自名字的语义 | [[2609-ShowHarness]] 的 2×2：任意符号 + 文字约定 19/20 几乎追平语义名 + 约定 20/20，只给任意符号不给约定掉到 1/20、模型自行探测推断的映射仅 23.3% 正确。与上两行合看，坐标位权、bbox 层级、动作命名三处接口指向同一件事——决定能力上限的是接口把"这个 token 会造成什么"写明到什么程度，而不是它的抽象层级或命名是否自然。真机 manipulation 域的单点证据，每格 20 trials |
 
+ClickWise 固定首轮点击与两次模型调用，比较第二轮重新定位和复核原点击。七个 GUI 专项模型的 Overall 均分分别为 52.8 和 70.3。这个分数把可操作控件的命中率与三类不可操作控件的平均拒绝率等权汇总；判断第二个调用有无帮助，需要同时看它拦下了多少误点、又拒掉了多少有效点击。该实验同时改变了第二轮提示和输出格式，尚不能单独归因给 Yes/No 输出。[[Papers/2612-ClickWise#Evidence Ledger|ClickWise C1、C3–C4]]
+
 ### 2.8 机制分析：视觉信息"在"但"读不出"
+
+BaseRSI 分别把通过验证的视图变换和计数过程写入视觉 patch embedding 和 MLP。评测在编辑后的模型上直接进行，留出域的五个 benchmark 平均提高 6.1 个百分点；筛选使用开发题答案，且只有两种候选成功写入，结论的范围限于这些视觉过程。[[Papers/2611-BaseRSI#Evidence Ledger|BaseRSI C1–C4]]
 
 **代表论文**：[[2607-VisualAccessBoundary]]、[[2606-Act2Answer]]、[[2607-GUIStateBelief]]、[[2607-EvoGUI]]、[[2605-TokenSwap]]、[[2607-MentalWorldModeling]]、[[2608-GroundingIsntKnowing]]、[[2608-MNISTPro]]、[[2608-MemoryLies]]、[[2608-VisLens]]、[[2608-QwenDrive]]、[[2601-VisualProjectionSpace]]、[[2609-DroneCATS]]、[[Papers/2610-SSpace|S-Space]]、[[Papers/2609-ReactHuman|ReactHuman]]
 
@@ -221,11 +228,15 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 **含义**：对"拉长推理链提升 multimodal reasoning"和"扩数据防遗忘"两类流行方案都是警示——前者不扩张视觉访问、后者丢的不是知识而是读出。[[2605-TokenSwap]] 把第三类方案也送进警示名单：等模型再大一点（10× FLOPs 换 2.8%）与加 CoT（方向依基座而定）都不是这条通路上的解；同时它顺手给出一条便宜的仪器化路线——任意纯文本 benchmark 都能机械转成跨模态一致性诊断，且该指标与现有单模态分数近乎正交，值得作为独立报告轴。链条上多出的那一段则改变了最小修法的落点：证据一旦已被取到、甚至已被正确判定，继续加检测器或补数据都不再动它——[[2608-MemoryLies]] 的 oracle 标签换不来额外增益，[[2608-MNISTPro]] 只改变已有证据的呈现方式就回收 35–54 个百分点。两者一起把干预指向"把手里的证据重新组织成模型能一次读完的形式"，而不是继续提高获取或判定的精度；但这两个环境都完全可观测、证据可按坐标无损对齐，同一修法在证据须靠推断补全的场景里是否还成立没有数据。这条最小修法现在有了一个不依赖外部工具也不依赖多轮交互的实现：[[2608-VisLens]] 把重组这一步放回模型内部，读出头只占约 0.05% 参数、基座冻结，换成外部分割模型做同样的裁剪则增益从 +8.4 / +10.0 掉到 +1.0 / +5.3。它同时把修法的边界划出来了一段：物体级语义上外接读出通路近乎免费，而 [[2608-QwenDrive]] 表明度量级 3D 几何上冻结基座外挂训练好的 head 仍差一大截、只有解冻基座才补得回来。两条都是单点证据，合起来只构成一个待检验的分界——读出通路补得动语义、补不动几何——而不是已定的规律。[[Papers/2610-SSpace|S-Space]] 给这条分界加了一个限定：图像平面的相对位置（含单目深度一维）在冻结表征里线性可读、也被行为使用，缺的是对它做旋转一类的变换；"几何"一侧因此至少要分成度量精度不足与变换计算缺失两种失败，前者要解冻基座，后者要补的是推理步骤而非读出。**适用边界**：VAS 的任务限于"一眼看完再算"型，visual search / 多步 grounding 上结论可能翻转；Act2Answer 的二选一格式分辨率有限；TokenSwap 的替换图来自检索与生成两条来源（376 个配对样本上生成图交错准确率高 4.6%，但模型排序不变），其绝对 gap 值随图源可动，跨论文引用时应比较排序而非绝对值。
 
+What Transfers to Action 把读出问题延伸到机器人动作。在 VLM 两种条件均答对、VLA 的预测也都偏向目标的场景对上，交换第 28 层 projector 输出会让动作向配对场景偏移。定位到具体通道则更难：用问答敏感的 VLM 通道预测动作敏感通道，交换物体位置时，重合率为 21.16%，逐层匹配的随机对照为 18.04%；交换指令角色时二者是 15.05% 和 14.92%。整层特征携带动作所用的信息，仍不足以确定问答和动作依赖同一组通道。[[Papers/2612-WhatTransfersToAction#Evidence Ledger|What Transfers to Action C4–C5]]
+
 ### 2.9 Agentic visual reasoning 的工具忠实性与自适应性
 
-**代表论文**：[[Papers/2607-Beacon]]、[[Papers/2607-FaithEyes]]、[[2606-CodeDance]]、[[2606-SenseSearch]]
+Solve Vision with Code 让 coding agent 读第一帧和指令，写程序渲染答案视频，再用 VBVR-Pro-Bench 原有规则评分。Codex 的平均分为 0.923，论文引用的视频模型榜单最高为 0.670；该比较统一了输出判据，视频模型分数取自原榜单，实验未给出等算力对照。同一示例可以用输入驱动的算法或固定坐标渲染取得相同分数，判分器识别不了二者。[[Papers/2611-SolveVisionWithCode#Evidence Ledger|SolveVisionWithCode C1–C4]]
 
-**核心结论**：thinking-with-images 路线的 aggregate accuracy 掩盖了两类结构性退化——模型的调用模式基本锁死在"几乎必调"或"几乎不调"的一端而非按题自适应，且工具在难题上的收益被易题上新引入的错误大部分抵消。两篇 2026-07 的工作分别补上诊断口径与 reward 侧修复，把该路线的评价单位从"平均准确率"改写为"调用时机 × 工具净效应"的分解。检索类工具上还有一个更基本的对照长期缺席：不让模型自己决定何时检索的 training-free RAG，在同一批模型上反而更强（[[2606-SenseSearch]]）。
+**代表论文**：[[Papers/2607-Beacon]]、[[Papers/2607-FaithEyes]]、[[2606-CodeDance]]、[[2606-SenseSearch]]、[[Papers/2612-DemystifyingTWI|Demystifying TWI]]
+
+**核心结论**：thinking-with-images (TWI) 路线的 aggregate accuracy 掩盖了两类结构性退化——模型的调用模式基本锁死在"几乎必调"或"几乎不调"的一端而非按题自适应，且工具在难题上的收益被易题上新引入的错误大部分抵消。机制消融进一步将 crop-and-zoom 型 TWI 去魅为一种习得的**分辨率缺口填补策略（learned resolution gap-filling strategy）**，而非通用的多模态推理脚手架：它在 9 个通用基准上平均落后 Direct VQA 1.38%，仅在 4 个高分辨率基准上占优（+6.45%），且现有模型 61.45%–74.33% 的 grounding 调用发生在关闭 TWI 时本就能答对的题目上（[[Papers/2612-DemystifyingTWI|Demystifying TWI]]）。诊断口径与 reward 侧修复把该路线的评价单位从"平均准确率"改写为"调用时机 × 工具净效应"的分解。检索类工具上还有一个更基本的对照长期缺席：不让模型自己决定何时检索的 training-free RAG，在同一批模型上反而更强（[[2606-SenseSearch]]）。
 
 **诊断口径**：
 
@@ -241,6 +252,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 - **Beacon（reward 内化"何时该调"）**：Necessity-Aware Adaptive Reward——rollout group 内已存在正确的纯文本回答时，正确的 code 回答 reward 从 1 降到 0.25；"这题需不需要工具"的标签由当前 policy 的组内表现在线决定，而非外部 teacher 打标，规避了 teacher-policy 分布错配与 teacher 工具能力封顶。配套 Hint-Guided Capability Expansion 处理 RLVR 在全错组上无 group-relative 信号的结构缺陷：对全错组注入 expert 生成的 answer-free hint 重采样，策略更新时从输入抽掉 hint、只在 old policy 的 importance-sampling 分母保留，约 40% 的全错组被回收为有效信号。Qwen3-VL-8B 基座，13 benchmark 平均 58.98、MA_mean 58.83（全场最高）、ΔTE +3.14（[[Papers/2607-Beacon]]）
 - **FaithEyes（reward + observation 同时补"有没有用上"）**：同一 VLM 换 prompt 兼任 subagent，只看 `(Q, I_t)` 逐张判定 process image 是否呈现所问证据；判词一物两用——注入 observation（判为无用时直接丢图只留判词）并作为 tool reward 的缩放因子 `r_tool = 1 − (n_fail + n_unhelpful)/n_tool`。两处机制选择可脱离本文迁移：reward 用**比例而非计数**，数学上封死"多调工具刷 bonus"（λ_tool 消融全程平均调用次数稳定在约 1 次）；reward **不以答案正确为门**，因为挂钩答案会使难题上失去维持代码可执行性的梯度压力——对照实验中该变体的执行失败率峰值约 18%、调用次数一路掉向零且不再恢复。Qwen2.5-VL-7B 基座，V\*/HR-4K/HR-8K 达 87.4/77.8/72.9（[[Papers/2607-FaithEyes]]）
+- **Demystifying TWI（推理期 + 训练期全链路干预与按需 Grounding）**：在 Qwen2.5-VL-7B 基座上覆盖 Thyme SFT、DeepEyes、Chain-of-Focus 与 HART RL，将单步 TWI 拆为 Grounding、Focus（裁剪）、Referring 三个顺序组件，并在推理期与从头复训的 SFT/RL 中运行七档渐进消融。13 个 benchmark 上，Full TWI 在 9 个通用集平均低于 Direct VQA 1.38%（在 DeepEyes 与 CoF 上均单独落败），仅在 4 个高分辨率集领先 6.45%（Thyme SFT 为 12.62%）；无 TWI 的多轮 re-think 对 DeepEyes 和 CoF 提升均不足 1.00%，排除"多轮测试时计算"解释。推理期移除 referring 仅在高分辨率集掉 2.44%（Thyme SFT 保留 12.62% 中的 7.71%，DeepEyes 保留全部），将裁剪图替换为原图、涂黑背景或纯黑图平均变化不超过 0.95%；但从头重训时替换 focus 的掉点（−0.84%）大于推理期（−0.50%），说明正确的 crop 反馈主要在训练期起作用，而 RL 对 SFT 后的定位质量改动极小（V\*Bench 上 CoF SFT vs RL 平均 IoU 0.503 vs 0.499，Thyme 首个框命中中心率 60.54% vs 58.33%）。HRBench8K 151 道受控分辨率搜索题给出因果判据：固定裁剪源 7,680 px、将输入从 3,840 px 降至 512 px（resolution gap 2×→15×）时，TWI 增益在 CoF 从 1.99% 升至 13.25%、DeepEyes 从 1.99% 升至 11.70%，继续降至 256 px（30×）因无法定位回落至 7.28% 与 8.83%。同时，同一模型在关闭 TWI 时对自身触发 grounding 的题目原本即可答对 61.45%（Thyme SFT，调用率 73.47%）、73.97%（DeepEyes，100.00%）和 74.33%（CoF，40.33%）。两项直接干扰也证伪了泛化假设：V\*Bench 4× 超分裁剪图反而使 DeepEyes 降 0.87%、CoF 降 3.49%（超分输入图对无 TWI base 提升 15.01%，大于 TWI 模型，且 bicubic 在 11/12 输入条件持平或优于 Swin2SR）；复现 HART 全量降采样强制 grounding RL 后，目标覆盖率 50.66%→68.91% 但平均 IoU 0.319→0.238，模型靠画大框刷覆盖率。按需干预给出直接修法：Thyme SFT 仅降采样 80,395 条需 grounding 样本使每题步数从 0.88 降至 0.62（70.93% vs 71.50%，$p=0.422$），配对训练（降采样 grounding + 全分辨率直答）降至 0.32 步（70.02% vs 71.27%，$p=0.125$）；HART RL 引入仅在降采样答错时奖励的 optional grounding 后，grounding 率从 99.96% 降至 61.92% 且准确率从 34.98% 升至 41.74%（[[Papers/2612-DemystifyingTWI|Demystifying TWI]]）。**边界**：全部实验基于单一 7B 基座 Qwen2.5-VL-7B，聚焦 crop-and-zoom 型 TWI（未覆盖代码绘图、几何辅助线或图像旋转等改变视觉表征的工具），且 13 个 benchmark 中 11 个采用 300 题固定子集
 
 **一条没有被讨论的负对照**：[[2606-SenseSearch]] 训了一个三工具（文本搜索、以图搜图、裁剪）的多轮检索 policy——约 3,000 条 cold-start SFT 轨迹 + BN-GSPO RL，Qwen2.5-VL-7B 基座，7 个检索 benchmark 平均 57.43，高于 MMSearch-R1 的 52.49。但它自己的 Table 1 里，training-free 的 RAG workflow（固定检索一次后直接作答）对每一个被测模型都高于让模型自主决定何时检索的 agentic workflow：GPT-4o 63.47 对 60.93、Gemini-2.5-Flash 62.29 对 58.05、GPT-4o-mini 58.36 对 45.65、Qwen2.5-VL-32B 58.09 对 53.45、Qwen2.5-VL-7B 50.04 对 35.50；训练后的 57.43 仍低于其中四个 training-free 结果。论文没有提及这组对照。这不否定 agentic 检索的价值——RAG workflow 每题固定一次检索、不处理需要改写查询或多跳的题，两侧的开销与覆盖面本就不同——但它把缺口指得很具体：该路线目前缺的是一条"什么题值得让模型自己决定"的判据，而不是更强的 RL。同一篇的三段增益拆解与本节既有读数同形：脚手架 27.70→35.50（+7.80）、cold-start SFT 35.50→53.06（+17.56）、RL 53.06→57.43（+4.37），RL 只占总增益的 15%。
 
@@ -254,7 +266,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 | Tool-Harm 未被控制 | Beacon 平均 Tool-Harm 6.15 为全表最高（Metis 仅 1.10），ΔTE 优势全来自 Tool-Gain；MathVista 上 ΔTE −0.38，按其自身口径工具净有害 |
 | 评测轴与训练目标同源 | FaithEyes 的评测 faithfulness rubric 是训练 subagent rubric 的加严版（同一概念"所问目标是否出现在处理图中"，差别在信息集与严格度），只有 FaithEyes 被直接优化到该轴上，baseline 从未见过；[[2606-SenseSearch]] 的 RL reward judge 与最终评测 judge 同为 GPT-4o |
 | 只证到 action level | 两篇诊断问题时用的是"移除 process image 后预测几乎不变"这类反事实证据，验证自身修复时却换成 judge 打分的比例指标；FaithEyes 自认 answer-level reliance gap 未关闭 |
-| 无预算匹配对照 | FaithEyes 每次工具调用多一次 subagent forward，全文不报 latency 或 token 开销；其 Table 1 显示仅在推理期给 Thyme 插一个外部 32B 判词、不做任何训练，V\* 即从 82.7 升到 85.8（距 FaithEyes 87.4 仅 1.6 分），暗示相当部分增益来自"多一次带视觉的复核"这一通用机制。Beacon 调用频率远高于 baseline，等推理预算下的对比同样缺失。同一缺口在 GUI 定位脚手架上原样重现——[[2608-GUILens]] 的 +13.1~+24.9 全部对照单次调用 baseline，而其高精度配置每样本要发起十余次模型调用。[[2606-SenseSearch]] 把开销量出来了却没有配对照：其评测期工具调用数为未训练基座的 1.6–49 倍（MMSearch 535 对 327、HR-MMSearch 910 对 562、V\* 341 对 7），而它引用的"约 4 次降到 2 次"是训练步曲线，不是与 baseline 的效率比较 |
+| 无预算匹配对照 | FaithEyes 每次工具调用多一次 subagent forward，全文不报 latency 或 token 开销；其 Table 1 显示仅在推理期给 Thyme 插一个外部 32B 判词、不做任何训练，V\* 即从 82.7 升到 85.8（距 FaithEyes 87.4 仅 1.6 分），暗示相当部分增益来自"多一次带视觉的复核"这一通用机制。Beacon 调用频率远高于 baseline，等推理预算下的对比同样缺失。同一缺口在 GUI 定位脚手架上原样重现——[[2608-GUILens]] 的 +13.1~+24.9 全部对照单次调用 baseline，而其高精度配置每样本要发起十余次模型调用；把耗时与时间窗口纳入同一指标后，[[Papers/2611-TimeToGround|Time to Ground]] 显示 H200 上 9 组 local zooming 虽提升 Acc 2.65–9.75 pp，却在全部 9 组拉低 H-GATE 1.23–5.52 分，3 组 thinking 拉低 7.7–25.0 分。[[2606-SenseSearch]] 把开销量出来了却没有配对照：其评测期工具调用数为未训练基座的 1.6–49 倍（MMSearch 535 对 327、HR-MMSearch 910 对 562、V\* 341 对 7），而它引用的"约 4 次降到 2 次"是训练步曲线，不是与 baseline 的效率比较 |
 | SOTA 宣称的作用域在摘要里被放大 | [[2606-SenseSearch]] 正文把 SOTA 限定在"7B 以下开源 agentic 模型"，摘要与引言去掉了该限定；其视觉理解均值 72.8 只高于 DeepEyes 0.3 分，而单项上 V\* 83.8 低于 Pixel-Reasoner 84.3、HR-Bench 8k 69.8 低于 GPT-4o 70.4。摘要里那个 "19.18%" 也没有指明参照对象，它等于 38.52 减去未训练基座的 19.34，不是与 MMSearch-R1 的差 |
 | 强 teacher 依赖未被剥离 | Beacon 的 SFT 轨迹合成、RL hint 生成与答案判分兜底同为 Gemini 3.1 Pro；FaithEyes 的判定 rationale 由 Qwen3-VL-32B 生成、accuracy/consistency 兜底由 Qwen2.5-VL-72B、faithfulness 评测由 Qwen3-VL-235B-A22B。两篇均无 teacher 消融，"机制有效"与"强 teacher 蒸馏有效"无法分开 |
 | baseline 数字跨论文不一致 | 同一 DeepEyes-7B 在 [[2606-CodeDance]] 记 V\* 90.4 / MathVerse 47.3，在 [[Papers/2607-FaithEyes]] 记 84.3 / 44.3——这批 benchmark 的评测协议（分辨率上限、温度、答案抽取）远未统一，1.6~2.6 分的领先须在同一 harness 下复现才成立 |
@@ -282,6 +294,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 | **AITW** | Android Navigation | ~560K episodes | Action Accuracy | CogAgent SOTA | 移动端操作 benchmark |
 | **ScreenSpot** | GUI Grounding | Multi-platform | Accuracy | GUI-Lens (GPT-5.5) 96.8 (v2，推理期脚手架) / ScaleCUA-32B 94.7 (v2) | GUI grounding 评测 |
 | **ScreenSpot-Pro** | 高分辨率 GUI Grounding | 专业软件截图 | Accuracy | 脚手架档 GUI-Lens (GPT-5.5) 87.9（非等推理预算；同基座单次调用 74.8）/ 专用模型档 GUI-AIMA-3B 61.5（含 zoom-in）/ ToolTok-4B 61.1 / ScaleCUA-32B 59.2 | 高分辨率/小目标 grounding；两档不可直接比较 |
+| **ScreenSpot-Efficiency (SS-E)** | GUI Grounding 效率与时效性 | 9,160 条真实录屏任务（Routine 5,149 / Time-sensitive 4,011），6 平台 36 场景 | Acc / Acc-S / Latency / H-GATE | Qwen3.5-397B-A17B (8×H200) 42.2% Acc / 43.0 H-GATE（人类专家 99.0% / 66.2） | 逐任务标注 11 名专家耗时；H-GATE 与人类偏好一致率 84.00%；分布偏斜（Windows 82.14%、QHD 78.36%） |
 | **RefCOCO** | 2D Grounding | ~50K expressions | Acc@0.5 | 多模型竞争 | 经典 referring expression |
 | **FactIP** | World-grounded Generation | 12 categories | Human preference | Unify-Agent 接近 closed-source | 长尾概念生成评测 |
 | **SynthDocBench** | Long-context Doc VQA | 200 docs / 1,788 题 | ACC（LLM judge） | Gemini-3.1-Pro 0.725 | 全合成受控诊断；因子可独立控制 |
@@ -315,7 +328,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 ## Key Takeaways
 
-1. **高分辨率视觉编码是 VLM 在文本密集场景的关键突破，但训练不是唯一的解法**：CogAgent、MobileFlow 等证明，支持 ≥1120x1120 输入的双分辨率编码器可显著提升 GUI、文档等场景的理解能力，解决了传统 VLM 固定分辨率（224x224）的瓶颈。同一瓶颈在推理期还有一条 training-free 的对应路线——由模型自选放大区域的序贯观察（[[2608-GUILens]] 在同基座上把 ScreenSpot-Pro 提升 13.1~24.9 分），且三 backbone 消融显示裁剪对最强基座仍值 10.4 分，说明分辨率是架构层的信息瓶颈、不随基座能力增强而消失。但该对照没有等推理预算 baseline，增益里脚手架与算力各占多少无从分离。
+1. **高分辨率视觉编码是 VLM 在文本密集场景的关键突破，推理期裁剪只补分辨率缺口且在实时效率上往往倒扣**：CogAgent、MobileFlow 等证明，支持 ≥1120x1120 输入的双分辨率编码器可显著提升 GUI、文档等场景的理解能力，解决了传统 VLM 固定分辨率（224x224）的瓶颈。同一瓶颈在推理期有 training-free 的对应路线——由模型自选放大区域的序贯观察（[[2608-GUILens]] 在同基座上把 ScreenSpot-Pro 提升 13.1~24.9 分），且三 backbone 消融显示裁剪对最强基座仍值 10.4 分，说明分辨率是架构层的信息瓶颈。两项后续对照进一步划清了这条路线的边界：[[Papers/2612-DemystifyingTWI|Demystifying TWI]] 证明 crop-and-zoom 型 TWI 的增益随输入与裁剪源的分辨率缺口扩大而出现（HRBench8K 受控实验 gap 2×→15× 时增益从 1.99% 升至 11.70%–13.25%），在 9 个通用基准上反而落后 Direct VQA 1.38%；[[Papers/2611-TimeToGround|Time to Ground]] 则在 GUI 场景纳入端到端耗时与时间窗口后发现，9 组 local zooming 虽提升 Acc 2.65–9.75 pp 却全部拉低人类参考效率 H-GATE（−1.23 至 −5.52），3 组 extended reasoning 使 H-GATE 下降 7.7–25.0 分。推理期裁剪与长思考仅在静态高分辨率且不计延迟的设定下划算，不构成通用的准确率—效率双赢。
 
 2. **Zero-shot grounding 利用 VLM agent 能力而非专门训练**：VLM-Grounder 展示了通过动态拼接 + feedback loop + multi-view ensemble，无需 3D 训练数据即可实现较强的 3D grounding。这条路线适合数据稀缺场景。
 
@@ -335,7 +348,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 10. **VLM agent 的新瓶颈是把内部信号变成可靠控制接口**：[[2607-MHLC]] 从 hidden-state trajectory 读出 handoff/tool/abstention 决策，[[2607-HyGAE]] 则把 token/turn credit 统一进同一 critic；两者分别处理 inference-time control 与 training-time credit assignment，但都只在可控、短 horizon setting 中成立。下一阶段不能只报 aggregate success，必须报告 false-retain/false-handoff、wrong intervention、trajectory 长度与 calibration drift。
 
-11. **"有没有调工具"必须与"调了有没有用"分开测量**：[[Papers/2607-Beacon]] 给出的 MA_mean = 50% 退化基线立刻暴露出现有 agentic VLM 基本锁死在"几乎必调"（DeepEyesV2 MA_tool 99.71）或"几乎不调"（Thyme MA_text 92.95）的一端，四个 baseline 的 Tool-Gain 减 Tool-Harm 净效应均在 +0.04~+1.74；[[Papers/2607-FaithEyes]] 从另一侧证明"答对但 process image 与问题无关"是常态，并给出两条可迁移的 reward 设计（按有用比例而非调用计数计分、不以答案正确为门）。这套分解可直接搬到 GUI agent 的"何时该截图放大"与 deep research agent 的"何时该检索"。但两篇都只证到 action level（裁得准），未证到 evidence-dependence level（答案真的靠它），且都缺等推理预算对照。检索侧还缺一个更基本的对照：同一批模型上，固定检索一次的 training-free RAG 对五个模型全部高于让模型自主决定检索时机的 agentic workflow（GPT-4o 63.47 对 60.93、Qwen2.5-VL-7B 50.04 对 35.50），训练后的 SenseSearch-RL 57.43 仍低于其中四个（[[2606-SenseSearch]]）。两侧覆盖面本就不同（RAG 不处理需改写查询或多跳的题），但它说明"何时值得让模型自己决定"既没有判据，也还没被当作必报对照。
+11. **"有没有调工具"必须与"调了有没有用"分开测量，crop-and-zoom 型 TWI 的增益主要来自分辨率缺口填补**：[[Papers/2607-Beacon]] 给出的 MA_mean = 50% 退化基线立刻暴露出现有 agentic VLM 基本锁死在"几乎必调"（DeepEyesV2 MA_tool 99.71）或"几乎不调"（Thyme MA_text 92.95）的一端，四个 baseline 的 Tool-Gain 减 Tool-Harm 净效应均在 +0.04~+1.74；[[Papers/2607-FaithEyes]] 从另一侧证明"答对但 process image 与问题无关"是常态，并给出两条可迁移的 reward 设计（按有用比例而非调用计数计分、不以答案正确为门）。[[Papers/2612-DemystifyingTWI|Demystifying TWI]] 补上了推理期与训练期的直接干预证据：现有模型 61.45%–74.33% 的 grounding 调用发生在关闭 TWI 时本已答对的题目上，推理期替换裁剪图对准确率影响不超过 0.95%（训练期替换掉点更大，−0.84% vs −0.50%），而按需降采样或配对 SFT（步数 0.70→0.32，准确率无显著损失）与 optional grounding RL（调用率 99.96%→61.92%、准确率 34.98%→41.74%）可直接削减冗余调用。检索侧还缺一个更基本的对照：同一批模型上，固定检索一次的 training-free RAG 对五个模型全部高于让模型自主决定检索时机的 agentic workflow（GPT-4o 63.47 对 60.93、Qwen2.5-VL-7B 50.04 对 35.50），训练后的 SenseSearch-RL 57.43 仍低于其中四个（[[2606-SenseSearch]]）。两侧覆盖面本就不同（RAG 不处理需改写查询或多跳的题），但它说明"何时值得让模型自己决定"既没有判据，也还没被当作必报对照。
 
 12. **开源基座的视觉侧默认前提正在松动，但 encoder-free 在实测算力内仍有代价**：[[2607-Gemma4]] 取消视觉 encoder（encoder-free 直投）、[[Papers/2607-KimiK3]] 保留 ViT 但取消对比学习初始化（MoonViT-V2 从零 NTP 训练），两条路线同时质疑"必须从 CLIP/SigLIP 预训练 encoder 出发"。encoder-free 一支已有同规模受控对照：11 对 MoE decoder 上它的多模态 scaling 指数更陡，但在实测的 $10^{20}$–$10^{21}$ FLOPs 内同 loss 始终需要约 1.25 倍算力，交叉点 $6.1\times10^{21}$ FLOPs 是外推值，GUI / OCR 类题型追赶最晚（[[Papers/2609-EncoderFreeScaling|EncoderFreeScaling]]）。可操作的含义是：在这个算力区间以下、尤其面向文本密集界面时，保留预训练视觉塔仍是更省的选择。取消对比学习初始化那一支仍只有单一规模点——Kimi K3 对该反转只提供了梯度范数曲线与一句"视觉评测持平"的定性表述，而它自己上一代 K2.5 的结论恰恰相反。
 
@@ -377,7 +390,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 
 12. **下游微调的知识侵蚀**：[[2606-Act2Answer]] 显示 robotics 微调让 VLM 语义类知识掉 20-40 分且下游 SFT 继续恶化；VQA co-training 有保护作用但 Emotion/Attribute 类仍在 chance 水平——如何系统性防止微调侵蚀预训练能力（对 VLA、GUI agent 微调同样适用）未解决。2026H2 的两条读数把问题收窄了一点但没有解决它：[[2609-PhysBrain15]] 扩动作与未来帧词表后通用多模态 12 项里 7 降（MVBench −2.46、MME −62.6），[[2609-Gander]] 扩 full-duplex 实时交互后相对自身基座 WorldSense 回退 6.08、Daily-Omni 回退 1.67，而后者的 vision tower 全程冻结且 bit-for-bit 未变——侵蚀不必然发生在视觉编码器上，"冻住视觉塔"因此不构成防护。两篇都没有跑"同等算力只训通用数据"的对照，成因仍未定位，[[2606-Act2Answer]] 的 VQA co-training 至今是唯一有正向读数的手段。
 
-13. **工具忠实性缺 answer-level 干预检验**：§2.9 两篇诊断问题时用的是干预式证据（移除 process image 后预测几乎不变），验证自身修复时却退回 judge 打分的比例指标，因此"faithful tool use"目前只被证到裁得准、未被证到答案真的依赖它。可直接借用的范式已经存在——[[2606-VisualFLIP]] 的 same-question paired perturbation 让 gold answer 确定性翻转，用 Pair Accuracy / Collapse Rate 度量证据依赖；把它套到被判 helpful 的裁图上（扰动该图看答案是否更新）就是缺失的决定性实验。同一层问题还有"等推理预算"这一侧：[[Papers/2607-FaithEyes]] 的 Table 1 显示纯推理期插一个外部判词就能让 Thyme 从 82.7 涨到 85.8，而多出的 subagent forward 从未被计入任何开销表。
+13. **工具忠实性与等预算效率的干预检验仍局限于单基座与裁剪类工具**：§2.9 中 [[Papers/2607-Beacon]] 与 [[Papers/2607-FaithEyes]] 诊断问题时用的是干预式证据，验证自身修复时却退回 judge 打分的比例指标。[[Papers/2612-DemystifyingTWI|Demystifying TWI]] 对 crop-and-zoom 型 TWI 补上了推理期与训练期的直接裁剪替换干预（替换 focus 在推理期影响 ≤0.95%、训练期 −0.84%），但实验全部基于 Qwen2.5-VL-7B 且未覆盖代码绘图、几何辅助线等改变视觉表征的广义工具；在后者上借用 [[2606-VisualFLIP]] 的 same-question paired perturbation（扰动被判 helpful 的中间图看答案是否翻转）仍是缺失的决定性实验。等推理预算与耗时一侧，[[Papers/2611-TimeToGround|Time to Ground]] 已在 GUI grounding 上给出端到端 wall-clock 与 H-GATE 基线，证伪了无条件 local zooming 与 extended reasoning 的效率收益；但通用多模态 agent 仍普遍缺席等算力/等耗时对照（例如 [[Papers/2607-FaithEyes]] 仅在推理期插一个外部 32B 判词就能让 Thyme 从 82.7 涨到 85.8，多出的 subagent forward 未计入开销表）。
 
 14. **Modality gap 的成因分解缺 recognition 对照**：[[2605-TokenSwap]] 把"同一内容改换承载模态就掉分"做成了 42 模型的普适读数，但整套协议从未要求被测模型先说出替换图里是什么。对 gap 只有 4%–8% 的头部模型这不影响结论，对 gap 35%–47% 的模型则彻底混淆了两种完全不同的失败——认不出图（感知）与认出了但用不进推理（读出）。补这个对照的成本极低：同一批替换图上加一道 identification probe，按识别正确的子集重算 gap 即可，且这道 probe 顺带能检验附录 B.4 里"gap 随替换图数量 14.0%→24.9% 单调上升"究竟是跨模态整合负担还是纯视觉负载。同样待补的是配对化的推理/非推理对照（现有 10.1% vs 25.5% 是跨模型分组，混入代差）与非 Gemini 过滤器下的 benchmark 重建。相邻的一条线索来自 [[2607-MentalWorldModeling]]：强制显式状态化能把它自己场景里的媒体惩罚（70.8 / 67.0 / 64.8）抹平到 87 一线，但这套 pipeline 在通道退化下比直接作答更脆（image→caption S6 −6.4 vs S1 −2.8）——"用结构化中间态绕开 modality gap"是否只是把脆弱性挪了个位置，需要在同一 benchmark 上跑才知道。这道缺失的识别对照已有一个现成的低成本样板：[[2608-MemoryLies]] 在 6,400 条判断上比较同一模型把 memory-safe 条目误标为 stale 的比例，一组格子真安全、另一组实为致命 hole——图像内容反转而误标率不动（GLM-5.1 的 5.0% vs 4.5%）指向"以记忆为准的规则"，分得开（Claude 的 92.5% vs 1.4%）才说明模型确实在看图。把这类"翻转图像里的关键属性、看模型的判定率跟不跟着变"的对照移植到 TokenSwap-Bench，比逐题人工标注识别正确性便宜得多。
 
@@ -447,6 +460,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 - [[Papers/2607-Beacon]] - Beacon: Mode Adaptiveness / Tool Effect 诊断口径 + NAAR 在线自适应奖励 + HCE 全错组回收
 - [[Papers/2607-FaithEyes]] - FaithEyes: 自判 subagent 的 process-image 有用性判词双用（observation 反馈 + tool reward 缩放）
 - [[2606-SenseSearch]] - SenseSearch: 三工具多轮检索 policy（cold-start SFT + BN-GSPO）；其 Table 1 内含 training-free RAG 全面高于 agentic workflow 的负对照
+- [[Papers/2612-DemystifyingTWI|Demystifying TWI]] - Demystifying Thinking With Images: 推理期与训练期全链路 TWI 消融与受控分辨率实验，将 crop-and-zoom 去魅为分辨率缺口填补并给出按需降采样与可选 grounding RL 修法
 
 **机制分析**：
 - [[2607-VisualAccessBoundary]] - Visual Access Sweep: CoT 视觉访问边界的因果干预
@@ -487,6 +501,7 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 - [[2608-MissClick]] - MissClick: 位权加权的 digit 级对抗攻击，暴露坐标序列化接口的非均匀误差面
 - [[Papers/2610-WebMirage|WebMirage]] - WebMirage: 按浏览器实际执行判定成功的 web agent 图像攻击，跨架构迁移弱、常见防御近乎无效
 - [[2606-TowardsGUIAgents]] - Towards GUI Agents: discrete diffusion VLM 的 anchor→extent 混合 masking，同基座同语料下四数据集一致涨点但等延迟预算下不保（primary home 为 [[Topics/CUA-Survey]]）
+- [[Papers/2611-TimeToGround|Time to Ground]] - Time to Ground: ScreenSpot-Efficiency (9,160 任务) 与人类参考效率指标 H-GATE，证伪无条件 extended reasoning 与 local zooming 在实时 GUI grounding 上的效率收益
 
 **VLM 直接承担控制与实时交互（域外对照）**：
 - [[2609-ShowHarness]] - Show-Harness: 语义动作单元 + embodiment 解释器；动作空间 2×2 消融把 grounding 归给写明的确定性映射而非语义命名
@@ -597,4 +612,18 @@ encoder-free 一支已有第一组同规模受控对照，它给出的是一个�
 - 结构变化：未新增小节，未改 Key Takeaways 与 Overview（两篇均为既有判断的增量：WorldReward 支持 Takeaway 7"判定质量须在训练分布外测"的现有表述，ReactHuman 补 §2.8 与 §2.4 的证据，均未推翻既有结论）。本 survey 无 Key Evidence Matrix 节，无需同步
 - 证据边界：[[Papers/2609-WorldReward|WorldReward]] 笔记为 `verification_status: partial`，只用 source-verified 行；C23 为 contradicted → corrected，正文只用更正后表述"生成器池与训练池约 7/8 重叠"，未使用原稿"同一批 8 个模型"。"闭源 judge 是否使用同一 chunk 输入"为原文未说明的缺失，按"论文未说明"表述；人评 action 胜负 39.8% vs 34.8% 无 CI，未引用。[[Papers/2609-ReactHuman|ReactHuman]] 为 source-checked，数字均对应 source-verified 行；"恒躲避可拿 Safety 满分"由 C19 的规则定义推算，正文注明论文未报告该基线；全部几何量（0.48 m / 89% / 49%）按"计划相对仿真 GT，不是执行结果"表述；无探针、0.6 s 窗口未消融，正文明确不当作读出通路证据；"bigger is not safer"与"failures do not shrink with scale"证据弱（唯一同族对照 Qwen3-VL-235B 略优于 30B），未引用
 - papers_analyzed 对账：count_links.py 机械重数 = 72；旧值 70 与上一轮机械值一致，差额 2 即本次并入的 2 篇，无漂移；unresolved_Papers_links 为空
+- **status**: success
+
+### 2026-12-25 survey-refresh
+- 来源：待处理 4 篇 pending 论文，逐篇读全文笔记后并入 2 篇、跳过 2 篇。
+- **merged**（2 篇）：
+  - [[Papers/2612-DemystifyingTWI|Demystifying TWI]]（§2.9 代表论文 / 核心结论 / 关键设计、Takeaway 1 & 11、Open Problem 13、参考文献；推理期与 SFT/RL 训练期全链路 TWI 消融，将 crop-and-zoom 型 TWI 去魅为分辨率缺口填补策略，并给出按需降采样与 optional grounding RL 修法）
+  - [[Papers/2611-TimeToGround|Time to Ground]]（§2.7 代表论文 / 关键设计 / 跨论文 pattern 表、§2.9 打折表、Datasets & Benchmarks 表、Takeaway 1、Open Problem 13、参考文献；ScreenSpot-Efficiency 9,160 任务 + 11 名专家耗时基准 + H-GATE 指标，证明 extended reasoning 与 local zooming 在 GUI grounding 上普遍拉低端到端效率）
+- **skipped**（2 篇）：
+  - [[Papers/2612-Lento|Lento 1.0]]：纯机器人通用操作（RUA）接口、闭环 Python cell 执行与运动期视觉监测中断系统，视觉编码器冻结、无 VLM 架构或多模态能力层增量（主场在 Embodied AI）。
+  - [[Papers/2611-RART|RA-RT]]：纯机器人实时异步技能调度、读写版本锁与时间对齐 DAgger，视觉编码器冻结、无 VLM 架构或视觉理解层增量（主场在 Embodied AI）。
+- **changes**：未新增小节；以 [[Papers/2612-DemystifyingTWI|Demystifying TWI]] 与 [[Papers/2611-TimeToGround|Time to Ground]] 双重界定 crop-and-zoom / extended reasoning 的适用边界（通用 VQA 反而落后 Direct VQA 1.38%、61%–74% 冗余调用；GUI 实时场景下 zoom-in 与 thinking 全面拉低 H-GATE），修订 Takeaway 1、Takeaway 11、Open Problem 13，新增 ScreenSpot-Efficiency benchmark 行。
+- **验证边界**：两篇笔记均为 `content_scope: full-text`、`verification_status: source-checked`，正文全部关键数字均对应各自 Evidence Ledger 的 `source-verified` 行；[[Papers/2612-DemystifyingTWI|Demystifying TWI]] 注明单一 Qwen2.5-VL-7B 基座、聚焦 crop-and-zoom 及 11/13 benchmark 的 300 题抽样边界；[[Papers/2611-TimeToGround|Time to Ground]] 注明 8×H200 部署级对比（C10）、Windows/QHD/两类场景数据偏斜（C11）及开环单帧与 H-GATE 33.33 边界行为，未引用未入 ledger 的 visual-token 比例数字。
+- **papers_analyzed 对账**：frontmatter 105 → 107（+2 篇并入）；机械复核正文（`## 调研日志` 之前）有效唯一 `Papers/` wikilink 77 → 79（+2 篇并入，不含跳过的 `2612-Lento` / `2611-RART`）。
+- **domain_map**：更新 [[DomainMaps/VLM]] `## 近期格局变化`（crop-and-zoom / extended reasoning 在常规与实时场景的效率收益被双重证伪）。
 - **status**: success

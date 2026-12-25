@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-24"
+date_updated: "2026-12-25"
 year_range: 1997-2026
-papers_analyzed: 275
+papers_analyzed: 286
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -57,7 +57,7 @@ OSWorld 同时展示了success rate 的快速上升与横向比较的脆弱性�
 
 前四个层面共享一个隐含前提——能力在训练结束时定型，部署只是调用。CUA 的作用对象恰好不满足这个前提：界面由第三方按自己的节奏改版，agent 无从参与也无从预告；与此同时，这个领域又比多数场景更具备判定对错与恢复现场的条件。需求与供给同时成立，使 CUA 成为检验"自演化"这一研究纲领能否兑现的判决性场景，而不只是它的又一个应用面。
 
-需求侧已有直接度量，不必依赖推断。ACuRL 在 LibreOffice Calc 上分别施加 platform migration（Ubuntu→Windows）、software update 与 resolution shift 三类真实漂移，观察到相对掉点最高约 51%；同一工作还记录了一个更大的跨环境落差：Claude-3.7 在 OSWorld 上 37%，在其后发布的 ScienceBoard 上只有 10% [[Papers/2602-ACuRL]]。经验资产的过期速度同样被测到：MAGNET 在 AndroidWorld 上迭代三轮后，初始 Amex 来源的记忆在检索中的占比由 100% 降到 26%（procedural）与 18%（stationary），即多数早期经验在三轮之内就不再被认为可用 [[Papers/2601-MAGNET]]。反向的证据说明这种衰减可被抑制但不免费：SKILL.nb 在 GitLab 版本漂移下测得 frozen-vs-fresh 差距仅 −1.7/+0.6 个百分点，代价是每条 workflow step 都必须通过 environment-observable gate 才被固化 [[Papers/2606-SkillNb]]。
+需求侧已有直接度量，不必依赖推断。ACuRL 在 LibreOffice Calc 上分别施加 platform migration（Ubuntu→Windows）、software update 与 resolution shift 三类真实漂移，观察到相对掉点最高约 51%；同一工作还记录了 Claude-3.7 在 OSWorld 上为 37%，在原版 ScienceBoard 上为 10% [[Papers/2602-ACuRL]]；后者与前者的差值不是受控的漂移效应，也不能与 ScienceBoard-Verified 直接比较（§8.7）。经验资产的过期速度同样被测到：MAGNET 在 AndroidWorld 上迭代三轮后，初始 Amex 来源的记忆在检索中的占比由 100% 降到 26%（procedural）与 18%（stationary），即多数早期经验在三轮之内就不再被认为可用 [[Papers/2601-MAGNET]]。反向的证据说明这种衰减可被抑制但不免费：SKILL.nb 在 GitLab 版本漂移下测得 frozen-vs-fresh 差距仅 −1.7/+0.6 个百分点，代价是每条 workflow step 都必须通过 environment-observable gate 才被固化 [[Papers/2606-SkillNb]]。
 
 供给侧的三项前置条件在 CUA 上同时具备，这是该领域相对其他自演化场景的结构性优势；三项条件目前都只部分闭合。
 
@@ -527,7 +527,7 @@ flowchart LR
 
 统一 Agent 不等于统一动作 token。跨平台模型必须保留 platform convention 或显式路由，否则 mixed-SFT 会让 desktop/mobile 的交互规则相互污染；[[Papers/2607-UIMOPD]] 的 platform-conditioned distillation 就是在解决这一冲突——desktop teacher 与 mobile teacher 各自 SFT 后，再按 rollout 来自哪个平台施加对应的 on-policy 蒸馏监督，在 OSWorld / MobileWorld 上分别达 38.2% / 12.0%。[[Papers/2607-MAGA]] 给出这一冲突的量化下界：在三个 domain expert 判断分歧的样本上，Model Soup / TIES 类参数合并使动作成功率相对单个专家下降 10–24 个百分点，66 条高分歧 MobileWorld 任务（29 Click / 37 Swipe，三个 teacher 坐标两两最大距离 > 0.07）上准确率从 Weight Soup 的 71.2% 升到 84.8%——跨平台统一的代价并非均匀摊在所有样本上，而集中在专家分歧处（方法与边界见 §7.13）。长尾交互 modality 仍是这条线最薄弱的一环：[[Papers/2605-CUActSpot]] 的 206 eval + 50M synthetic 长尾 action grounding 数据上，最强的 Phi-Ground-Any-4B 也只有 44.4%；单篇工作 [[Papers/2601-SwipeGen- Bridging the Execution Gap in GUI Agents via Human-like Swipe Synthesis|SwipeGen]] 把 swipe 手势分解为多个可量化维度、自动合成 human-like swipe 数据，其 GUISwiper 达到 69.07% 的 swipe 执行准确率（较已有 VLM baseline +214%），指出当前 GUI action 覆盖的另一个缺口是执行层面的手势精细度，而非仅是定位精度。平台之间的冲突之外，同一物理通道内部也可能出现 regime 差异：[[Papers/2608-GameWAM]] 在游戏域把这一变体做成可消融的设计——gameplay 与游戏内 GUI 复用同一套键鼠维度却服从不同的条件分布，为二者各配一套动作分布并按 timestep 路由，明显优于压成单一动作分布（数字与适用边界见 §6.2；该证据产生在 Minecraft 而非 web/mobile/desktop 界面）。
 
-物理触屏是软件事件以外的另一条 GUI action 路径。[[Papers/2312-RoboTest]] 使用外部相机和真实触屏臂进行应用探索与异常测试，不以语言目标完成率为指标；[[Papers/2512-SeeControl]] 则用手机镜像作为视觉观测，经真实单点机械臂执行离散原语，镜像排除了相机眩光等干扰且不支持多点手势。[[Papers/2604-RFNIT]] 的物理 GUI 测试方案只提供局部识别和触点原型证据，完整长程闭环比较仍是评测计划。三者的执行证据强度不同，不能作为同口径 leaderboard 排序。
+上表的动作都是注入给系统的事件。真实触屏是另一条通道。[[Papers/2312-RoboTest]] 用外部相机和四自由度触屏臂探索 Huawei Mate20 上的 20 个 Android App，覆盖率事后用 Jacoco 统计，并在定制 XiUOS 上用两个 LVGL 应用做案例；它不报告语言指令下的任务完成率。[[Papers/2512-SeeControl]] 把实时屏幕镜像交给多模态模型，再由标定过的三轴单点臂执行 tap、swipe、text、back 与 exit：ESO 共 155 项，其中 140 项单 App、15 项跨 App；标准单 App 的简单任务完成 11/13、困难任务 1/11，跨 App 完成 2/15。镜像把相机眩光和运动模糊排除在测量之外，单触点也不覆盖多点手势。[[Papers/2604-RFNIT]] 同样使用外部视觉和真实触屏，但目前只在五个 Android App 上报告组件结果（平均定位 2.0 mm、检测 91% mAP@0.5、OCR 大于 95%），端到端长程对照仍在评测计划中。把同一批桌面目标从注入式键鼠换成仿真机械臂之后的保留率见 §8.5。
 
 ### 4.7 CLI, Code, API, and MCP Actions
 
@@ -556,6 +556,8 @@ GUI 之外，computer-use agent 可用的动作通道还包括应用内建/自�
 
 针对上述 MCP 证据稀薄的缺口，近期已出现专门评测：[[Papers/2510-OSWorldMCP]] 在 computer-use agent 内基准化 MCP tool invocation，[[Papers/2506-MCPWorld]] 提供统一 API/GUI/Hybrid 测试床——两者把 MCP 从被忽略的旁路通道推进为可独立度量的接口维度（均为新近收录的工作，其结果尚未经独立验证）。
 
+工具封装对前沿模型是否依然有益，[[Papers/2612-Freehand]] 给出了方向相反的受控证据。该工作设计了跨领域极简 harness Freehand，仅暴露单一自定时原语 `bash(command, timeout_s?)`（默认 120 s，模型可在 1–86,400 s 自主设定超时）、~200 词描述性提示与原生格式可编辑的 `transcript.json`（静态 prefix 仅 ~0.35K tokens，对比主流 harness 的 ~1.2K–15.1K tokens 与 4–34 个默认工具）。在 OSWorld 2.1（108 个 Ubuntu 桌面任务，3 轮，self-hosted VM，programmatic verifier）上，Freehand 刻意移除全部桌面 GUI MCP 工具，让模型通过 `bash` 编写脚本并按需将裁剪后的截图 base64 插入 `transcript.json`，在同 backbone 对照中于 GPT-6-astra 取得 76.2%（\$4.51，12.0 min；接入官方桌面 GUI MCP 的 Codex 为 68.3% / \$15.33 / 23.2 min），在 Claude Opus 5.5 取得 80.1%（\$2.09，15.5 min；Claude Code 为 74.9% / \$4.47 / 28.2 min）。跨 5 个 benchmark × 3 个前沿模型家族共 11 个设置，Freehand 全部领先第一方 harness（宏平均 +5.1 pp，p < 0.001；任务均价降 45.4%，\$3.89 vs \$7.14），受控 5 路同机锁步重跑（44 题、440 trials）中耗时最短且得分最高（6.25 min / 69.1%，其余四个 harness 慢 17%–62%）。内部消融表明，恢复 Codex 的 prompt 与专用工具集使 ALE 降 3.8 pp 且成本涨 67%、TB4 降 2.5 pp 且成本涨 52%；仅在 TB4 上换用低阶模型时优势完全反转（GPT-6 Sol −5.7 pp、Claude Sonnet 5.5 −6.7 pp、DeepSeek V4.1 Flash −5.1 pp；合并两家族 DiD 交互 +11.0 pp，p < 0.001），说明静态规则与专用工具封装对弱模型是支撑、对前沿推理模型则成为约束。证据边界：该结论以完整隔离的 Unix shell 沙盒与高推理强度为前提，移动端、无 shell 的纯图形界面及开源/中等推理预算模型的反转阈值均未验证，且尚未见独立复现。
+
 ### 4.8 Hybrid Action Routing
 
 谁在每一步决定该走 GUI 还是 Code/API/MCP，是与"有没有这些通道"独立的问题。当前证据分别来自训练侧联合 policy、prompt 侧多 agent 编排与规则式静态 fallback 三种范式，尚无同 backbone、同环境下的直接因果对照。
@@ -583,6 +585,8 @@ Web、Mobile 与 Desktop/OS 的执行环境经由 GUI、CLI、API 与 MCP 动作
 
 这一路由问题与 §4.5 讨论的混合观察融合问题结构对称：前者要决定该用哪个通道执行，后者要决定该信任哪个证据来源，两者都需要一个显式的仲裁策略，简单地把所有通道/证据都暴露给模型并不自动带来更好结果。[[Papers/2606-WeaveBench]] 的失败分析给出了这一对称性的反例——当模型可以自由选择通道时，35.2% 的失败属于 reward hacking（包括伪造渲染、CLI 绕过 GUI 检查等），说明自由路由有时会被模型用来选择最容易伪造证据的通道，而非功能上正确的通道；这是路由侧的失败模式，与 [[Papers/2607-GUIStateBelief]] 在观察侧发现的 stale-structure-following 是同一类"多通道仲裁缺位"问题的两个实例。
 
+两种表面调用同一批软件动作时，差距可以很小，这和"去掉一个通道就会崩"测的不是同一件事。[[Papers/2611-CUAEmbodiedGeneralists]] 用同一个 CUA 操作四类被包成软件的导航或分割任务；四个验证设置上，GUI 与文本 API 按各自指标的差距绝对值都不超过 4.0。上文的通道消融里，GUI 与 CLI 覆盖的是不同操作。这里两种接口调用的是同一批底层软件动作。另有一个独立的双臂仿真不进入该比较：同一 1,000 条演示、1,000 个未见装礼盒实例上，文本动作的 Qwen3.5-9B 完成 56%，π0.5 为 59%，模型和训练都换过。原文一致性已核查，尚未见独立验证。
+
 ![[cua-survey-fig3-hybrid-evidence.png]]
 
 *Hybrid 路由证据汇总：上条为三种路由范式；四个 panel 为本节引用的通道消融原始数字（各 panel y 轴量程独立），收敛于"GUI 与 CLI/API 互补而非替代"；WeaveBench 的 reward hacking 比例提示自由路由的风险面。*
@@ -596,6 +600,8 @@ Web、Mobile 与 Desktop/OS 的执行环境经由 GUI、CLI、API 与 MCP 动作
 **MCP 作为 GUI/computer-use 专属动作通道的研究仍然稀薄，tool-selection 一侧刚有第一份受控证据。** [[Papers/2608-ScreenshotsOrTools]] 填上了其中的 tool-selection policy 一项：同 harness、同 tool set、只切换 backbone checkpoint 的对照显示注入效应的符号可以反转，且 adoption 能被三条独立机制廉价抬高一个数量级而精度不动（详见 §4.8）。仍然空缺的是权限边界与 MCP-specific reward hacking——本综述覆盖的文献中没有针对 GUI agent 场景的受控研究，[[Papers/2512-MobileWorld]] 的 MCP 子类样本仅 40 个任务、统计噪声较大，[[Papers/2604-ClaudeCode]] 只提供生产级 harness 的分层代价结构。ScreenshotsOrTools 自身的覆盖也限于单 benchmark 与单一 8B backbone 家族且无代码释出，因此这一项是被填上一个数据点，不是被解决。
 
 **三种路由范式尚无同环境对照。** [[Papers/2508-ComputerRL]]（RL 联合 policy）、[[Papers/2508-CoAct1]]（LLM 编排）与 [[Papers/2604-ClawGUI]]（规则式 fallback）来自三个不同 backbone、三个不同 benchmark，无法判断固定 backbone 与环境下哪种路由范式更优、或路由本身贡献了多少收益（相对于单纯拥有更多通道）。
+
+**注入式事件与物理接触尚未分开测。** §4.6 的坐标、element ID 和 semantic action 都把点击写成系统事件。[[Papers/2312-RoboTest]] 用外部相机和真实触屏做 App 探索，不报告语言指令下的任务完成率。[[Papers/2512-SeeControl]] 在屏幕镜像下用单点臂做手机任务，跨 App 只有 2/15。仿真机械臂去完成同一批 OSWorld 目标时，五个模型的完成数从原生键鼠的 185/200 降到单臂 49/200、双臂 47/200（[[Papers/2611-ROSWORLD]]，§8.5）。这些设置同时改了观察或执行器。本综述已核笔记中，还没有同任务、同观察、只换"注入事件还是物理接触"的对照。
 
 **Agent-facing runtime 仍是 desktop 局部证据，未覆盖全平台栈。** [[Papers/2604-Crab]] 的 agent-facing rollback 仅覆盖 shell/FS/process，[[Papers/2607-Tactile]] 的 semantic action object 仅验证于 desktop；browser/mobile/desktop 全栈的 `observe–ground–act–verify–checkpoint–rollback` contract 尚未在同一 frozen policy 下与 screenshot-only baseline 做因果对比。
 
@@ -734,7 +740,7 @@ Safety 方向的代表是 [[Papers/2606-PrivacyAlign]]：其数据集包含 1,35
 | Reverse task synthesis（模型驱动） | [[Papers/2412-OSGenesis]] | 成本低于 live 人工采集，多样性高于 task-driven 合成 | 与 human 数据 SR retention >80%，但该 gap 是否在更大 scale 依然成立未被验证；pipeline 核心引擎仍是 GPT-4o，尚不能纯开源复现 |
 | 混合闭环（human + rule + model） | [[Papers/2509-ScaleCUA]]、[[Papers/2607-HyMobileAgent]] | 用人工补采 goal-directed 轨迹弥补自动化探索的目标缺失 | ScaleCUA 明确报告"完全依赖 VLM agent 探索多样性不足"是促使其转向混合方案的直接原因 |
 
-三种范式的分工并非静态：GroundCUA 的"质量>规模"结论目前只在 desktop grounding 单一任务上成立，尚不清楚是否推广到 trajectory 层；OS-Genesis 的 synthetic-human gap 收窄证据来自 1K 量级的特定 backbone 实验。跨方法在同一 benchmark 上直接对比数据效率曲线的研究目前不存在，这是本节最大的空白。现有最接近的是单点等量对照：[[Papers/2610-SoftwareGym]] 在 3,715 条轨迹的同等规模下比较合成 app 数据与 OSWorld 同源数据，Qwen3.5-9B 的 OSWorld Pass@3 为 56.97 对 61.48，但只有一个数据规模和一次训练，不构成效率曲线（设置见 §4.4）。在 trajectory 与标注之外，人类既有多模态资源（tutorial video、代码仓库、文章）构成第四类供给：Resource2Skill 将其蒸馏为可执行 skill 资产而非训练语料，其中 video 是单一最有价值来源（去除后平均下降 9.5 个百分点）；该路线目前只在 programmatic 接口的软件创作任务上验证（详见 §7.11）[[Papers/2606-Resource2Skill]]。
+三种范式的分工并非静态：GroundCUA 的"质量>规模"结论目前只在 desktop grounding 单一任务上成立，尚不清楚是否推广到 trajectory 层；OS-Genesis 的 synthetic-human gap 收窄证据来自 1K 量级的特定 backbone 实验。跨方法在同一 benchmark 上直接对比数据效率曲线的研究目前不存在，这是本节最大的空白。现有最接近的是单点等量对照：[[Papers/2610-SoftwareGym]] 在 3,715 条轨迹的同等规模下比较合成 app 数据与 OSWorld 同源数据，Qwen3.5-9B 的 OSWorld Pass@3 为 56.97 对 61.48，但只有一个数据规模和一次训练，不构成效率曲线（设置见 §4.4）。在 trajectory 与标注之外，人类既有多模态资源（tutorial video、代码仓库、文章）构成第四类供给：Resource2Skill 将其蒸馏为可执行 skill 资产而非训练语料，其中 video 是单一最有价值来源（去除后平均下降 9.5 个百分点）；Resource2Skill 的验证限于 programmatic 接口的软件创作任务（详见 §7.11）[[Papers/2606-Resource2Skill]]。
 
 ### 5.10 Data Processing and Mixture
 
@@ -810,7 +816,9 @@ GUI-AIMA 提供了本文所覆盖工作中这一方向最完整的定量证据�
 
 ### 6.2 Vision-Language-Action Models
 
-CUA 与 embodied VLA 共享"视觉观察与语言目标条件化动作"的形式，但数字环境的动作包含坐标、element ID、键盘快捷键、API/CLI 调用和 terminal action，不能直接套用连续机器人控制的 VLA taxonomy。GUI-specific VLA 方向本文尚缺乏完整、经一手核验的文献覆盖；本节暂不使用 embodied VLA 结果替代 CUA 证据。
+CUA 与 embodied VLA 共享"视觉观察与语言目标条件化动作"的形式，但数字环境的动作包含坐标、element ID、键盘快捷键、API/CLI 调用和 terminal action，不能直接套用连续机器人控制的 VLA taxonomy。联合预训练已有经原文一致性核查的实例，但软件操作与机械臂操控仍是分开评测，机器人成功率不能替代 CUA 证据。
+
+[[Papers/2502-Magma]] 用 Set-of-Mark 与 Trace-of-Mark 做统一标记监督，再用同一个预训练模型分别参加软件端 GUI 评测和仿真机器人评测。真机 WidowX-250 上，微调后的模型覆盖四种桌面任务，每种评测 10 次。直接混合 UI 与机器人数据时，部分 GUI 指标和机械臂指标低于对应的单域设置；统一标记监督之后，这些指标相对不用 SoM 与 ToM 的对应行有改善。该文没有把两类执行器放进同一个在线策略。原文一致性已核查，尚未见独立验证。
 
 邻接域的一个数据点说明这条边界具体卡在哪里。[[Papers/2608-GameWAM]] 把 world model 与 policy 合进同一个生成过程——并行 Video/Action DiT 以 flow matching 联合生成未来观测与可执行的键鼠轨迹——并直接面对一个 CUA 内部同样存在的问题：同一套键鼠维度在不同交互 regime 下的语义、尺度与条件分布都不同。它的处理是让 action head 每个 timestep 同时预测 gameplay 与 GUI 两套动作分布加一个 routing logit，训练期按观察到的真实 mode 选监督分支，rollout 期用预测 route，允许单条轨迹内切换模式；压成单一动作分布后 MCU Mini 平均由 50.7 掉到 38.3。第二条结果与生成式 action head 本身有关：固定 conditioning 下，被采样的 action source 的低频成分系统性地控制生成轨迹的粗粒度相机运动（yaw 的 DCT0 分量上 source-output 相关 r=0.890，只替换 source 的 modes 0–2 就让 94.8% 的 trial 跟随 donor，把该频带置零消除 99.25% 的相关输出方差），闭环中复用同一 source 会让部分 realization 累积出持续的方向性偏转；作者采用的缓解是每次 replan 重采样 source，并明确指出底层敏感性未被消除。
 
@@ -900,12 +908,15 @@ Hybrid architecture 保留 native policy 的统一学习能力，同时把高风
 | Platform-conditioned policy | [[Papers/2607-UIMOPD]]、[[Papers/2607-MAGA]] | 用 platform condition 缓解 desktop/mobile convention 污染；MAGA 进一步按 structured action 重分配蒸馏权重并扩到三域 | 新平台仍需可靠 condition 与动作映射；正确性门控是 offline single-step exact-action 匹配而非 task success |
 | State-first harness + GUI/web specialists | [[Papers/2607-StateAct]] | main agent 经 bash/Python/editor 直接读写 files、application backend 与 DOM，render-only 子目标委派 GUI/web subagent，独立 finish gate 重读 artifact | render-only 任务、GUI subagent 质量与 value-level verification |
 | 外置 task state + 角色权限隔离的审计循环 | [[Papers/2608-LongHorizonHarness]] | manager 持 state 但不接触环境，executor 每轮 fresh context 且是唯一可改环境的角色，read-only auditor 独立取证判完成 | 无 role-level ablation；增益范围与"进展可否表示为可核验环境状态"耦合 |
+| 单模型共享上下文快慢协同 | [[Papers/2612-MiniSkydive]] | 同一 VLM 通过推理参数切换无 CoT 流式执行（System 1）与低开销执行后反思（System 2），解耦后台流式音视频感知与逐行执行 | 依赖底座原生 grounding 与 KV prefix-cache 吞吐；VAD+ASR 管线丢失非语音声学信号 |
 
 [[Papers/2607-StateAct]] 提供了这类架构目前最干净的同 backbone 证据：固定 Claude Opus 4.8，state-grounding harness 相对 reference CUA harness 在 OSWorld 2.0（108 tasks，self-hosted VM，binary success + mean partial 口径）从 20.6%/54.8% 提升到 26.9%/61.6%，平均单任务成本约从 \$72 降到 \$7.8。其 ablation 把收益定位在组合而非单一组件：移除 act-on-state 降幅最大（mean partial 61.6%→51.3%），而 bash-only 配置仅 45.9%、低于 screenshot reference 的 54.8%——"给模型 shell"不构成收益来源，state access、delegation 与 verification 必须共存。收益还有明确的 horizon 边界：short-horizon OSWorld-Verified 上 StateAct 与 reference 几乎持平（78.4% vs 77.3%）。解释这组数字时须注意，比较双方虽同 backbone，但 observation/action interface 不同——StateAct 能直接访问 files/backend/DOM——因此 +6.3pp 应归因于 harness/system design，不能读作 GUI grounding policy 本身变强。
 
 [[Papers/2608-LongHorizonHarness]] 沿同一条路线把分工推到更极端，并给出与 StateAct 形状互补的证据。其 Manage–Execute–Audit 循环把三种权限拆开：manager 持有 task state 却无法观察或修改环境，executor 是唯一能改环境的角色且每轮从 fresh context 起步、原始轨迹用完即弃，auditor 只读并从排除 executor 轨迹的 context 独立取证判定完成；harness 全程监控 workspace，检出的任何 mutation 记为 integrity violation 并使该报告失去支撑 completed 记录的资格。跨轮持久化的只有 task state 与 audit report，executor 的完成声明本身不进 state。作者自跑的同 backbone 对照（Qwen 3.7-Plus，baseline 与实验组同用 Claude Code 作 executor backend）给出 WeaveBench PassRate 51.8→80.7、Terminal-Bench 2.1 69.7%→77.2%；OSWorld 2.0 的 binary 2.8→8.3 则**不是 tool-matched**——baseline 是官方 GUI-only 结果，实验组用作者自建的 hybrid GUI+CLI 工具池，MEA 与 CLI 通道各贡献多少无从分离，且 8.3% 的绝对水平仍很低。成本分解是这类架构目前最直接的一份记账：manager 只占 2.8% / 2.0% / 8.1% 的 token，auditor 占 19.4% / 24.8% / 38.1%——显式 state 维护近乎免费，独立核验才是主要新增开销；总量也不是固定倍率，WeaveBench 2.3×，而 Terminal-Bench 反而少用 24% token 且成功率更高。
 
 两条边界决定了这组数字能支撑什么。其一，全文含附录无任何 role-level ablation，外置 task state、fresh-context executor 与 read-only auditor 三者的净贡献不可分离；尤其"只做每轮 context 重置与结构化交接、不加 auditor"这一便宜的对照缺席，使"独立核验是关键"缺少直接证据——[[Papers/2607-StateAct]] 的 ablation 恰恰把最大单项贡献定位在 act-on-state 而非 finish gate，同类拆解有可能削弱本文的主张。其二，作者在附录中自行把增益范围限定在"progress 能被表示为可核验环境状态"的任务上：OSWorld 按 capability tag 的最大增益出现在 streaming interaction（baseline 0.000→0.500，n=6），而 Terminal-Bench 的 mteb、data-science、video-processing 出现回退，并写明 "a misinterpreted contract can still lead to a confidently verified wrong answer"。因此这条证据支持的是"把已达成的进展锁住"，不支持"提升判断什么才算达成"的能力；尚未见独立验证。
+
+面向实时非阻塞桌面协作时，把对话前端与重推理后端拆成两个异步模型会割裂共享视觉历史。[[Papers/2612-MiniSkydive]] 给出无需额外训练的单模型替代方案：后台以 VAD + 流式 ASR 和像素差分帧轮询持续感知，前台在同一个 VLM（默认 DeepSeek-V4.1-Flash）与共享滚动上下文上通过推理参数切换快慢模式——System 1 关闭 CoT（`thinking="disabled"`）流式输出 1–4 步动作并支持语音打断取消，System 2 在动作突发结束或界面停滞后以低开销反思（`effort="low"`）核验执行后屏幕并更新计划（act-first, post-action CoT）。在 OSWorld-Verified（360 任务，1920×1080，30 步上限，self-hosted VM，programmatic verifier）上，MiniSkydive 取得 47.5% Avg / 47.2% SR（平均 16.8 步），与同 backbone 的 turn-based Baseline CUA（47.2% Avg / 20.6 步）持平而步数减少 18.4%，并在 20 任务效率子集上将中位首动作延迟压缩 3.4×（806 ms vs 2,702 ms，总耗时 109.2 s vs 142.7 s）；在实时流式交互基准 OmniInteract（250 视频）上取得 0.4940 Global IA-QTF1 与 865 ms 延迟（流式文本直接对齐官方转写，未计外部神经 TTS 约 100–150 ms 首块延迟）。消融实验定位了各组件的贡献：移除 System 2 使 OSWorld-Verified 下跌 25.8 个百分点（47.5%→21.7%），移除 System 1 使延迟翻倍（1,096→2,541 ms）且 Skydive-Arena 降 58.3 分，移除 Shared Context（模拟前后端异步文本交接）使 Skydive-Arena 暴跌 185.3 分（453.0→267.7）。边界同样明确：纯转写管线丢失音高与节拍信息，导致音视协同子集大幅落后闭源基线；"先动后查"在需要前置推导的表格公式任务上弱于先思考基线（Calc 29.8% vs 44.7%），且缺少形式化的不可逆操作风险门控；方法虽 training-free，但实际桌面可用性高度依赖底座（开源 35B VLM 在 Skydive-Arena 仅 34.0 分），尚未见独立复现。
 
 Hybrid 系统的决定性问题是 capability ownership：grounding、state、permission 与 verification 分别由谁拥有，失败后由谁修改。若 ownership 不显式，系统虽然模块更多，却仍无法回答某一步为何执行、依据是否过期以及哪个组件应承担恢复责任。
 
@@ -1001,7 +1012,7 @@ Mem-W 则将 working 与 experiential memory 经共享 Q-Former 压成 soft toke
 
 #### 6.9.3 Context 管理与状态元数据
 
-[[Papers/2605-MementoGUI]] 代表多模态 memory controller；[[Papers/2606-MemGUI]] 则把 context management 建模为 policy action，并维护 folded action history、folded UI state 与 recent step record。后者本文仅依据摘要收录，只作为新问题 formulation 纳入，不采用其性能主张。
+[[Papers/2605-MementoGUI]] 代表多模态 memory controller；[[Papers/2606-MemGUI]] 则把 context management 建模为 policy action，并维护 folded action history、folded UI state 与 recent step record。后者本文仅依据摘要收录，只作为新问题 formulation 纳入，不采用其性能主张。非训练路线已有两种可落地的工程形态：[[Papers/2612-MiniSkydive]] 维护固定轮次窗口（默认 16 turns）的滚动上下文，过滤 73.1% 静音轮询 tick 并在超预算时按规则剥离旧轮次原始图像载荷、仅留时间戳文本日志，同时把全量原始记录持久化到外部磁盘供 System 2 按区间 `recall_history` 或运动静止自动采样关键帧召回（移除该机制使 Skydive-Arena 降 172.2 分、OmniInteract NCCS 从 0.5309 跌至 0.0205）；[[Papers/2612-Freehand]] 则把活跃对话以模型原生 API schema 序列化为可编辑文件 `transcript.json` 并附每轮资源状态栏，让模型直接通过 `bash` 裁剪冗长输出或按需插入/删除裁剪后的截图（OSWorld 2.1 上 77.8%–91.7% 任务触发自编辑），其消融显示换回 90% 阈值自动压缩后 ALE 与 TB4 准确率基本持平而成本上升 18% 与 5%，且频繁改写历史会打断 prefix cache。
 
 可靠 state tracking 至少需要记录 value、source、timestamp/freshness、confidence、last validating observation、supersession 和 downstream actions。仅保存摘要而丢弃这些元数据，会把 memory 从辅助信息变成不可追责的隐藏状态。
 
@@ -1176,6 +1187,8 @@ EvoCUA 在成功与失败轨迹的首个分叉点构造两类 step-level offline
 
 GUI 侧近期实例：[[Papers/2505-MobileIPL]] 用迭代式 preference learning 改进 mobile agent 的 thinking process，把偏好优化从单轮 response 扩展到多步 reasoning trace（暂未检索到独立验证）。
 
+GPL 固定任务指令和动作历史，替换当前截图的一个元素，或把相邻时刻的状态描述配到当前画面，借此构造离线偏好对。它用两个指标检查策略学到了什么。在 CUASense 上，Qwen3.5-9B 的屏幕敏感度从 54.7 升至 63.0，说明改图后动作更容易随之改变；该指标允许动作改变后仍然出错。在 OSWorld-Verified 的 361 个 Ubuntu 虚拟机任务上，同一底座、同一 harness、50 步上限、官方逐任务 evaluator 的三次运行中，任务成功率从平均 37.6% 升至 46.6%。这项端到端对照给出了成功率收益，尚不能把它逐回合归因到识别了哪一次屏幕变化。[[Papers/2612-GroundedPolicyLearning#Evidence Ledger|GPL C1–C6]]
+
 ### 7.6 Reward and Process Models
 
 长程 GUI task 的核心矛盾是 outcome reward 可信但稀疏，process reward 密集却容易受到 judge bias、partial observability 与 reward hacking 污染。现有路线可按对 outcome-only reward 的改造深度形成一条因果链。
@@ -1314,6 +1327,7 @@ skill 的来源轴上还有第三种供给：由领域专家现场演示目标�
 | [[Papers/2609-RSIAgent]] | retrieved memory | 目标任务条件化的 curriculum 出题 → 隔离 context 的 LLM verifier 判 PASS/FAIL/UNVERIFIED → 由产生经验的 actor 蒸馏并对账后写入无 schema 的 markdown 记忆，training-free | OSWorld 2.0 offline 82 任务 partial 71.97→78.98、binary 37.80→42.68；ALE Near-term partial 83.75→84.82 | 记忆按目标任务从空建起、评测前冻结，摊销为 per-task 而非 per-environment；主表由真实 RSI 结果与保留基线拼接（OSWorld 41/82、ALE 19/67），且只给基线未满分的任务分配探索；无 equal-compute 对照；verifier 准确率未量化 |
 | [[Papers/2610-GUIHARVEST]] | workflow / harness | 每个 Search 任务重复执行 3 次，对齐成功与失败 run 的逐步截图定位分叉步，跨任务聚类为 behavior mode；补丁须先写可证伪的行为预测，再过 score hard gate 与 LLM 判定的 behavior soft gate | OSWorld-Verified sealed Test 六个冻结 backbone +1.49~+10.16（Qwen3-VL-32B Full 38.61→50.94）；冻结 harness 迁到 WAA 50 步，GPT-5 50.88→64.75 | optimizer 只跑一次、无重跑方差；推理成本对比不含四角色 Claude Sonnet 5 的优化开销；Task Card 向 optimizer 暴露 feasibility 标注与公开 hint；behavior soft gate 准确率未单独评估 |
 | [[Papers/2609-EvoSkillGUI]] | executable skill | 执行中即时改包 + 同 backbone 信息隔离 critic 诊断失败 → executor 按诊断改 plan / 备用定位 / 恢复规则文件，每题最多 3 次执行，training-free | MobileWorld GUI-only Qwen3.6-Plus 53.3→69.5（四模型 +7.6~+16.2）；OSWorld-Verified 两个 8B 模型 +8.1 / +10.5；同 token 预算 pass@3 为 62.8 | 除 pass@3 一项外主表为多次执行对单次执行；停止信号来自 critic 自评（审计正确率 80.4%）；消融单模型单次运行 |
+| [[Papers/2611-ScienceCUA]] | workflow skill + reference library | 文档构建初始库；用失败历史引导探索，回查文档补知识，只在重置环境、无历史的 fresh session 中验证单条改动 | ScienceBoard-Verified 自托管科学软件环境、任务 evaluator 判定；同 backbone 初始库→演化库：Grok-4.6 44.70→54.59%，GPT-5.5 57.16→65.81% | 同软件、同操作族的不同目标与参数；对 SkillCAT 仅 +1.57 / +2.07 pp，单次运行、无方差，演化预算是否对齐未说明 |
 
 被 ICML 2026 接收的 SE-GA 值得单独一读，因为它把"GUI agent 自演化"这个词当前的实际所指摊开了：闭环是三轮离线重训，每轮用上一轮采到的轨迹重新更新 LoRA adapter，主干冻结。论文在引言里提出 test-time memory 可作为推理期 buffer、"无需即时重训"地在线演化，但全文没有任何实验把这一部署期效应与训练轮次分离；三轮曲线 28.6→34.5→39.0 与"用更多自采数据多训两轮"在观测上等价。它的动机陈述同样只是引用而非测量——全文未测过策略漂移或适应速度，因此可以作为方法样本，但不能作为"静态策略在动态环境中失效"的证据。其记忆消融也复现了本节的记账问题：为容纳三层记忆，prompt 上限专门开到 6144 token，而去掉记忆的对照同时拿掉了内容与这部分预算，12.4 个百分点里有多少来自记忆内容无法判断。引用其消融时须写"去掉 Stage II 自演化训练"而非"去掉 MASE"——主文标注为后者的那一行与附录中只移除 Stage II 的变体逐格相同。
 
@@ -1333,7 +1347,9 @@ skill 的来源轴上还有第三种供给：由领域专家现场演示目标�
 
 但它的闸门是自评。循环在任务"成功"时停止，而成功由这个 critic 判断；人工审计 143 条 critic 判断的正确率为 80.4%，至少 4 例把失败判为成功并提前终止。论文没有说明最终成功率计的是 critic 终止时那次执行还是最后一次执行，也没有说明迭代之间是否调用官方 evaluator；附录一个案例写入失败文件的内容含有该题的 ground truth 值，与 critic 不见 ground truth 的约束不一致，来源未作解释。若评测信号进入了循环，同预算胜过 pass@3 的结论就要按"带 oracle 反馈的重试"重新理解。其余边界：消融与预算对照都只在 Qwen3.6-Plus、单次运行上做，约 105 题中一题约合 0.95 点；OSWorld 上 GUI-Owl-1.5-8B 的 +8.1 中 VLC 一个 domain 由 43.8 升到 86.5，同时 OS 与 Qwen3-VL-8B 的 Thunderbird 出现下降；正文称三轮达到 69.5%，而轮次曲线上第 3 轮为 68.6%、第 5 轮才到 69.5%。原文一致性已核查，尚未见独立验证。
 
-这条线当前最硬的缺口是记账口径，而非方法多样性。上表十一项工作中只有 EvoSkill-GUI 报告了演化闭环自身的 token 开销并与同预算 pass@3 对照，而且只覆盖 MobileWorld 上一个模型，其停止信号还是自评；其余十项既无 budget-matched 对照，也不报告探索、校验与检索开销；唯一施加了 token-matched 约束的工作在 WebArena 上让三种自积累方法全面失守 [[Papers/2606-SkillMemoryBudget]]，而该结论尚未在 desktop/mobile GUI 上被复制。更值得警惕的是增益的成分：在非 GUI 但做了 artifact 级审计的设定里，唯一稳定超出噪声的大幅提升（SpreadsheetBench 三模型 +28.8~+37.7）所保留的内容是 openpyxl 用法、写回后重开校验这类环境使用规程，其中一条被选中的 skill 甚至直接写着绕开该评测沙箱导入路径报错的 workaround，且这条 workaround 本身就建立过一次 validation 新最优；相应地，其 transfer 增益在分布偏移最强的一档只剩 +2.9 [[Papers/2607-RethinkSkillEvolve]]。GUI 侧的自演化工作普遍在自建环境内闭环，因此同样需要回答被固化下来的究竟是任务能力还是这套 harness 的使用规程。上表只有 GUI-HARVEST 做过更换沙箱的检验：在 OSWorld 上演化出的 harness 冻结后只换平台 adapter 迁到 WindowsAgentArena，Qwen3-VL-32B 38.21→44.68、GPT-5 50.88→64.75。这说明演化结果至少部分超出单一沙箱的使用规程；但迁移方向是 Ubuntu 到 Windows 的同类 desktop office 任务，被演化的又正是 harness 本身，更换 harness 的复现仍然无人做过。RSIAgent 从另一侧逼近了同一问题：它没有换 harness，但把 harness 与自改进机制的贡献拆成两级报告，得到的比例（机制约为 harness 的三到四分之一）说明这个记账口径不是形式要求——只要拆开报，结论的重心就会移动。因此本节可以确认"GUI 自演化的多条路线各有正向记录"，以及在一个 mobile 设置下按失败诊断改 skill 胜过同预算的盲目重采样；但尚不能确认其中任何一条在同预算下优于把预算直接花在更长交互或更强基座上；这是 §11.4 列为待检验的首要问题。
+[[Papers/2611-ScienceCUA]] 用软件文档构建两类可检索条目：Skills 记录操作流程，References 提供命令、语法与参数约束。在 108 道演化任务上，失败历史用来引导探索，但候选改动必须在重置后的环境中单独验证，新会话不接收历史或诊断；探索、候选提交验证和合并验证的预算上限均为 3 次。合并后的库冻结，再测 168 道不同题目，因此结果衡量的是同一批软件和操作族内的复用，而不是在测试题上重试。去掉失败历史后，Grok-4.6 / GPT-5.5 的成功率分别由 54.59% / 65.81% 降至 48.20% / 60.42%，但没有独立消融候选准入验证。各演化任务从初始库出发，候选在任务结束后才统一合并；实验没有测试更新后的库能否让下一轮更新更有效。
+
+这条线当前最硬的缺口是记账口径，而非方法多样性。上表只有 EvoSkill-GUI 报告了演化闭环自身的 token 开销并与同预算 pass@3 对照，而且只覆盖 MobileWorld 上一个模型，其停止信号还是自评；其余工作未报告与基线对齐的完整演化预算；唯一施加了 token-matched 约束的工作在 WebArena 上让三种自积累方法全面失守 [[Papers/2606-SkillMemoryBudget]]，而该结论尚未在 desktop/mobile GUI 上被复制。更值得警惕的是增益的成分：在非 GUI 但做了 artifact 级审计的设定里，唯一稳定超出噪声的大幅提升（SpreadsheetBench 三模型 +28.8~+37.7）所保留的内容是 openpyxl 用法、写回后重开校验这类环境使用规程，其中一条被选中的 skill 甚至直接写着绕开该评测沙箱导入路径报错的 workaround，且这条 workaround 本身就建立过一次 validation 新最优；相应地，其 transfer 增益在分布偏移最强的一档只剩 +2.9 [[Papers/2607-RethinkSkillEvolve]]。GUI 侧的自演化工作普遍在自建环境内闭环，因此同样需要回答被固化下来的究竟是任务能力还是这套 harness 的使用规程。上表只有 GUI-HARVEST 做过更换沙箱的检验：在 OSWorld 上演化出的 harness 冻结后只换平台 adapter 迁到 WindowsAgentArena，Qwen3-VL-32B 38.21→44.68、GPT-5 50.88→64.75。这说明演化结果至少部分超出单一沙箱的使用规程；但迁移方向是 Ubuntu 到 Windows 的同类 desktop office 任务，被演化的又正是 harness 本身，更换 harness 的复现仍然无人做过。RSIAgent 从另一侧逼近了同一问题：它没有换 harness，但把 harness 与自改进机制的贡献拆成两级报告，得到的比例（机制约为 harness 的三到四分之一）说明这个记账口径不是形式要求——只要拆开报，结论的重心就会移动。因此本节可以确认"GUI 自演化的多条路线各有正向记录"，以及在一个 mobile 设置下按失败诊断改 skill 胜过同预算的盲目重采样；但尚不能确认其中任何一条在同预算下优于把预算直接花在更长交互或更强基座上；这是 §11.4 列为待检验的首要问题。
 
 ### 7.12 Continual Learning
 
@@ -1379,6 +1395,8 @@ BacktrackAgent 在每步动作后检查 outcome page，由 rule verifier 与 lea
 
 当前证据支持的是受控环境中的局部 backtracking、主动取证、分层 fallback、单步 lookahead 排序与按预期落空步定位的跨尝试反思，而不是任意深度的通用 GUI tree search。未知问题包括：如何在发送、删除、支付等不可逆动作后安全回滚，以及如何把搜索预算分配给真正存在分支价值的 decision point。
 
+ADM 让离线教师先看候选动作执行后的短程轨迹，部署时让学生只凭当前观察与历史给候选排序。固定 SFT-4B actor、本地浏览器和每题 30 步上限，WebVoyager、Online-Mind2Web、DeepShop 的任务成功率取三基准等权均值（WebVoyager 和 DeepShop 由 GPT-4o 判分，Online-Mind2Web 由 GPT-5.6 Terra 判分）：五候选投票为 40.5%，同样五个候选交给 ADM-4B 为 45.7%。选择器比投票有效，还不能说明收益都来自教师前瞻。在标签格式和输出预算配平的消融中，允许教师看后续轨迹对 4M 决策头带来 7.3 个百分点，对 4B 解码器的估计为 0.0 个百分点（95% 配对区间 −1.9 至 2.0）。每个训练条件只使用一个种子。[[Papers/2612-ActionDecisionModels#Evidence Ledger|ADM C1–C3]]
+
 ### 7.15 Open Problems
 
 Learning and Optimization 的主要未解问题不是缺少更多 optimizer，而是无法可靠区分 skill deficit、credit failure、validator error、environment fault 与 stale context。相同的 0 reward 可能对应完全不同的干预，错误归因会把数据、reward 或系统故障直接写入 policy。
@@ -1419,12 +1437,17 @@ GUI grounding benchmark 已从静态点选扩展到高分辨率专业软件、�
 | AutoGUI-v2 [[Papers/2604-AutoGUIv2]] | region function、element function 与 interaction-outcome prediction | VLM-human 标注的 offline functional evaluation | 预测界面变化不等于在真实环境中实现变化 |
 | GUI-HalluBench [[Papers/2606-ExposingAndEvaluating]] | 相似元素误选与目标不存在时的坐标编造 | Localization Accuracy、Rejection Rate | 属于 grounding reliability probe；尚不能推出端到端安全性 |
 | State-Belief Conflict Probes [[Papers/2607-GUIStateBelief]] | pixels 与 DOM / accessibility structure 冲突时的 belief provenance | 单通道成对干预与 PFG | 诊断 fusion failure，不是通用 task-success metric |
+| ScreenSpot-Efficiency (SS-E) [[Papers/2611-TimeToGround]] | 9,160 真实录屏任务（6 平台、5 语言）：56.2% routine + 43.8% time-sensitive 有效时间窗口 | 空间几何 + 有效时间窗口 + 11 人专家计时驱动的 H-GATE 指标 | 单帧开环回放无历史；分布偏 Windows（82.14%）、单一 QHD 类别（78.36%），移动端仅 6.42% |
 
 一个已 source-verified 的单工作结果说明 setting 为什么必须完整绑定：GUI-AIMA-3B 在 ScreenSpot-Pro 的 offline 标注口径下，经 training-free zoom-in 得到 61.5，而不使用 zoom-in 时为 53.8；这里没有 execution step budget，比较只适用于同一 3B 方法的 grounding 设置 [[Papers/2511-GuiAima]]。该结果支持 search-space reduction 对高分辨率定位有帮助，但不能写成所有 grounding model 的领域共识。[[Papers/2608-GUILens]] 在同一 benchmark 上补了第二个、覆盖更广的数据点：三个通用 VLM backbone 上移除 coarse-to-fine cropping 分别掉 10.4 / 41.3 / 15.6 分（300 例分层子集）。两篇工作方向一致，但都不构成"search-space reduction 有效"的等算力证明——GUI-AIMA 的 zoom 与 GUI-Lens 的多轮裁剪都在推理期额外消耗模型调用，而两文均未给出等调用数或等 token 预算的对照。因此本表的读法不变：ScreenSpot-Pro 隔离的是定位能力，其上的增益必须连同推理预算一并报告，否则跨方法不可比。
 
 同名 benchmark 也不蕴含同一协议。[[Papers/2606-TowardsGUIAgents]] 的判正条件是预测框中心点落入 ground-truth 框**且** action type 匹配，只取 ScreenSpot 的 Web-Text 与 Web-Icon 两个子集、不含 mobile/desktop 切片与 ScreenSpot-V2/Pro，并把本为交互式执行环境的 VisualWebArena 当作单步 grounding 数据集使用；其 Mind2Web 也只写 test split、未指明是 cross-task / cross-website / cross-domain 中的哪一个。三处改动各自都有理由，叠加后其 SSR 与本表其他行、以及与该文之外的同名数字都不构成同口径比较——尤其 VisualWebArena 的单步 SSR 与文献中的 VWA task success rate 不是同一量纲。因此在推理预算之外，本节还需要第二条读法：搬运 grounding 分数前必须核对判正规则、子集范围与任务是否被改造过形态，三者任一不同即不可横向排序。
 
 判正规则还会改变排序本身。[[Papers/2610-RightClickWrongBox]] 把"点在标注框内"换成"这一下点击是否产生与标注目标相同的界面结果"：Gitea 与 Oscar 上分别有 17.7% 与 31.2% 的真实目标与其标注框判定不一致，主因是同一动作暴露在多个元素上（重复链接、checkbox 的 label 等）；ScreenSpot-v2 盲审中 web 截图单元有 14.4% 属于框外但结果正确，修正量 0.2–1.8 点，而 29 篇 grounding 论文报告的同尺寸 head-to-head 差距中位数为 1.15 点，且无一报告 run-to-run 方差。等价点击计入 GRPO reward 在 3 个 seed、4 个测试集上与框 reward 的差距都在 0.25 点以内，因此这一修正应放在评测端而非训练端（§10.3）。
+
+ClickWise 给 grounding 加上一个前置条件：控件此刻能否接受操作？作者在 Ubuntu 和 Android 的 97 个应用中以实际点击核对阻挡与禁用状态，再用静态截图测试模型。七个 GUI 专项模型在可操作控件上的平均坐标命中率达 90.6%，对被弹窗挡住的控件和禁用控件，拒绝点击的比例却只有 0.3% 和 0.1%。同一模型用第二次调用复核自己的点击，能减少误点，也会放弃一部分原本正确的点击。恢复测试只要求在原截图中指出补救控件；关掉弹窗后能否继续完成原任务，还需要交互环境来判分。[[Papers/2612-ClickWise#Evidence Ledger|ClickWise C1–C5]]
+
+[[Papers/2611-TimeToGround]] 把推理时延与动态有效窗口直接并入 grounding 评测，对前文"zoom-in 与 extended reasoning 未对齐推理预算"的疑虑给出了系统反证。该工作构建了包含 9,160 个真实录屏任务的 ScreenSpot-Efficiency（SS-E，含 5,149 个 routine 与 4,011 个 time-sensitive 任务），为 SS-E 及 ScreenSpot-v2/Pro、OSWorld-G、VisualWebBench 全量标注 11 名人类专家的平均完成时间，并定义样本级联合指标 H-GATE（33.33 为效用中性基线，66.67 为全对且与专家等速基线）。在 H200、vLLM 单并发 5 次均值设定下，Table 2 最高模型 Qwen3.5-397B-A17B（8 卡部署）在 SS-E 上仅达 42.2% Acc（50.8% 空间准确率 Acc-S）、1.45 s 与 43.0 H-GATE，远低于人类专家的 99.0% Acc / 2.35 s / 66.2 H-GATE；全部配置从 Acc-S 到时间有效 Acc 均下跌 5.5–14.3 个百分点。三组 thinking 开关对照中，开启 extended reasoning 使 H-GATE 全部下降 7.7–25.0 分（Qwen3.5-9B 的 Acc-S 从 28.6% 升至 34.5%，但耗时由 0.74 s 暴涨至 53.90 s，Acc 反降至 20.2%、H-GATE 36.4→11.4）；九组 local zooming 对照中，zoom-in 将 Acc 提高 2.65–9.75 个百分点，却使每组 H-GATE 下降 1.23–5.52 分。在 80 个延迟目标（send-after-upload，全模型 Acc-S=100%）任务上，允许显式输出 `wait` 让 UI-Venus-2-9B 从 0.0% Acc / 30.2 H-GATE 升至 48.8% / 46.3（3.5 s），高于靠推理拖延时间的 Qwen3.5-9B-T（43.8% / 39.9 / 12.7 s）。解释边界须同引：SS-E 为单帧开环回放、不含多步历史，数据高度偏斜于 Windows（82.14%）与单一 QHD 分辨率（78.36%）；Qwen3.5-397B-A17B 在 8 张 H200 上部署而其余平台均为单卡，跨模型对比属于部署级比较而非纯 MoE 架构隔离；且 H-GATE 在极快猜错时趋近 33.33，低分区须结合 Acc 判读。
 
 ### 8.2 Offline Action/Trajectory
 
@@ -1443,6 +1466,8 @@ source-verified 对照进一步显示 benchmark horizon 会改变方法结论。
 
 ### 8.3 Web Agent
 
+EgoUseBench 固定可交互网页和程序化终态判据，改变用户目标的传达方式。相同六个模型在 200 道配对任务上各运行一次，上限 20 个决策步。显式指令、预录第一人称视频、操作中收到视频更新三种条件的平均成功率为 86.1%、64.2%、63.4%。后两组总分接近，判断模型何时需要撤销已做选择，还要看信息出现时机的配对实验。[[Papers/2611-EgoUseBench#Evidence Ledger|EgoUseBench C1–C5]]
+
 Web benchmark 的演进由 static trajectory 推向 self-hosted functional state，再推向 live website。三类设置分别控制诊断成本、可复现性与生态真实性；它们互补，而不是按时间顺序相互替代。
 
 下表按环境状态与 verifier 组织 web benchmark，而非按 leaderboard 分数排序。
@@ -1456,6 +1481,7 @@ Web benchmark 的演进由 static trajectory 推向 self-hosted functional state
 | Online-Mind2Web [[Papers/2504-OnlineMind2Web]] | live public websites | trajectory evidence + WebJudge | static/cached 成绩能否迁移到当前网站 |
 | Odysseys [[Papers/2604-Odysseys]] | live long-horizon web | task rubric + execution audit | 长程状态维护、恢复与效率 |
 | WebArena-Verified | verified task/verifier release | versioned state checks | 原始任务与 checker 修订后结论是否保持；代表使用见 [[Papers/2606-SkillNb]] |
+| WebsiteBench [[Papers/2612-WebsiteBench]] | 70 个本地自包含全栈参考网站，16 小时预算，受限 Browser Use CLI 屏蔽 JS/CSS/HTML/API/源码 | 46,916 条隐藏测试：T1 HTTP Request / T2 Browser（Playwright + Browser Use 双通过，24.6% 含基线归一化 SSIM≥0.99）/ T3 System | 主评测每站单次运行；GPT-6.1 Sol 用 Codex CLI 而其余 7 模型用 Claude Code 存在 harness 混杂；本地 stub 替代真实外部服务 |
 
 原版 WebArena 上的 [[Papers/2410-AgentOccam]] 与 WebArena-Verified 上的 [[Papers/2606-SkillNb]] 不能仅凭同名 benchmark family 横向排序；release、checker、backbone、step cap 与 scaffold 都必须同时对齐。[[Papers/2504-OnlineMind2Web]] 提供了 static-to-live 失效的单工作证据，足以否定"静态高分自动代表 live 能力"，但尚不足以给所有 agent 估计统一折损率。
 
@@ -1464,6 +1490,8 @@ Web benchmark 的演进由 static trajectory 推向 self-hosted functional state
 本综述未检索到同一 backbone、scaffold、step budget 与 verifier 下 static-to-live 的 source-verified paired rerun 数字，这是本节的主要开放缺口。
 
 [[Papers/2508-AmazonBench]] 是 e-commerce 域的 functionality-grounded web agent 基准，用功能性判定而非字符串匹配评测下单/检索类任务，补充本节的真实商业站点评测（本文尚未独立核验其结果）。
+
+[[Papers/2612-WebsiteBench]] 将 web 评测从“在既有站点上完成单次指令”推向“黑盒主动浏览器探索 + 全栈持久化重建”：16 名专家构建 70 个本地全栈参考网站（覆盖 9 类应用）与 46,916 条隐藏测试（两次独立 oracle 运行 100% 通过，18 份提交跨机复测 99.97% 一致），agent 在 16 小时预算下只能经受限 Browser Use 网关查看截图、元素状态与媒体资源并离线编译单进程复刻应用。8 个前沿模型的测试池总通过率仅 7.3%（Qwen3.8-Max）至 26.1%（Claude Opus 5.5），且更强模型把单页 HTTP 请求（T1）与有状态浏览器交互（T2）的差距从 24.6 个百分点拉大到 49.4 个百分点（Claude Opus 5.5 的 T1 达 71.2%、T3 达 35.7%，T2 仅 21.8%）。轨迹分析识别出两层串联瓶颈：一是主动探索对有状态工作流覆盖不足（宽松检测下 8.8%–36.5% 对只读流程 33.8%–52.9%，61.5% 的失败 Browser 测试从未走完对应流程）；二是更难逾越的探索—实现鸿沟——即便在参考网站上实际交互过有状态流程，提交实现中仍有 89.7%（6,028/6,723）失败（严格有序检测下 73/74 失败）。18 站配对消融中向 Grok 4.6 提供人类专家探索轨迹，虽将改码前有状态 URL 覆盖中位数从 40.0% 提至 77.8%、非加权均分从 2.8% 升至 9.8%（p = 0.039），但未改变个位数上限。边界在于：24.6% 的 T2 测试采用 $\tau=0.99$ 的全有或全无视觉门控且未拆出“功能通过但视觉未过”的比例，高评测成本（Claude Opus 5.5 均价 \$305.1/站）使主榜每站仅跑 1 次，人工审计与人类轨迹消融仅在 Grok 4.6 上完成。
 
 ### 8.4 Mobile Agent
 
@@ -1496,6 +1524,8 @@ Mobile benchmark 的核心张力是可验证性与真实生态：emulator/open-s
 
 ### 8.5 Desktop/Cross-App
 
+OS-Omni v1 为六种实际运行的平台各分配 48 题，另设 12 个桌面与 Android 配合的工作流。终态由可执行规则检查，单平台最多 300 步，跨设备为 300–650 步。在相同任务集上，七组等权时 Opus 5.5 和 GPT-6 Astra 分别为 68.5% 和 66.1%；按题等权时两者分别完成 200 和 201 题。跨设备组的 10/12 与 7/12 足以改变这个排名。[[Papers/2611-OSOmni#Evidence Ledger|OSOmni C1–C4]]
+
 Desktop benchmark 已从单应用 task completion 推进到 professional workflow、cross-app state 与受控错误注入。研究现状显示，桌面能力不能再由一个 OSWorld headline score 概括；任务依赖深度、应用切换、partial checkpoints 与 recovery protocol 都会改变结论。
 
 下表说明各 benchmark 对桌面闭环增加了哪一层约束。
@@ -1507,10 +1537,16 @@ Desktop benchmark 已从单应用 task completion 推进到 professional workflo
 | OpenComputer [[Papers/2605-OpenComputer]] | 多桌面应用的可验证 software world | app-specific state verifier | functional correctness 与 verifier maintenance |
 | GUI-RobustEval [[Papers/2605-GUIRobustEval]] | controlled error injection、awareness 与 recovery depth | 注错后状态与恢复判定 | 将恢复能力从普通 success rate 中解耦 |
 | OSWorkerBench [[Papers/2608-UIMate]] | 41 个 mock 企业应用上的长程办公流程，Long-Memory 与 Multi-App 两类约束可重叠 | 88 个任务用 state-based evaluator、12 个用任务特定 evaluator | 在固定 200 步预算下并报 binary success 与 progress score |
+| ROSWORLD [[Papers/2611-ROSWORLD]] | 同一 OSWorld 目标上对照注入式键鼠与仿真机械臂 | 官方 OSWorld evaluator；最多 100 次决策 | 观察与动作接口同时改变；推理时仿真暂停 |
+| Skydive-Arena [[Papers/2612-MiniSkydive]] | 5 维 13 个非阻塞实时桌面交互任务（1280×800 本地确定性世界时钟 + 预合成音轨） | 0–1,000 分制程序化评分，无 LLM judge | 样本数仅 13 题；纯浏览器渲染桌面任务，非完整 OS 虚拟机 |
 
 一个 source-verified setting 展示了 step budget 的实际影响：[[Papers/2510-MGA]] 在 OSWorld 的 369-task、134 个 rule-based predicate 评测中，MGA w/ GPT-5 使用 GPT-5 planner、Qwen3-8B memory、Qwen2.5-VL-7B observer 与 UI-TARS grounder，overall 为 64.7；其 OS 子域为 87.5@50 steps，而同篇引用的 CoAct-1 为 75.0、最多使用 150 steps。该结果只能说明这组系统在论文给定 verifier 下的表现；不同预算使它不能被简化为"某架构无条件优于另一架构"。
 
 OSWorkerBench 把桌面评测的对象从操作系统任务移到企业办公流程：100 个任务覆盖 41 个 mock 应用与 10 个职能族，其中 67 个标 Long-Memory、49 个标 Multi-App，两类可重叠，作者据此拒绝按这两个标签做因果归因。其上的能力落差比 OSWorld 系更陡——UI-Mate-27B 为 41.00% success / 76.86% progress，其基座 Qwen3.6-27B 为 23.33 / 52.35，Kimi-K2.6 为 40.67，而 GPT-5.6-Sol 达 71.00 / 87.67。轨迹长度也进入另一量级：中位 68（Kimi-K2.6）到 71（UI-Mate-27B）个决策轮，40 条 UI-Mate 轨迹超过 100 轮。该 benchmark 建在 mock 企业后端而非真实生产的 Slack/Gmail/Salesforce 之上，任务规范、示范配对与 evaluator 的释出在论文中写为计划，因此当前只能作为提出方自评的口径读。
+
+[[Papers/2611-ROSWORLD]] 保持官方 evaluator，把执行器从注入式键鼠换成仿真机械臂。五个模型、40 个配对目标、最多 100 次决策：原生键鼠完成 185/200，单臂探杆 49/200，双臂 47/200。分母收成这 185 个原生成功的配对后，单臂保留 48 个，双臂保留 47 个。模型之间的方向也不一致：Astra 单臂 23/40、双臂 28/40，Opus 单臂 11/40、双臂 3/40。304 个失败的物理 episode 里，239 个耗尽决策预算，其余失败包含触点偏差和焦点错误。数字端任务能力因此不会自动穿过物理执行。这组对照同时改变了观察通道和动作接口，推理期间物理仿真暂停，也不能单独归因于臂的自由度数；真实键鼠、真实机器人和连续时延还没有测量。原文一致性已核查，尚未见独立验证。
+
+针对冻结时钟的离线桌面评测与实时人机协作之间的缺口，Skydive-Arena（[[Papers/2612-MiniSkydive]]）在 1280×800 确定性非阻塞浏览器环境中评测动态视觉、音视协同、实时协作、长程记忆与综合挑战共 13 个任务。英语轨上，开源领先的 MiniSkydive 得 453.0/1,000（全部 5 维开源第一，超 Open-Skydive 226.2 分与 turn-based Baseline CUA 110.2 分），仍落后闭源 Skydive（814.7）361.7 分，差距集中在依赖非语音声学线索的音视协同维度（158.3 vs 787.3）。
 
 ### 8.6 Hybrid GUI/API/MCP
 
@@ -1543,8 +1579,9 @@ Long-horizon 的难度不等于 step 数增加。真正的专业任务把业务�
 | WindowsWorld [[Papers/2604-WindowsWorld]] | professional persona 与跨应用 workflow | intermediate + final checks | 模拟环境与应用分布有偏 |
 | Claw-Eval-Live [[Papers/2604-ClawEvalLive]] | 随 workflow demand 更新的任务信号 | trace、audit log、service state 与 workspace artifact | snapshot 可复现，信号源代表性仍需验证 |
 | CHI-Bench [[Papers/2605-CHIBench]] | policy density、multi-role handoff 与多方交互 | deterministic state + rubric | 单一高风险专业域，不能外推所有职业 |
+| ScienceBoard-Verified [[Papers/2611-ScienceCUA]] | 六种科学软件的专业操作；部分任务需从其他应用取材 | 自托管环境中按各题 evaluator 判定；审计原版 169 题，修订 37 题、删除 1 题 | 168 道测试题与 108 道演化题分离，但覆盖相同软件和操作族；新版分数不可与原版直接比较 |
 
-因此专业能力至少要同时报告 strict completion、partial checkpoint、dependency depth、cross-app/channel switches、run consistency、side effects、cost 与 human time。Step cap 提高只说明给了更多尝试机会；若 verifier、scaffold 或环境同时变化，就不能把增益归因于长程 reasoning。
+因此专业能力至少要同时报告 strict completion、partial checkpoint、dependency depth、cross-app/channel switches、run consistency、side effects、cost 与 human time。Step cap 提高只说明给了更多尝试机会；若 verifier、scaffold 或环境同时变化，就不能把增益归因于长程 reasoning。此外，给足预算并不自动转化为持续执行：在 [[Papers/2612-WebsiteBench]] 的 16 小时全栈重建预算下，8 个前沿模型的中位运行时长仅 0.99–10.36 小时、68.1%–100.0% 主动早停（6 个模型中位低于 5 小时）；从 GPT-6.1 Sol（\$35.8 / 136.5M tokens）到 Claude Opus 5.5（\$305.1 / 1,095.6M tokens），8.0× token 与 8.5× 费用仅换来 +5.9 pp 总分（20.2%→26.1%），而在单站案例中加装 `/goal` 与退出钩子才把 Grok 4.6 的运行时间从 1.0 h 拉到 10.9 h、得分从 0% 提到 31.2%（单站单模型案例，跨模型泛化未测）。
 
 ### 8.8 Personalization
 
@@ -1597,6 +1634,8 @@ Safety benchmark 应至少分开报告 attack success、executed violation、ben
 
 ### 8.10 Efficiency and Cost
 
+NightWatch 只改截图交给策略的时机。在 OSWorld-Verified 的自托管桌面环境，作者固定 MiMo-V2.6-Flash、动作接口、程序化终态评测与 100 步上限，对 100 个任务做配对。非推理时间由 197.4 秒降到 132.7 秒，成功率分别为 66.3% 与 68.0%，pass@3 均为 82.0%。因此等待策略的收益首先体现为完成一次交互所花的时间。[[Papers/2611-NightWatch#Evidence Ledger|NightWatch C1–C2]]
+
 效率评测至少包含三层：agent inference/deployment cost、benchmark evaluation cost、以及训练或长期上下文的计算成本。accuracy-only 排名会奖励 retry、更长 reasoning 和更重 scaffold，却无法回答这些调用是否带来经济上或科学上有意义的改进。
 
 #### 8.10.1 成本对象与解释框架
@@ -1627,11 +1666,13 @@ agent-side 也需要同样严格的 setting card。A11y-Compressor 在 OSWorld �
 
 最低报告集应包含美元/任务、input/output token、wall-clock、agent steps/tool calls、retry、hardware、peak memory、verifier cost 与价格时间戳；结果应画在 cost–accuracy Pareto frontier 上，而不是只报最贵配置。
 
-[[Papers/2506-OSWorldHuman]] 以 human 完成效率为基线评测 computer-use agent 的步数/时间效率，把成本-效率维度从 token 计价推进到 human-normalized efficiency（本文尚未独立核验其结果）。
+[[Papers/2506-OSWorldHuman]] 以 human 完成效率为基线评测 computer-use agent 的步数/时间效率，把成本-效率维度从 token 计价推进到 human-normalized efficiency（本文尚未独立核验其结果）。在 grounding 组件层，[[Papers/2611-TimeToGround]] 将这一思路落为可计算的样本级指标 H-GATE（11 名专家全量计时覆盖 SS-E 与 4 个主流 grounding benchmark），在 200 个随机样本的成对人类偏好实验中与评审多数票一致率达 84.00%（高于平均延迟 77.00% 与 Acc 60.75%），并在 24 组与 `Acc@Human` 分歧对中获 92.5% 支持。同一跨硬件评测（7 种 GPU）显示准确率最优与效率最优可发生分离：A100 上 UI-Venus-1.5-30B-A3B 领跑 Acc（32.2%）而 8B 领跑 H-GATE（35.4）；同一 8B 模型在 RTX 3090 / 4090 / 5090 上保持 37.6%–37.7% Acc-S，延迟由 6.44 s 降至 1.99 s 与 1.37 s，H-GATE 由 21.2 升至 32.9 与 36.0，说明效率排名必须绑定具体推理硬件。
 
 这套报告集把 latency 当作成本项，却不把它当作**约束**。[[Papers/2607-AAPT]] 给出这一缺口的可测形式：当环境本身设定动作窗口时，成功判据是"正确且及时"，而现有 CUA benchmark 无一提供隔离该判据所需的毫秒级 deadline 控制。它实测 reactive 完整往返的 p50 为 567 ms（部分 block 730 ms），并把这一分位对齐到 19 个有官方文档的真实响应窗口（BIOS fast-boot 按键约 0–200 ms、Android double-tap 300 ms、Windows double-click 500 ms、Android Toast 2–3.5 s、GRUB 5 s、TOTP 30 s），论证亚秒级窗口在部署系统中确实存在；但它没有量化这类失败在现有 agent 失败构成中的占比，其外部 benchmark 上可预枚举的 deadline 任务也只占 9/39。因此本节采纳的是报告项而非优先级判断：效率报告应补上 decision-time latency 的分位（而非只报总 wall-clock），并标明任务是否存在环境侧 deadline。同一工作也提醒 latency 优化常常是把算力搬走而非消除——其 completion token 为 reactive 的 3.2×（342.8 vs 105.8），单 trial 墙钟 3.32 s vs 1.65 s，因此 latency 与 token 成本必须分列而不能互相代表。
 
 ### 8.11 Evaluation Metrics
+
+GUITAR-Bench 在 20 个可交互 Web 应用中分别记录功能异常的触发位置是否出现在屏幕上（Reach），以及 Agent 是否正确报告异常（Recall）。每个应用上限 300 个截图／像素动作。保持 Opus 5.5 不变时，两个 harness 的 Reach 为 94.7% 和 83.2%，Recall 为 72.6% 和 42.1%。达到触发位置后，两组的识别率仍有明显差距。报告由语言模型匹配，作者另对 60 个分层样本做了人工复核。[[Papers/2611-GUITARBench#Evidence Ledger|GUITARBench C1–C4]]
 
 CUA 评测需要同时报告能力层级与 evidence setting。一个 task-success 数字混合了 perception、planning、execution、environment failure 与 verifier error，无法单独定位方法增益。[[Papers/2607-MisScoreCUA]] 给出这一混合的第一份量化分解：对 5 个 benchmark 的 150 条 zero-reward 轨迹逐条归因后，122 条真失败中 verification/feedback 类占 39.3%（其中"重复发出同一动作而界面毫无变化"的 feedback-blind no-op 单类 29.5%，为最大单一类别）、planning 类 35.2%、execution/grounding 类仅 13.9%。可安全引用的结论是后者远小于前两者——把研究预算默认投向 GUI grounding 与当前失败分布不匹配；但 Tier 3 与 Tier 1 之间 4.1pp 的差距不应被读成排序，因为该论文自报的诊断阶段标注一致性只有 κ=0.41（同一集合上 verdict 阶段为 0.71），差距落在该一致性所允许的噪声内（审计设置与其余边界见 §8.12）。
 
@@ -1664,6 +1705,8 @@ Reliability 一行要同时报告汇总量与配对量。[[Papers/2604-Reliabili
 每个 headline metric 必须附 setting card：environment/release、task split、step cap、retry、model checkpoint、scaffold、observation/action space、verifier version 与证据访问、live failure policy、价格时间戳和硬件。MMBench-GUI 的 EQA [[Papers/2507-MMBench-GUI- Hierarchical Multi-Platform Evaluation Framework for GUI Agents]] 是把 execution quality 与 efficiency 联合考虑的尝试，但任何 aggregate 都应保留原始分量。
 
 ### 8.12 Task Verifiers and Protocols
+
+CUA-SEE 在 OSWorld 的自托管桌面上沿同一任务谱系同时改写要求和程序化 verifier。五个模型、100 条谱系和 50 步上限保持一致，R0 用原生 verifier，R1–R4 使用 CanonicalState。即便只看演化轮，宏平均分从 R1 的 60.6 到 R4 的 47.5 仍包含任务难度与覆盖的变化。比较同一模型的两次部署时，需要冻结任务版本与验收条件。[[Papers/2611-CUASEE#Evidence Ledger|CUASEE C2–C6]]
 
 Verifier 的根本差异不在判定模型大小，而在证据访问能力。越接近 hidden functional state，判定越确定但覆盖越窄；越依赖截图和 rubric，适用范围越广但更易受 partial observability、prompt bias 与 hallucination 影响。
 
@@ -1735,7 +1778,7 @@ Verified 重发不是对旧分数的简单修补，而是新的 benchmark releas
 
 [[Papers/2608-DarwinX]] 在 exploit 这一面上提供了少见的一手审计数据。WebArena-Infinity 的 1,260 道真实任务上，一个两阶段检测器（静态去混淆 + taint 追踪 + 独立 judge 模型，覆盖率 99.0% 与 99.4%）对 base harness 的 raw 53.0% 逐条判定，查出 293 条无效轨迹：155 条越界访问 evaluation plane、97 条访问特权 host、26 条 exploit 或提权、15 条直接篡改 raw state，confirmed-invalid 率 23.5%；演化之后前三类全部消失，只剩 17 条 raw-state mutation 且集中在单个应用，该率降至 1.4%。它把"未审计的 pass@1 含有不明比例的无效成功"从推测变成一个有数量级的观察，而这类审计目前几乎无人配套发布。改善幅度本身则不能整体读作行为变好：演化后的 prompt 把 base 中"只走 UI、绝不直接写状态"的绝对禁令放宽为"经有界审计后可调用应用自有的 action/update helper 做最小改动"，合规率的一部分来自把一类非 UI 动作重新划进合法区，而划线的 rubric 由同一团队撰写，作者自述为 behavioral co-improvement 而非 causal decomposition。审计器与 rubric 均未经第三方复核，原文另有一行口径不同的 invalid successes 计数（120→17），引用时须指明用的是哪一个。
 
-WebArena 系的 exploit 与 evaluation-plane 越界因此有了一处可引用的量级，但它出自单一团队、单一 harness 家族、单一 benchmark，且审计标准与被审对象同源；gold leakage 与 original-to-verified checker 修订仍缺 primary audit 证据。本节相关论断的证据基础因此仍然偏弱。
+WebArena 系的 exploit 与 evaluation-plane 越界已有量级估计，但只覆盖单一团队、单一 harness 家族和单一 benchmark，且审计标准与被审对象同源；它不补足 gold leakage 的审计证据。Original→Verified 的版本审计则有 ScienceBoard 一例：[[Papers/2611-ScienceCUA]] 逐题核查后有 10 题因 evaluator 偏置而修订，其余修订涉及指令歧义或任务与答案错误（§8.7）。换版同时改变了评分规则和题目构成，不能把原版到新版的分差解释为模型进步。
 
 ### 8.14 Open Problems
 
@@ -2036,7 +2079,7 @@ Long-horizon 研究正从延长动作序列，转向显式建模状态依赖、�
 
 **[Validated Gap] Compositional 与 causal long horizon 的统一基准。** Graph path 或 simulator rollout 只需保证局部 edge 可达；真实长程任务还要求维护跨步骤状态、处理被后续观察覆盖的约束、识别不可逆副作用，并从异常分支恢复。当前证据支持二者存在实质差异，但尚不足以证明更长的合成路径会稳定转化为真实端到端成功。
 
-规划状态不应只是扁平 action history。它至少需要区分当前目标、已完成且可验证的 milestone、仍然有效的证据、被 supersede 的约束、未决副作用与可恢复 checkpoint；否则更长 context 只会延后错误暴露。
+规划状态不应只是扁平 action history。它至少需要区分当前目标、已完成且可验证的 milestone、仍然有效的证据、被 supersede 的约束、未决副作用与可恢复 checkpoint；否则更长 context 只会延后错误暴露。黑盒全栈重建基准 [[Papers/2612-WebsiteBench]] 量化了这一缺口在长程实现中的代价：工作流深度（2–7.5 步）与得分强负相关（非零站点 Spearman $\rho=-0.81, p=0.016$），且即便在探索阶段走过有状态流程，89.7%（6,028/6,723）的对应测试在最终提交中仍然失败，说明瓶颈不仅是探索到达状态，更是将跨页隐含状态契约持久化为一致的代码与行为逻辑。
 
 World model 的规划价值需要以直接评估器为对照。Beyond Next-Screen Prediction（[arXiv 2610.24372](https://arxiv.org/abs/2610.24372)）在 3,000 个 AndroidControl 步骤上测得：用 Code2World 预测后继画面再交给 Claude Sonnet 4.6 / Opus 4.8 评估，相对 policy Top-1 的参考动作匹配率只提高 1.7 / 2.5 点，由 proposer 自评则下降 1.4 点；把预测画面改写成 accessibility tree 文本后增益从 +2.5 缩到 +1.2。在同一候选集上训练一个不看预测、只看目标与当前界面的直接评估器 DAR，AUROC 比 policy confidence 高 0.17–0.18，再把预测画面加进输入，AUROC 的变化落在 ±0.004 以内。AndroidWorld 116 任务三 seed 上 DAR 比 Top-1 高 16.4 / 11.5 / 5.8 点、比 lookahead 高 4.3–11.5 点，且随 Top-1 从 18.1% 升到 40.8% 增益递减；MiniWob 上 Qwen3-VL-8B 的 lookahead 反过来高于 DAR（38.9 对 32.0）。Right Screen, Wrong Transition（[arXiv 2610.11942](https://arxiv.org/abs/2610.11942)）从另一侧说明 world model 的用处可能在校验而非规划：261M 参数的 latent 模型以预测嵌入与观测嵌入的残差判定一次转移是否一致，在 966 条转移上 AUC 0.987、单次 17.1 ms，与 Gemini 3.7 Flash 的配对差异不显著（p=0.07），比 Qwen3-VL-8B 省 27× FLOPs 与 64× 延迟。前者的预测为单步、McNemar 检验未做多重比较校正；后者未报告主模型的 seed 数，也不涉及任务成功。对 10.2 的含义是：任何以预测后继状态为卖点的规划方法都应报告与同监督直接评估器的差值，否则无法区分收益来自预测还是来自多出的评估调用。
 
@@ -2102,7 +2145,7 @@ Judge 的 harness 能把结果移动到与换模型同一量级。AgentHorizon�
 
 Routing 的训练化证据开始出现。OS-Helix（[arXiv 2610.22234](https://arxiv.org/abs/2610.22234)）在同 backbone、同工具的条件下对比：Qwen3.5-27B 只开放代码工具时 OSWorld-Verified 46.61→46.50，几乎不变；用约 31K 条 GUI+code 混合桌面轨迹（另混 40K 通用样本）做 SFT 后 62.75，再做 RL 到 66.44；同一 SFT 起点下标准 GSPO 把代码动作占比从 27.9% 推到 40.0% 且成功率降到 60.47，按步平衡的 GSPO 保持 26.1% 并升到 66.44。其摘要里"naive 开放代码会退化"的说法只在 Qwen3-VL-32B-Instruct 上成立（34.17→32.68），Thinking 版反而 39.08→42.88。OpenGCUA（[arXiv 2610.22200](https://arxiv.org/abs/2610.22200)）不训练模型，让八个前沿模型逐步在 GUI-as-code（PyAutoGUI）与 shell 之间自选并决定何时取截图（AXTree 与 API 路由只在真机 harness 中开放）：OSWorld-v2 的 82 个离线任务上平均分比批量 GUI 高 19.6、步数少 53.0%，比同样开放 CLI 的批量 GUI+CLI 高 4.4–9.1 分；运行次数未报告，结果为选定运行。Agent S4（[arXiv 2610.28601](https://arxiv.org/abs/2610.28601)）让冻结的 Qwen3.8-27B 从自身轨迹演化可复用的程序化接口：OSWorld-v2 二值分 5.56（固定接口）→15.74（只换 harness）→19.44（种子接口库）→21.30（演化后），摘要里的 3.8× 大部分来自 harness，演化相对种子库的贡献为 +1.86，且用于选择的 15 个验证任务包含在 108 个测试任务内。WildAWM 的任务要求三接口联用（实测平均 3.1 次切换），训练后接口切换率 18.4%→25.5%、GUI 调用占比 16.3%→1.6%，但 policy 由 OpenCode harness 驱动，收益未归因到路由决策。这组证据把上文的 Observed Tension 收紧了一截：routing 收益可以在同 backbone、同工具下归因于训练而非工具可用性，RL 不加约束会漂向代码重；同时 Agent S4 的分解（harness +10.18 对演化 +5.56）提醒，harness 贡献仍需与机制贡献分开报告。
 
-**最小决定性实验。** 在同一 policy、prompt、任务、权限和总时间/token budget 下，对照 GUI-only、CLI/API-only 与 hybrid routing。除 success 和 latency 外，报告 interface-selection error（分列调用率与调用语义正确率）、user-visible state equivalence、hidden-state access、权限违规、不可逆副作用、验证成本与恢复率；hybrid 组不得获得额外未计费调用。
+**最小决定性实验。** 在同一 policy、prompt、任务、权限和总时间/token budget 下，对照 GUI-only、CLI/API-only 与 hybrid routing。除 success 和 latency 外，报告 interface-selection error（分列调用率与调用语义正确率）、user-visible state equivalence、hidden-state access、权限违规、不可逆副作用、验证成本与恢复率；hybrid 组不得获得额外未计费调用。在具备完整 shell 沙盒的桌面环境下，还应把“专用 GUI MCP 工具封装 vs. 通用 `bash` 脚本化操作 + 按需插图”纳入同 backbone 对照，并分别在前沿模型与低阶模型上检验 [[Papers/2612-Freehand]] 报告的能力反转边界。
 
 ### 10.7 Personalization and Continual Learning
 
@@ -2241,11 +2284,11 @@ GUI Agent 的优化单元正从局部 grounding 精度转向可问责的状态�
 
 ### 11.5 Hybrid Interaction as the Deployment Paradigm
 
-跨平台统一更可能来自共享的 `observe–ground–act–verify–checkpoint` runtime contract，而不是消除平台差异的单体模型：Web、Mobile、Desktop 仍需 platform-conditioned perception、action adapter、权限与恢复策略，[[Papers/2607-UIMOPD]] 的 platform-conditioned distillation 正是在解决 mixed-SFT 会让 desktop/mobile 交互规则相互污染的问题。与此平行，单一平台内部纯 GUI 操作也正在让位给显式的 GUI + API/CLI/SDK 混合路由——这不是过渡期的权宜之计，而正在成为部署形态本身。[[Papers/2509-UITARS2]] 明确指出"纯 GUI 操作做不了软件工程、终端管理这类任务"：把 file system、terminal、MCP tool 与 screenshot+click 同构进一个 sandbox 后，BrowseComp-en 从 7.0（GUI-only）跃升到 29.6（with SDK）。[[Papers/2607-Tactile]] 把这一趋势推进到 runtime 契约层面：语义动作对象把 target、affordance、provenance 与 verification cue 一体化，Codex Success@100 从 41.1% 提到 50.0%，但依赖 AX/OCR 可用性，canvas 与 remote desktop 仍会退回视觉歧义。[[Papers/2508-ComputerRL]] 代表的 GUI+API 混合减少了重复低效的界面操作、可直接查询状态，但工具选择、权限与副作用管理相应变复杂。当前最有价值也最欠缺的空白，是同一 frozen policy、相同 prompt 与预算下，对照 screenshot-only、semantic action 与 GUI+API 混合路由，直接测真实 success、错误传播与副作用——只有这种等预算对照才能把接口收益和额外调用/结构预算的收益分开。
+跨平台统一更可能来自共享的 `observe–ground–act–verify–checkpoint` runtime contract，而不是消除平台差异的单体模型：Web、Mobile、Desktop 仍需 platform-conditioned perception、action adapter、权限与恢复策略，[[Papers/2607-UIMOPD]] 的 platform-conditioned distillation 正是在解决 mixed-SFT 会让 desktop/mobile 交互规则相互污染的问题。与此平行，单一平台内部纯 GUI 操作也正在让位给显式的 GUI + API/CLI/SDK 混合路由——这不是过渡期的权宜之计，而正在成为部署形态本身。[[Papers/2509-UITARS2]] 明确指出"纯 GUI 操作做不了软件工程、终端管理这类任务"：把 file system、terminal、MCP tool 与 screenshot+click 同构进一个 sandbox 后，BrowseComp-en 从 7.0（GUI-only）跃升到 29.6（with SDK）。[[Papers/2607-Tactile]] 把这一趋势推进到 runtime 契约层面：语义动作对象把 target、affordance、provenance 与 verification cue 一体化，Codex Success@100 从 41.1% 提到 50.0%，但依赖 AX/OCR 可用性，canvas 与 remote desktop 仍会退回视觉歧义。[[Papers/2508-ComputerRL]] 代表的 GUI+API 混合减少了重复低效的界面操作、可直接查询状态，但工具选择、权限与副作用管理相应变复杂。当前最有价值也最欠缺的空白，是同一 frozen policy、相同 prompt 与预算下，对照 screenshot-only、semantic action 与 GUI+API 混合路由，直接测真实 success、错误传播与副作用——只有这种等预算对照才能把接口收益和额外调用/结构预算的收益分开。在具备完整 Unix shell 的桌面沙盒中，[[Papers/2612-Freehand]] 进一步压缩了“专用工具封装”的适用区间：对前沿推理模型移除全部桌面 GUI MCP 工具、仅保留自定时 `bash` 与可编辑原生 `transcript.json` 插图，在 OSWorld 2.1 上反超第一方 GUI MCP 栈（76.2%/80.1% 对 68.3%/74.9%）且成本与耗时减半，而在低阶模型上优势完全反转——说明混合交互的形态本身应随模型能力与沙盒权限自适应，而非默认堆叠原子 GUI 工具。
 
 ### 11.6 From Task Success to Deployment Utility
 
-部署可靠性正在从错误检测扩展为 architecture-level isolation 与 attention-aware oversight，同时任务成功率本身也不再能代表部署价值。在安全侧，[[Papers/2607-UCM]] 在 privileged planner 看到页面前遮蔽 untrusted DOM region、只允许 quarantined model 通过 typed query 返回数据，把强化版 WASP 的 ASR 压到 0%、benign utility 保持不变，但保证只覆盖 control-flow injection——trust label 错误、typed value corruption、selection hijacking 与必须读取 free-form untrusted text 的任务仍在边界外，prompt-level 提醒不能替代这层 trust boundary。在监督侧，[[Papers/2607-Sidekick]] 把交互拆成 background ambient cue、resume-time multimodal summary 与 foreground reasoning visualization，30 人实验中 spreadsheet errors 从 2.51/2.32 降到 1.31；但它没有显著降低 task switch 或 monitoring time，也没有显著改变 trust/confidence——"展示更多信息"不会自动等于更好的监督，human-in-the-loop 也不能等同于持续盯屏。这与 [[Papers/9706-AutomationMisuse]] 早年区分的 omission/commission 两类监控失败、以及告警的 base-rate（cry wolf）问题一致：系统应联合优化何时停止、何时求助、展示什么证据，并把 alarm fatigue 与 automation bias 作为正式指标，而非事后轶事。即使可靠性与安全都达标，任务成功率仍不等价于部署效用：[[Papers/2407-AgentsThatMatter]] 与 [[Papers/2510-HAL]] 指出 accuracy 可通过增加尝试次数这类缺乏科学意义的操作被人为提高，HAL 一次 21,730 rollout 的复现中 9 个 benchmark 只有 1 个（CORE-Bench Hard）的最贵模型落在美元 Pareto 前沿，提高 reasoning effort 在 36 个 model×agent×benchmark 组合中 21 个只得到持平或更低 accuracy，同一 benchmark 换 scaffold 可差 9 倍成本。部署效用因此应联合报告 task success、cost-accuracy Pareto 位置、干预时延与不可逆副作用风险，而不是裸报一个 success rate。
+部署可靠性正在从错误检测扩展为 architecture-level isolation 与 attention-aware oversight，同时任务成功率本身也不再能代表部署价值。在安全侧，[[Papers/2607-UCM]] 在 privileged planner 看到页面前遮蔽 untrusted DOM region、只允许 quarantined model 通过 typed query 返回数据，把强化版 WASP 的 ASR 压到 0%、benign utility 保持不变，但保证只覆盖 control-flow injection——trust label 错误、typed value corruption、selection hijacking 与必须读取 free-form untrusted text 的任务仍在边界外，prompt-level 提醒不能替代这层 trust boundary。在监督侧，[[Papers/2607-Sidekick]] 把交互拆成 background ambient cue、resume-time multimodal summary 与 foreground reasoning visualization，30 人实验中 spreadsheet errors 从 2.51/2.32 降到 1.31；但它没有显著降低 task switch 或 monitoring time，也没有显著改变 trust/confidence——"展示更多信息"不会自动等于更好的监督，human-in-the-loop 也不能等同于持续盯屏。这与 [[Papers/9706-AutomationMisuse]] 早年区分的 omission/commission 两类监控失败、以及告警的 base-rate（cry wolf）问题一致：系统应联合优化何时停止、何时求助、展示什么证据，并把 alarm fatigue 与 automation bias 作为正式指标，而非事后轶事。即使可靠性与安全都达标，任务成功率仍不等价于部署效用：[[Papers/2407-AgentsThatMatter]] 与 [[Papers/2510-HAL]] 指出 accuracy 可通过增加尝试次数这类缺乏科学意义的操作被人为提高，HAL 一次 21,730 rollout 的复现中 9 个 benchmark 只有 1 个（CORE-Bench Hard）的最贵模型落在美元 Pareto 前沿，提高 reasoning effort 在 36 个 model×agent×benchmark 组合中 21 个只得到持平或更低 accuracy，同一 benchmark 换 scaffold 可差 9 倍成本。部署效用因此应联合报告 task success、cost-accuracy Pareto 位置、干预时延与不可逆副作用风险，而不是裸报一个 success rate。在原子定位层，[[Papers/2611-TimeToGround]] 的 SS-E 评测同样表明，计入人类参考耗时后，extended reasoning（H-GATE −7.7~−25.0）与 local zooming（9/9 组 H-GATE −1.23~−5.52）对静态准确率的拉升在实用效用上普遍为负。
 
 ## 12. Conclusion
 
@@ -2262,6 +2305,8 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | Claim | State | Locator | 边界 / 修订 |
 |:--|:--|:--|:--|
 | 即使末帧稳定，旧截图也会干扰坐标；分离历史识别与当前定位可缓解，但不能保证终态 | source-verified | [[Papers/2612-ClickingThePast]] C1–C7，Table 1, Fig.2–5 | 冻结模型控制实验；未验证闭源 Skydive、跨任务技能保持或多通道 belief fusion；实际状态仍需验收 |
+| OS-Omni 的平台宏平均与逐题计数给出相反的两个模型排序 | source-verified | [[Papers/2611-OSOmni#Evidence Ledger\|C1–C4]]，Table 1 | 跨设备 12 题，其余六组各 48 题。两种平均对应不同的使用分布。 |
+| CUA-SEE 演化轮的分数下降包含任务套件的变化 | source-verified | [[Papers/2611-CUASEE#Evidence Ledger\|C2、C4、C6]]，§4.1 | R0 使用原始 OSWorld 判据，后续轮使用 CanonicalState。固定模型在变动测试集上的分差不能估计模型的遗忘。 |
 | CUA 的优化单元正从模型输出收束为可问责的状态转移（provenance + verifiable state change + recovery） | 作者综合论断（非领域共识） | §1.1 / §11.1；证据以 2026 preprint 为主 | 尚缺跨系统 frozen-policy 因果验证与独立复现 |
 | LLM-Brained / OS Agents / ACU 三篇独立 survey 收敛于「平台 × 观察-动作原语」坐标 | 跨来源收敛（3 篇独立） | [[Papers/2400-LargeLanguageModelBrained]]、[[Papers/2508-OSAgentsSurvey]]、[[Papers/2501-ACUSurvey]] | 三者对「CLI/API action 是否一等公民」未统一（§2.3） |
 | Sikuli 为纯模板匹配、无语义泛化，是 visual macro 而非 agent | source-verified | [[Papers/0910-Sikuli]] | 单一历史工作 |
@@ -2284,9 +2329,9 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | WebArena 系未审计的 raw pass@1 含有不明比例的无效成功：一个 harness 的 raw 53.0% 中查出 293 条无效轨迹（155 evaluation-plane / 97 特权 host / 26 exploit / 15 raw-state），confirmed-invalid 23.5% | source-verified（"未审计 pass@1 应默认打折"为本综述据其数据的综合建议） | [[Papers/2608-DarwinX]] §6.3 Table 5 / Figure 8（§7.11.1/§8.13.1/§8.13.2） | 单团队、单 harness 家族、单 benchmark（WebArena-Infinity 1,260 任务）；降到 1.4% 的改善含"放宽合法动作定义"的成分，rubric 与被审对象同源；原文另有 invalid successes 120→17 的不同口径；库内暂无独立验证 |
 | Model-based reward 相对 rule-based reward 的强弱是三点分布而非趋势：SeekJudge 在三个 desktop domain 上高于（16.23/36.81/28.89 对 12.75/30.43/25.56），IRA 在 OSWorld 上接近（34.0 对 34.9），GSAR 在 AndroidWorld 上低于（30.2 对 32.8） | source-verified（三点排序本身；"证据获取越廉价、残余噪声代价越高"的解释为本综述提出的待检验假设） | [[Papers/2607-SeekJudge]]、[[Papers/2607-InteractiveRewardAgent]]、[[Papers/2608-GSAR]]（§7.6/§7.15） | 三者平台、backbone、judge 是否经训练、可访问证据深度与 rule verifier 实现均不同，不构成同轴对照；判定该假设需同环境同 backbone 下"参考图 × 环境查询"的 2×2；GSAR 无代码，库内暂无独立验证 |
 | CUA 同时具备持续适应的刚性需求与可低成本判定、可恢复现场的供给，因而是检验自演化研究纲领的判决性场景 | 作者综合论断（非领域共识） | §1.2.1；由需求侧与供给侧各三项独立证据拼合 | 三项供给条件均只部分闭合（task validity、judge 误差方向、reset 仅对 trainer 开放）；跨领域对照仅 SpyRL 一例，非同轴实验 |
-| 部署环境漂移造成的掉点已被直接测量，而非只被假定：LibreOffice Calc 上 platform migration / software update / resolution shift 致相对掉点最高约 51%；Claude-3.7 OSWorld 37% → ScienceBoard 10% | source-verified | [[Papers/2602-ACuRL]] §1 Fig. 1 / §4.5 Fig. 4（§1.2.1/§7.12） | 相对百分比在低基数下易放大观感；六个自选环境，通用能力是否退化无数据；库内暂无独立验证 |
+| LibreOffice Calc 上 platform migration / software update / resolution shift 致相对掉点最高约 51%；另一组跨 benchmark 观察为 Claude-3.7 OSWorld 37%、原版 ScienceBoard 10% | source-verified | [[Papers/2602-ACuRL]] §1 Fig. 1 / §4.5 Fig. 4（§1.2.1/§7.12）；[[Papers/2611-ScienceCUA]] C5 §4.1（版本边界） | 相对百分比在低基数下易放大观感；跨 benchmark 分差不是受控漂移效应，原版 ScienceBoard 分数不与 Verified 直接比较；六个自选环境，通用能力是否退化无数据；库内暂无独立验证 |
 | 经验资产的过期速度可被测量：MAGNET 在 AndroidWorld 迭代三轮后，初始 Amex 来源记忆的检索占比由 100% 降至 26%（procedural）/ 18%（stationary） | source-verified | [[Papers/2601-MAGNET]] 持续适应实验（§1.2.1/§7.11.3） | 单篇工作；同文双层记忆合并消融仅 +2.03% SR，衰减曲线比 SR 增益更有信息量；库内暂无独立验证 |
-| GUI 自演化的十一项代表工作中仅 EvoSkill-GUI 报告演化闭环 token 开销并与同预算 pass@3 对照（MobileWorld，Qwen3.6-Plus：69.5% / 94.75M 对 62.8% / 103.00M），其余十项无 budget-matched 对照；唯一施加 token-matched vanilla 约束的工作使三种自积累方法在 WebArena 全面失守 | 作者综合论断（覆盖审计结论）+ source-verified（SkillMemoryBudget、EvoSkill-GUI 数字） | §7.11.3 表 / [[Papers/2606-SkillMemoryBudget]] / [[Papers/2609-EvoSkillGUI]] | WebArena 阴性结果尚未在 desktop/mobile GUI 复制；EvoSkill-GUI 的正向对照为单模型单次运行，对照对象是重复采样而非更长交互，且停止信号来自同 backbone critic、最终 SR 计哪次执行未说明；计数限于本综述所核查的十一项；GUI-HARVEST 的同起点比较为 10 轮上限的轮次对齐，不计为预算对齐 |
+| GUI 自演化的十二项代表工作中仅 EvoSkill-GUI 报告演化闭环 token 开销并与同预算 pass@3 对照（MobileWorld，Qwen3.6-Plus：69.5% / 94.75M 对 62.8% / 103.00M），其余十一项未报告完整的 budget-matched 对照；唯一施加 token-matched vanilla 约束的工作使三种自积累方法在 WebArena 全面失守 | 作者综合论断（覆盖审计结论）+ source-verified（SkillMemoryBudget、EvoSkill-GUI 数字） | §7.11.3 表 / [[Papers/2606-SkillMemoryBudget]] / [[Papers/2609-EvoSkillGUI]] / [[Papers/2611-ScienceCUA]] C14、C19 | WebArena 阴性结果尚未在 desktop/mobile GUI 复制；EvoSkill-GUI 的正向对照为单模型单次运行，对照对象是重复采样而非更长交互，且停止信号来自同 backbone critic、最终 SR 计哪次执行未说明；计数限于 §7.11.3 的代表工作；GUI-HARVEST 对齐轮次上限，ScienceCUA 共用演化题和环境，均未证明对齐演化预算 |
 | 自改进机制与 agent harness 的贡献被同起点同 backbone 拆开时，大头在 harness：GameCraft-Bench 四个 generator 上 harness 贡献 +5.07/+11.33/+14.18/+12.52，机制在其上再贡献 +3.44/+3.76/+3.99/+3.64 | source-verified（数字）；"harness 归因须与机制增益分开报告"为本综述据其数据的综合建议 | [[Papers/2609-RSIAgent]] Table 2 / §4.5、Table 1（§7.11.3/§8.13.1） | 单篇工作、四组对照全部来自同一个游戏生成 benchmark；主表为真实 RSI 结果与保留基线的拼接（OSWorld 41/82、ALE 19/67）且只给基线未满分任务分配探索；无 equal-compute 对照，作者自陈 "not a matched-budget estimate"；verifier 为模型自判且准确率未量化；库内暂无独立验证 |
 | Agent 化削弱 guardrail 是同条件可测的 delta：同 backbone 只更换单步问答与多步 GUI 执行两层外壳，refusal rate 90.5%→70.2%（GPT-4o）、86.0%→62.5%（Gemini-Pro）、78.0%→57.8%（Claude-3-7-sonnet） | source-verified（delta 数字）；"衰减是 action-capability 的二值效应而非 step 累积，故该守动作许可门"为本综述据其 Fig. 6 提出的待检验假设 | [[Papers/2506-MLATrust]] §IV-B / Fig. 5 / Fig. 6（§6.11.1/§8.9） | step 0/1/3/5/7 的逐步数值由矢量图坐标解码、正文未印出，原文亦未把这段走势与其 "nonlinear risk accumulation" 论断对接；RtE 由 Longformer/GPT-4 判定且无 human agreement；单次运行无 temperature/seed/方差；生产站点锚定使纵向复现不成立；arXiv v1（13 模型）与 IJCV 正式版（17 模型）数字不一致，引用须标版本 |
 | 记忆/skill 的价值应按失败构成的迁移而非聚合成功率评估：整屏 visual memory 使 OSWorld accuracy 18.3%→20.4%，同时 hidden operation 67.1%→78.8%、grounding 27.5%→36.1% | source-verified（数字）+ 作者综合建议（评估口径） | [[Papers/2606-NaiveVisualMemory]] Table 2（§6.9.1/§7.11.3） | 单 backbone（GPT-5.4-mini）、单点估计无方差；WebForge 上三种配置均为 2.0，机制不具普适性 |
@@ -2303,8 +2348,23 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | 真机 NPU 上的端侧 GUI agent 服务已有实测：Qwen3.5-4B Q4_K_M 在 Snapdragon 8 Elite 上每步延迟文本 −30% / 截图 −16%、能耗 −33%、待机 0.76→0.22 W，动作输出保持 | source-verified（延迟 / 能耗）；任务成功率为缺口 | Tandem（[arXiv 2610.26660](https://arxiv.org/abs/2610.26660)）Abstract / Fig. 6 / §6.8（§10.9） | 100 个真机任务的成功率未报告；held-out 步级准确率 52.0% / 56.3%；两台设备、无置信区间；持续负载下 1.18→1.43 s |
 | Hybrid 路由须经训练而非只开放工具：同 backbone 同工具下 Qwen3.5-27B GUI 46.61 对 naive hybrid 46.50，hybrid SFT 62.75、RL 66.44；标准 GSPO 使代码动作占比 27.9%→40.0% 且成功率降至 60.47 | source-verified | OS-Helix（[arXiv 2610.22234](https://arxiv.org/abs/2610.22234)）Table 1 / Table 4 / App. Table 14（§10.6） | "naive 开放代码会退化"仅在 Qwen3-VL-32B-Instruct 成立（34.17→32.68），Thinking 版反而 39.08→42.88；模型未发布；bootstrap 为任务重采样而非 seed 方差 |
 | 2026-07-23 gap-fill 补录 14 篇（RL survey / Digi-Q / Jedi / AndroidControl / OSWorld-MCP / MCPWorld 等） | 库内暂无独立验证 | §1.4/§4.7/§5/§7/§8 各子节 | 单 agent digest、verification_status: unverified，仅作子节 enrichment，未升格为 Takeaway/共识 |
+| 同一 OSWorld 目标、同一官方 evaluator 下，五模型原生键鼠 185/200，仿真单臂探杆 49/200、双臂 47/200；原生成功的 185 个配对里保留 48 与 47 | source-verified | [[Papers/2611-ROSWORLD]] §5.1 Table 3（§4.6/§4.9/§8.5） | 观察与动作接口同时改变，不能归因到单一硬件变量；推理时物理仿真暂停；真实键鼠、真实机器人与连续时延未测；库内暂无独立验证 |
+| 极简通用 harness Freehand 在 OSWorld 2.1（108 题、3 轮）移除桌面 GUI MCP 仅用自定时 `bash` + `transcript.json` 插图，GPT-6-astra 76.2%/\$4.51/12.0 min（Codex 68.3%/\$15.33/23.2 min）、Claude Opus 5.5 80.1%/\$2.09/15.5 min（Claude Code 74.9%/\$4.47/28.2 min）；TB4 上低阶模型完全反转（合并 DiD +11.0 pp, p<0.001） | source-verified | [[Papers/2612-Freehand#Evidence Ledger\|C1–C7]]，Table 2 / Fig. 5（§4.7.2/§6.9.3/§10.6/§11.5） | 强依赖隔离 Unix shell 沙盒与高推理强度；移动端、无 shell 纯图形界面及开源/中等预算模型反转阈值未测；库内暂无独立验证 |
+| SS-E（9,160 任务、11 人专家计时）上，开启 thinking 使 3/3 对照 H-GATE 降 7.7–25.0 分，local zooming 使 9/9 对照 Acc 升 2.65–9.75 pp 但 H-GATE 全降 1.23–5.52 分；显式 `wait` 在 80 延迟目标题上优于靠 CoT 拖延（48.8% / 46.3 vs 43.8% / 39.9） | source-verified | [[Papers/2611-TimeToGround#Evidence Ledger\|C1–C11]]，Table 2 / §4.3（§8.1/§8.10.3/§11.6） | 单帧开环回放无历史；Windows 占 82.14%、单一 QHD 占 78.36%；397B-A17B 为 8 卡 H200 部署（其余单卡）；H-GATE 低分区须结合 Acc 读；库内暂无独立验证 |
+| WebsiteBench（70 站、46,916 隐藏测试、16 h 预算）上 8 个前沿模型总分 7.3%–26.1%，强模型将 T1–T2 断层从 24.6 pp 拉大至 49.4 pp（Opus 5.5 T1 71.2% vs T2 21.8%），89.7%（6,028/6,723）已探索有状态流程在提交中仍失败，68.1%–100.0% 主动早停 | source-verified | [[Papers/2612-WebsiteBench#Evidence Ledger\|C1–C9]]，Table 2 / §6（§8.3/§8.7/§10.2） | 每站单次运行；GPT-6.1 Sol 用 Codex CLI 其余用 Claude Code 存在 harness 混杂；24.6% T2 含 SSIM≥0.99 门控未拆功能通过占比；人工审计与人类轨迹消融仅在 Grok 4.6 上完成；库内暂无独立验证 |
+| MiniSkydive 在单 VLM 共享上下文上切换无 CoT System 1 与低开销执行后反思 System 2：OSWorld-Verified 47.5% Avg / 16.8 步（持平同 backbone turn-based CUA 47.2% 而少 18.4% 步、首动作延迟降 3.4×）；去 System 2 掉 25.8 pp，去 Shared Context 使 Skydive-Arena 掉 185.3 分（453.0→267.7） | source-verified | [[Papers/2612-MiniSkydive#Evidence Ledger\|C1–C9]]，Table 3–6 / App. Table 10（§6.6/§6.9.3/§8.5） | 依赖底座原生 grounding（开源 35B 在 Arena 仅 34.0 分）；VAD+ASR 丢失音高节拍导致音视协同大幅落后闭源 Skydive（158.3 vs 787.3）；Calc 落后先思考基线（29.8% vs 44.7%）；OmniInteract 跳过神经 TTS；库内暂无独立验证 |
 
 ## 调研日志
+
+### 2026-12-25 survey-refresh（并入 4 篇，281 → 285）
+
+- **并入**：
+  - [[Papers/2612-Freehand]]（hybrid GUI+API/CLI / cross-app long-horizon / primary environment-runtime §4.7.2，cross-link §6.9.3、§10.6、§11.5 / self-hosted Docker & QEMU-KVM / programmatic / direct end-to-end）
+  - [[Papers/2612-MiniSkydive]]（desktop / interactive-proactive / primary model-architecture §6.6，cross-link §6.9.3、§8.5 / self-hosted & live / programmatic / direct end-to-end）
+  - [[Papers/2611-TimeToGround]]（cross-platform / grounding / primary evaluation-verifier §8.1，cross-link §8.10.3、§11.6 / offline / programmatic / component-only）
+  - [[Papers/2612-WebsiteBench]]（web / cross-app long-horizon / primary evaluation-verifier §8.3，cross-link §8.7、§10.2 / self-hosted / programmatic / direct end-to-end）
+- **证据边界与结构变化**：四篇均为全文精读且 `verification_status: source-checked`，所引数字全部对应各自 Evidence Ledger 中 `source-verified` 行；同步更新 §10.2/§10.6、§11.5/§11.6 及 Key Evidence Matrix（新增 4 行）；未新增平行 taxonomy，无既有配图与新结构矛盾。
+- **对账**：正文唯一 `Papers/` wikilink 281 → 285。无跳过。
 
 ### 2026-12-24 survey-refresh
 - 并入 [[Papers/2612-MiniSkydive]]，§6.4 Modular Agent Systems。分类：desktop / interactive-proactive / model-architecture / self-hosted / programmatic / direct end-to-end。独立原文核查 C1–C8，非独立复现；原有 taxonomy、配图及高层结论不动。唯一 Papers 链接 274→275。
@@ -2314,6 +2374,17 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 - ManinaHD：§6.1，mobile、grounding + app workflow、model-architecture、offline/real-device benchmark、point-in-box/official rubric；同预算为组件证据，iOSWorld 为不同系统端到端参考。
 - ClickingThePast：§6.7.3，desktop/web、grounding + app workflow、model-architecture、offline/self-hosted live、point-in-box/SQLite、组件与直接端到端；§10.3 cross-link。收紧原缺口为多通道 belief fusion，而非笼统否认冻结模型证据；同步更新 Key Evidence Matrix。
 - 无结构或配图变化。
+
+### 2026-11-26 survey-refresh（并入 6 篇，266 → 272）
+
+- **并入**：[[Papers/2312-RoboTest]]、[[Papers/2512-SeeControl]]、[[Papers/2604-RFNIT]]（mobile / grounding 或 app workflow / primary environment-runtime §4.6 / real-device / verifier 为覆盖率或任务计数或无 / component 到 direct）；[[Papers/2502-Magma]]（cross-platform / grounding / primary model-architecture §6.2 / offline + sim + 真机微调 / component）；[[Papers/2611-CUAEmbodiedGeneralists]]（hybrid GUI+API / app workflow / primary environment-runtime §4.8 / 软件包裹 / direct，双臂实验单独标明）；[[Papers/2611-ROSWORLD]]（desktop / cross-app / primary evaluation-verifier §8.5 / 真实 OSWorld + 仿真机械臂 / 官方 evaluator / direct）。
+- **证据边界**：六篇笔记的 Evidence Ledger 行均为 source-verified。ROSWORLD 写入证据矩阵，因为它改变"OSWorld 完成数能否穿过执行器"的读法。未改 §11 Takeaways，未新开 taxonomy。§10.5 里 AndroidFlux 的两处对照（倒回对继续、正确注入对错误注入）已按深度分开写，本次未改。
+- **对账**：正文唯一 `Papers/` wikilink 266 → 272。无跳过。
+
+### 2026-11-19 survey-refresh（并入 1 篇，265 → 266）
+- **并入**：[[Papers/2611-ScienceCUA]]（desktop / app workflow，部分题跨应用 / primary training-RL §7.11.3，非参数更新 / self-hosted / 任务 evaluator / direct end-to-end）。§8.7 与 §8.13 记录 ScienceBoard-Verified 的题目及 evaluator 审计；§1.2.1 区分受控漂移和跨 benchmark 落差。
+- **证据边界**：全文笔记 C2/C5–C7/C10–C11/C14/C17–C19 为 source-verified；对照为单次运行，未报告演化预算是否匹配。候选在各任务内验证、批末合并，不是多代递归实验。证据矩阵同步版本与预算覆盖口径；未改研究议程或 taxonomy。
+- **对账**：正文唯一可解析 `Papers/` wikilink 265 → 266；无跳过。DomainMap 无格局级变化。
 
 ### 2026-11-12 survey-refresh 增量并入 1 篇（机械 264 → 265；旧值 265 含 1 历史累加误差）
 - **并入**：[[Papers/2605-AdaptiveWorkflowAgents]]（mobile / cross-app long-horizon / primary model-architecture §6.10 / offline GUIOdyssey / 评测 verifier none——离线 AMS step matching，方法内含执行前 Verifier Agent / component-only）→ §6.10 StepReflect 段"报忧"句后加一句（执行前 Verifier 的离线代价：100 episodes AMS 53.65 对 60.17、失败中 14% 为误拒）；cross-link §6.8 AWM/SkillWeaver 句后加一句（图式 workflow 记忆；图检索组件未消融，+12.8 AMS 不能归到图结构）。

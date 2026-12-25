@@ -1,13 +1,13 @@
 ---
 title: Topics
-last_updated: "2026-11-25"
+last_updated: "2026-12-18"
 ---
 
 ## 研究主题
 
 `Topics/` 只维护跨论文、可持续增量更新的 canonical survey；一次性报告与项目提案放在 `Reports/`。
 
-> 2026-07-23 升级：GUI 主报告重构为 12 节完整 [[Topics/CUA-Survey]]（180 篇）。2026-07-24 清理：GUIAgent-Survey 及 4 份 merged redirect（AgentEnvironment / AgentRuntimePrimitives / RealWorldGUIAgent-Reliability / AgenticRL）删除，全库链接已改指 CUA-Survey。2026-08-20 新增跨域算法切面 [[Topics/StepCreditAssignment-Survey]]。2026-10-28：CUA-Survey 增补 §10.11 Recent Landscape（2026-09/10 arXiv 扫描，20 篇全文核验 + 摘要级清单）与五个可开工实验方向 D1–D5。当前 10 份均为 active survey。
+当前维护 **12 份主综述、3 份专题分析**。机械臂闭环与数字—物理交互收在 [[Topics/EmbodiedAI-Survey#专题三：机械臂闭环与数字—物理交互|Embodied AI 专题三]]。跨域 harness 组件对照收在 [[Topics/AgentHarness-Design#组件级归因与匹配对照|Agent Harness 设计与组件归因]]。
 
 ### GUI / Computer-Use Agent（当前研究重心）
 
@@ -15,16 +15,17 @@ last_updated: "2026-11-25"
 |:--|:--|:--|
 | [[Topics/CUA-Survey]] | 12 节：定义与范围 / 问题形式化 / 任务与环境 / 数据 / 模型与架构 / 学习与 RL / 评测 / 产业部署 / 开放挑战 / Takeaways | [[DomainMaps/GUI-Agent]] |
 
-所有 Web、Mobile、Desktop、OS 与 GUI+API/CLI 交互论文都先进入这一个主报告。每篇论文只设一个 primary section，其他章节使用 cross-link，避免为"算法/环境/可靠性"重复维护多份结论。digest→survey 路由以本文件 frontmatter keywords 为准。
+所有 Web、Mobile、Desktop、OS 与 GUI+API/CLI 交互论文都先进入这一个主报告。每篇论文只设一个 primary section，其他章节使用 cross-link，避免为"算法/环境/可靠性"重复维护多份结论。论文首先按各综述的 frontmatter keywords 匹配，再按交互场景和实验问题决定正文落点。
 
-同方向另有四份**专题分析**，切面与主报告正交、文件名不带 `-Survey` 后缀因而不参与自动路由：
+同方向另有三份**专题分析**。含 keywords 的专题也可接收候选论文。
 
 | 专题分析 | 切面 |
 |:--|:--|
-| [[Topics/AgentHarness-Design]] | harness 三条设计轴（动作接口 / 执行循环 / 上下文预算）+ 预算口径审计，web agent 范围 |
-| [[Topics/Harness-Component-Attribution]] | harness 增益的组件级归因：bundle 报增益、缺角色消融的证据缺口 |
+| [[Topics/AgentHarness-Design]] | Web agent 的动作接口、执行循环、上下文预算，以及跨域实验中 verifier、工具面与预算的组件级归因 |
 | [[Topics/WebAgentRL-Training]] | Web agent RL 训练：live rollout / 离线动作匹配 / 环境供给 / 奖励来源的取舍，含方法优缺点总表、分层 Open Problems 与挑战/可做的点 |
 | [[Topics/NonInvasive-GUI-Scheduling]] | 非侵入式调度（frozen GUI model）：知识注入 / 任务分解 / 验证后重派三条线的已有做法、同 backbone 结果与 budget-matched 对照缺口 |
+
+训练专题的历史资料可从两份归档交叉查阅：[[Reports/2026-07-27-WebAgent-RL-and-Context-Landscape|RL 与 Context 文献地图]]按训练与观察构造分轴，[[Reports/2026-07-27-WebAgentRL-Loss-Formulas|采样与 Loss 公式对照]]保留各论文的输入、损失和缺项。
 
 ### AI Agent / 非 GUI 邻接方向
 
@@ -46,10 +47,10 @@ last_updated: "2026-11-25"
 
 | Survey | 范围 | Domain Map |
 |:--|:--|:--|
-| [[Topics/EmbodiedAI-Survey]] | Embodied AI 总览 + Embodied Reasoning + Mobile Manipulation | [[DomainMaps/EmbodiedAI]] |
+| [[Topics/EmbodiedAI-Survey]] | Embodied AI 总览、Embodied Reasoning、Mobile Manipulation 和机械臂数字—物理闭环 | [[DomainMaps/EmbodiedAI]] |
 | [[Topics/VLA-Survey]] | VLA 全景：action representation × data recipe | [[DomainMaps/EmbodiedAI]] |
 | [[Topics/RobotUseAgents-Survey]] | 通用 Agent 调用机器人执行物理任务，涵盖接口、反馈、训练与真机评测 | [[DomainMaps/EmbodiedAI]] |
-| [[Topics/AgenticRobotArm-Survey]] | Agentic 机械臂闭环控制、GUI 与数字—物理任务评测 | [[DomainMaps/EmbodiedAI]] |
+| [[Topics/DuplexHarness-Survey]] | 桌面与机械臂的双工交互、执行中改向、条件调度和模型训练 | [[DomainMaps/EmbodiedAI]] |
 | [[Topics/VLN-Survey]] | Vision-Language Navigation | [[DomainMaps/EmbodiedAI]] |
 
 ### World Model / 其他

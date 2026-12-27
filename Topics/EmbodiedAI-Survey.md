@@ -1,9 +1,9 @@
 ---
 title: Embodied AI Survey
 tags: [survey, VLA, manipulation, navigation, embodied-ai, robotics, embodied-reasoning, mobile-manipulation]
-date_updated: "2026-12-25"
+date_updated: "2026-12-27"
 year_range: 2022-2026
-papers_analyzed: 189
+papers_analyzed: 198
 keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real, agentic manipulation, agentic robot, robotic arm, robot arm, gui manipulation, physical gui, robotic computer use]
 domain_map: EmbodiedAI
 ---
@@ -490,6 +490,8 @@ ACAP 把不同控制组分给常驻 coding agent，主 Agent 仍可接管动作�
 
 执行侧的两类证据分别回答不同问题。[[Papers/2609-LIBERORecover]] 从仿真 rollout 保存自然失败中间状态并设置恢复条件，让恢复行为不再被总体成功率掩盖。[[Papers/2611-AMP1]] 对同一 harness 的细粒度动作和抓放辅助做跨基座对照，说明动作接口应与模型能力共同评估。[[Papers/2611-CUAEmbodiedGeneralists]] 则主要经软件包装具身任务，独立双臂仿真使用文本动作策略；软件调度不等于真实机械控制。
 
+[[Papers/2612-VisualSignalDeficit]]（VSD）使用 VLA 内部视觉信息相关性和动作向量校准失败报警阈值；RoboTwin 的 π0 在 hard adjust_bottle 设置中 bACC 94.91 对 Mahalanobis 的 84.26，FPR 10.19 对 31.48，两者 recall 均 100（C1–C3 / Table 1）。跨模型和任务指标未全面占优，报警检测并不是物理恢复本身，不能据此推断运行时任务成功率。
+
 ### 7. Human Video / 数据引擎路线（2026-07 新增）
 
 **代表论文**：EgoSteer (2026)、Do as I Do (2026)、Xiaomi-Robotics-1 (2026)、HiFi-UMI (2026)、RynnWorld-Teleop (2026)
@@ -564,6 +566,8 @@ RoboMemArena 12 任务上 CSR 52.5→66.2、TSR 41.3→60.1，相对 PrediMem �
 [[Papers/2612-ContinualRUA]] 在物理场景状态连续的仿真移动操作中报告持续会话 91.7→99.2%，清空会话与工作区但保留外部记忆 95.0%；后者仍处于同一物理世界。无记忆版本较 Vanilla 的 token 减少75.4%，路程反增13.7%，因此推理成本与行动效率不必同向。存活的对象证据不等于跨实例技能保持。
 
 [[Papers/2612-GrimoDex]] 利用本体物理知识与触觉闭环重用工具，最终将任务程序冻结执行；具体接触姿态仍需重新探索。此类程序复用与环境状态记忆具有不同的适用边界。
+
+[[Papers/2612-SKIM]] 在冻结 embodied agent 下按覆盖度选择原始视觉、动作和文本历史，而非为整段历史生成摘要；LIBERO-10 三种范式合计 116/180→131/180，但 Spatial 三范式均退化。节省 53.0% 输入 token 和 24.4% latency 的口径仅限共同成功样本，且经验记忆在评测前冻结（C1–C4、Appendix C）。因此它提供 episode 内历史选择 baseline，而非跨轮技能积累的证据。
 
 ### 9. 触觉进入 VLA：预测式 vs 反应式（2026-08 新增）
 
@@ -783,6 +787,8 @@ SMA 把这一格的问题换了个提法。它的 environment split 就是目标
 
 [[Papers/2611-JustRUA]] 固定模型、逐步改变历史、动作长度、几何感知与经验，试图区分 RUA 的组件收益；[[Papers/2611-RUIBench]] 将动作抽象与交互形式交叉测试，为相同模型下接口比较提供基准。[[Papers/2611-PEAR]] 则使用仿真 RL 训练模型直接发机器人动作，涉及权重更新，不宜与冻结模型脚手架净收益混为一谈。
 
+[[Papers/2612-WorldRUA]] 先同步显式几何模型并预演同一 Python 程序，只执行判定可行的前缀；模型不确定时主动采集缺失视角。RoboTwin 相同 Opus 5.5 为 425/500→453/500、平均任务时钟 12.7→8.0 min（Table 2 / C1–C3）。预演判不可行并非独立证实碰撞被避免；同工作台几何资产摊销也不是跨场景技能保持。
+
 ### A5. 主动感知与长时程探索（2026-09 新增）
 
 A1–A4 的评测几乎都建在静态观测上——图像或场景图给定，推理是一次性的。2026-08/09 的三篇把观测的获取过程本身放回环里，共同的读数是**局部感知能力不随探索长度复合**。
@@ -974,6 +980,8 @@ PyRUA-Coder 把多步控制写进一个可执行的代码块。作者在本地 L
 
 把推理与机械臂运动重叠时，规划器与运行时之间出现了三种分工。[[Papers/2612-StreamRUA|StreamRUA]] 让默认规划器 DeepSeek-V4.1-Flash-1214 每轮流式输出至多六行受限 DSL（单执行器运行几何动作，LIBERO 系列可调用冻结 π0.5），每条命令携带场景版本并在提交前按动作阈值（抓取 3.5 cm、预抓取 6 cm）本地复核，小漂移就地重定位，换目标或异常则停流、清队并重规划；静态消融关闭 thinking 时，流式与阻塞的首动均时（排除初扫）接近（290.9 vs 295.3 ms），平均回合耗时从 15.65 s 降到 9.42 s（各成功 7/10），开启 low thinking 后两组回合耗时接近（16.45 vs 16.18 s，各成功 8/10），且全部评估仅限仿真。[[Papers/2612-Lento|Lento 1.0]] 以 6,253 条纯仿真闭环轨迹（102,865 个保留恢复过程的规范化 Python cell）对 Qwen3.8-27B 做语言注意力 LoRA 微调，每轮生成单个可按回执分支的 cell，并由共享权重的 Observer 在运动中比对参考图与实时图、连续两次确认异常后中止运动与后续代码；LIBERO-Dynamic（目标 0.03 m/s 漂移）总成功率由 44.2 ± 2.9% 升至 49.2 ± 5.8%（Long 子集均为 33.3%），四套静态 Franka 任务成功率 82.5%（GPT-6 Astra 为 97.5%），8 × H100 上排除预热与上传的稳态单动作均时为 0.89 s，不可与人为干扰实验中含传输的 1.74 s 中位数直接相减。[[Papers/2611-RART|RA-RT]] 把“提交”与“执行”拆开：物理技能启动即返回 `pending`，实参已知且触发条件可由前驱回执与机器人状态核验时写入 `run_if` 提前排队（条件满足后本地启动约 4 ms），未知位姿则等待新图；训练在 2,593 条异步仿真轨迹（55,412 个决策样本）初训后引入 Time-aligned DAgger，在学生决策时刻暂停仿真取教师标注并按学生延迟推进物理，使监督对齐学生可见状态。固定 DeepSeek-V4.1-Flash、保护逻辑与 600 s 上限时，串行切异步使 LIBERO / LIBERO-Pro / LIBERO-Plus 三基准均值从 80.2% 升至 86.8%、全任务中位完成时间从 158.5 s 降至 60.0 s；四套真机九任务上，单张 RTX PRO 5000 的本地 Qwen3.5-9B 串行与异步分别成功 25/60 和 37/60（单轮首 token 393 vs 395 ms），异步教师为 48/60（938 ms），但双臂 RealMan 折盒两种 9B 均为 0/5（教师 3/5），且作者指出技能交界仍有停顿，Time-aligned DAgger 与权重合并在同一行消融中也无法拆分单因素收益。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C1–C10]] · [[Papers/2612-Lento#Evidence Ledger|Lento C1–C9]] · [[Papers/2611-RART#Evidence Ledger|RA-RT C1–C7]]
 
+[[Papers/2612-GroundedRUA]] 在局部坐标中用零物理步推进的 IK 预览、动作后停滞诊断和多臂连续性保护追踪任务效果。BEHAVIOR-1K 机制富集的 S20 单实例单 seed，固定 GPT-6.2-Sol Max 时整组接口 15/20 vs 最简 RGB 无保护 6/20（近似 token 体量 2.14B vs 2.18B）；单去动作前后反馈仅 15→14/20，更广比较 32→29/49（C5–C6 / Table 2）。动作到位和目标物体效果不等同；独立离线轨迹审计中 231/2128 到位单臂抬举未抬起物体、359/591 未到位仍抬升（C8 / Table 3），并非在线 oracle 准确率。系统只在回合内诊断和继续恢复，原文明确没有跨 episode 自演化。
+
 #### 3.4 从一次恢复走向跨轮改进
 
 SEEK 在同一任务多次尝试间保存条件程序与动作后果；PyRUA-Dex 把探索所得写成每个任务专属的冻结程序，测试时无需语言模型。前者检验复用反馈能否改善后一次尝试，后者检验改好的程序能否应对未见布局。RoboEvo² 再把成功轨迹与同状态动作对写回策略，分别评测独立策略和带 harness 的系统，见 [[Topics/SelfEvolvingAgents-Survey#7.4 天花板：scaffold vs weights|策略与 harness 的归因]]。[[Papers/2611-SEEK#Evidence Ledger|SEEK C1–C4]] · [[Papers/2611-PyRUADex#Evidence Ledger|PyRUADex C1–C4]] · [[Papers/2611-RoboEvo2#Evidence Ledger|RoboEvo2 C1–C4]]
@@ -983,6 +991,8 @@ SEEK 在同一任务多次尝试间保存条件程序与动作后果；PyRUA-Dex
 证明跨任务改进需要冻结一次改动后的系统，在预先隔离的任务和机器人条件上重新评测。还需与同预算重试、只扩充示范和人工维护的 harness 比较，区分持久改进与对同一批试验的适配。[[Papers/2611-EmbodiedHarness]] · [[Papers/2611-AMP1]]
 
 LoEI 提出，从同一 checkpoint 留出一组关闭目标更新的机器人，匹配任务和人工帮助规则，在后续时段交错测试两组的留出任务表现。这个对照能检验实际运行带来的改进是否持续。作者从 85 个机器人系统中定向选出 24 个，按截至 2026 年 10 月 13 日的公开报告审计；23 个只有部分或不足证据，另 1 个的已报告设置不满足其中一项条件。完整达标数 0/24 取决于作者设定的审计门槛和选样范围。[[Papers/2612-LevelsOfEmbodiedIntelligence#Evidence Ledger|LoEI C2–C4]]
+
+[[Papers/2612-RePract]] 固定 nominal assembly program，只让 coding agent 依据几何测量和仿真练习编辑 recovery program，以验证集总成功数严格增加为替换条件；在六项精密装配任务从 Isaac Sim 练习转到 MuJoCo 留出布局，成功数 215/300 vs 最强 ASPIRE direct recovery 的 157/300（C1–C3 / Table 1），但 Shaft/Retainer 分项低于该对照。该任务族的离线恢复程序迁移不是持续部署过程中自主学习；局部测量也可能误触发修复。
 
 ### 机械臂 · 4. GUI × 机械臂的实证
 
@@ -1256,6 +1266,14 @@ Robot Daily Exam 同时记录模拟用户是否验收、仿真物理状态是否
 ---
 
 ## 调研日志
+
+### 2026-12-27 survey-refresh
+- **merged**：VisualSignalDeficit（检测与恢复区分）、SKIM（回合内历史选择）、WorldRUA（几何预演与主动观察）、GroundedRUA（局部物理效果诊断）、RePract（离线恢复程序优化）；均 full-text/source-checked。
+- **结构变化**：五篇归入原路线 6/8、A4、机械臂 3.3/3.4；不改 taxonomy、既有主要结论或图表。
+- **跳过**：无。
+- **证据边界**：GroundedRUA 的同模型组合消融不是单模块因果证明，物体轨迹审计不是 runtime oracle；RePract 为固定任务族练习后的留出布局，不是跨题在线演化。
+- **papers_analyzed 对账**：开始时 frontmatter 189，但当前全文已有 193 条唯一可解析的 Papers 链接（正文190，历史日志3）。本次再并入5篇，全文198、正文195；按该综述上一轮定义的全文口径同步计数，旧链接未删。
+
 
 ### 2026-12-25 survey-refresh
 - **来源**：[[Papers/2612-StreamRUA|StreamRUA]]、[[Papers/2612-Lento|Lento 1.0]]、[[Papers/2611-RART|RA-RT]]（均为 full-text / source-checked）。

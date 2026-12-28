@@ -2,9 +2,9 @@
 title: "Robot-Use Agents：通用 Agent 如何使用机器人"
 description: "围绕 agent use robot，梳理语言与多模态 Agent 调用机器人执行任务的接口、闭环、训练、真机证据与评测。"
 tags: [embodied-reasoning, task-planning, manipulation, mobile-manipulation]
-date_updated: "2026-12-25"
+date_updated: "2026-12-28"
 year_range: "2022-2026"
-papers_analyzed: 24
+papers_analyzed: 28
 keywords: [robot use, robot use agent, robot use interface, agent as policy, agentic manipulation policy, agentic robot control, robot use reinforcement learning]
 domain_map: EmbodiedAI
 ---
@@ -71,6 +71,10 @@ PyRUA-Coder 让策略在持久 Python 会话中生成控制代码，把物体角
 
 Lento 将每轮生成约束为单个规范化 Python cell，基于 `move_pose`、`move_delta`、`set_gripper`、`ground` 和 `finish` 五个原语编写控制逻辑（由冻结的 MolmoPoint 配合深度与标定换算目标世界坐标），并在同一 cell 内根据结构化执行回执直接分支处理常规失败。对于运动期间尚未反映在控制器回执中的视觉异常，系统交由与策略共享权重的 Observer 比较运动前参考图与实时画面，连续两次确认异常后同时中止控制器与 Python 进程，再由策略根据中断回执和新观测重规划。[[Papers/2612-Lento#Evidence Ledger|Lento C1、C4]]
 
+GrimoDex 在仿真的 26 项灵巧手任务上把本体物理约束、触觉反馈和通用手指动作库用于开发期程序搜索，再在未见 assets 和不同扰动下执行冻结程序（无 LLM 调用）。Bench2Dex 对照 TouchWAM-preview 的成功率为 80.3% 对 69.3%；开发期 citrus 移除 physical layer 的配对结果为 63/64 对 27/64。具体抓取姿态仍随本体重新探索，未报告共享库相对于等预算无记忆组的独立跨任务收益。26 个开发会话合计约 12.3B tokens，不能把测试阶段免模型调用等同于零适配成本。[[Papers/2612-GrimoDex#Evidence Ledger|GrimoDex C1–C2、C5–C7、C9]]
+
+WorldRUA 在同步几何模型中预演 Agent 直接编写的 Python，只提交判定可行的前缀，遇到不确定实体主动请求观测。在 RoboTwin 2.0 的 500 个回合、同 Opus 5.5 基座下，完整系统相对无 world model 的 ORA 成功率从 85.0% 升至 90.6%，平均任务时钟从 12.7 min 降为 8.0 min（含失败、排除模拟器开销）。预演判定不可行或可行不等于独立验证真实碰撞或任务完成，匹配对照也没有完全拆开几何表示与预演。[[Papers/2612-WorldRUA#Evidence Ledger|WorldRUA C1–C3、C6、C9]]
+
 ### 2.3 逐步发动作，让模型直接在执行环中
 
 Show-Harness 将相对运动、旋转和夹爪动作做成带语义的离散指令，由硬件解释器落地。AMP1 让通用模型直接使用感知与运动接口，分析弱模型和强模型如何利用不同粒度的控制。后者的量化真机试验中，同规格 Franka 系统上 12 项任务各运行 9 次，AMP1 成功 **104/108**，FLUX 3 Action 成功 **49/108**，π0.5 成功 **30/108**。各方法使用适配自己的视角和执行接口，AMP1 的 5 分钟预算只计算运动时间。结果支持特定任务集上存在竞争力，比较并未控制所有系统差异。[[Papers/2609-ShowHarness]] · [[Papers/2611-AMP1]] · [AMP1 v4 §2A.2、§4F、Table S1](https://arxiv.org/html/2611.09892v4)
@@ -78,6 +82,8 @@ Show-Harness 将相对运动、旋转和夹爪动作做成带语义的离散指�
 逐步动作接口让 Agent 能在接触失败、目标移动或遮挡变化后马上重新观察。调用次数也会上升。需要短时连续纠偏的部分仍可交给已稳定的控制器。RUIBench 用两种交互形式和不同动作抽象级别做交叉实验，以同一机器人的对照区分这个取舍。[[Papers/2611-RUIBench]] · [[Papers/2611-JustRUA]]
 
 StreamRUA 针对动作生成与物理执行的时间差，让 VLM（默认 DeepSeek-V4.1-Flash-1214）在机械臂运动期间逐行流式输出受限 DSL（每轮至多 6 条，可调用几何动作或冻结的 π0.5 技能段），由执行器在每条命令提交前核对目标可见性、跟踪版本与测量年龄。小幅位移按动作类型决定局部重定位或作废（抓取阈值 3.5 cm，预抓取 6 cm）；遇目标替换、跟踪失效或抓空时则抢占旧版本、停止在途流并清空积压队列重规划。在 20 Hz Spatial-Swap 仿真（每组 10 次）中，low thinking 阻塞基线加上运行中监控后，换目标延迟从 8.09 s 降至 1.17 s（成功 6/10→7/10），再改为逐行流式为 1.26 s（7/10），关闭 thinking 的流式组为 0.41 s（6/10）；缩短改口等待主要来自运行中监控，而非单独切换流式。该工作的释放安全检查仅覆盖 DSL 动作，实验也限于仿真。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C1–C5、C8–C9]]
+
+GroundedRUA 在局部物理动作前后提供可达性查询、未到位诊断和潜在夹持滑脱检查，以连续性保护避免已有成果被同一回合的恢复动作破坏。BEHAVIOR-1K S20 同一 GPT-6.2-Sol Max、实例、seed 的完整接口对最简 RGB 无连续性保护为 15/20 对 6/20（2.14B 对 2.18B tokens），只取消前后反馈则为 14/20；S20 为按故障机制筛选的单实例集合，不能将组合增益全部归给单独反馈。实际移动、物体效果和任务验收分别取证。[[Papers/2612-GroundedRUA#Evidence Ledger|GroundedRUA C1、C5–C7]]
 
 ### 2.4 训练模型学会使用接口
 
@@ -106,6 +112,8 @@ Lento 采用纯仿真闭环 SFT，不使用真机示范或 RL：从 LIBERO-130�
 在 RUIBench 对应设置里，Claude Code 的程序接口在仿真比逐次动作高 **23.3 个百分点**，真机则是 **36% 对 42%**。论文的工具层和任务定义允许测这种交互形式的反转。它为反馈频率的作用提供了证据，不能单凭这一对照把差异全部归给接触噪声或观察延迟。[[Papers/2611-RUIBench#Evidence Ledger|C2–C3]]
 
 执行期异常监测也分化出两条路线。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C3–C4]] 依赖缓存场景表与对象版本，在命令提交前做几何核对，把阈值内的目标位移吸收为局部参数重定位，超阈或目标失效时再停流重规划。[[Papers/2612-Lento#Evidence Ledger|Lento C4–C5]] 用共享权重的视觉 Observer 直接比对运动前参考图与实时画面（单次成对检查在仿真用时 172.4 ms，Franka 真机用时 416.8 ms），在控制器回执尚未报错时连续确认视觉异常并中止运动与后续脚本。前者减少不必要的模型重调用，后者覆盖几何跟踪之外的语义与场景变化。
+
+持续工作场景里，需要区分可复用的环境状态与操作技能。ContinualRUA 三种仿真场景、每场景五序列、每序列八项任务且物理状态在序列中不重置。固定模型与执行器时，持续会话从 Vanilla 的 91.7% 提高至 99.2%，响应次数 360.1→135.7；去掉记忆仍能减少 token，却比 Vanilla 多走 13.7%。fresh session 清除会话和工作区、保留物理状态及记忆后端，不是新环境或旧技能的独立重测。WorldRUA 同工作台连续 checkout 后十项从不保留模型的 8.3 min 缩为保留关节范围及几何的 4.8 min，也主要体现环境资产摊销。[[Papers/2612-ContinualRUA#Evidence Ledger|ContinualRUA C1–C5、C8]] · [[Papers/2612-WorldRUA#Evidence Ledger|WorldRUA C8]]
 
 Robot-Use 也适用于移动机器人。HomeRobot 和 BUMBLE 把导航、找物、抓取和放置连接起来。TAMPAgent 将目标和未观测状态带进 belief-space 规划，让机器人在寻找对象、获取新观测和实际移动之间选择。移动操作把主动感知变成任务动作，且导航状态、物品位置和手中持物必须同时维持。RobotWorld 将覆盖扩大到移动操作、行走、驾驶和飞行的仿真；当前高强度定量真机证据仍更集中在操控。 [HomeRobot](https://arxiv.org/html/2306.11565) · [BUMBLE](https://arxiv.org/abs/2410.06237) · [TAMPAgent](https://arxiv.org/html/2611.03584) · [[Papers/2610-RobotWorld]]
 
@@ -141,6 +149,8 @@ Robot Daily Exam 把 MuJoCo 里的同一工作场所连续运行十个工作日�
 
 **减少重规划或缩短耗时，不一定转化为更高的任务成功率。** StreamRUA 在 2.9 cm 漂移对照中按动作重定位参数，将累计队列失效从 22 次降至 0 次，但两组均成功 5/10；Spatial-Swap 中关闭 thinking 虽将换目标延迟压至 0.41 s，成功率从 7/10 回到 6/10。Lento 在 Franka 人为干扰中开启 Observer 与中途停机缩短了平均回合时长（88.3 s→78.9 s），两组成功次数同为 8/10，LIBERO-Dynamic 的 Long 子集也维持在 33.3%。执行期纠偏节省的时间与任务完成率需要分开报告。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C5–C6]] · [[Papers/2612-Lento#Evidence Ledger|Lento C6–C7]]
 
+**到位与物体效果不必一致。** GroundedRUA 用独立仿真物体轨迹的离线审计发现，单臂抬举中 231/2128 个到位动作没有抬高物体，359/591 个未到位动作仍实现抬高。这一审计并非在线 Agent 的可用真值；诊断反馈是局部证据，仍须验证物体结果以及多个子目标是否同时成立。[[Papers/2612-GroundedRUA#Evidence Ledger|GroundedRUA C8–C11]]
+
 ## Key Evidence Matrix
 
 状态表示证据在当前文献中的范围。原文核查确认实验设置和结果，跨论文复现另外判断。
@@ -153,6 +163,8 @@ Robot Daily Exam 把 MuJoCo 里的同一工作场所连续运行十个工作日�
 | 丰富接口的收益有计算、时间和调试成本 | 多源现象 | [[Papers/2611-RoboARCade]]、[[Papers/2611-JustRUA]] | RoboARCade C1–C3，JustRUA C1–C3 | 过程分、任务分与真实耗时分别核算 |
 | 感知接口和训练都可增强 RUA | 不同任务上的实证 | [[Papers/2609-RoboHarnessK1]]、[[Papers/2611-UniRobotAgent]]、[[Papers/2611-PEAR]]、[[Papers/2612-Lento#Evidence Ledger\|C2–C3、C8–C9]] | K1 §§4.5–4.7，Uni §§3–4，PEAR C1–C3，Lento Tables 3–4、8–9、11 | 视角和后训练条件异质；Lento 离线与闭环消融在代码长度与原语比例上未完全对齐 |
 | 运行中监测与中途中断可缩短扰动响应或回合耗时，但未必提升任务成功率 | source-verified | [[Papers/2612-StreamRUA#Evidence Ledger\|C5–C6]]、[[Papers/2612-Lento#Evidence Ledger\|C4–C7]] | StreamRUA Table 3，Lento Tables 5–6、16 | StreamRUA 仅限仿真且每组 10 次；Lento 真机干扰 10 次、LIBERO-Dynamic Long 子集无变化 |
+| 动作回执、物体效果及连续目标状态需要分别检查 | source-verified | [[Papers/2612-GroundedRUA#Evidence Ledger\|C5–C11]] · [[Papers/2612-WorldRUA#Evidence Ledger\|C1、C9]] | GroundedRUA Table 2–3；WorldRUA §3、Appendix C | 离线真值审计非在线检测准确率；几何预演也非物理安全认证。 |
+| 同场景持续使用环境资产可减少重复观察或移动，未证明跨任务技能保持 | 多篇原文一致性核查 | [[Papers/2612-ContinualRUA#Evidence Ledger\|C1–C5、C8]] · [[Papers/2612-WorldRUA#Evidence Ledger\|C8]] · [[Papers/2612-GrimoDex#Evidence Ledger\|C5–C7、C9]] | ContinualRUA Tables 1–2；WorldRUA §5.3；GrimoDex §5 | 序列物理状态保留、同工作台或开发期重新探索；需另测 held-out 变体与旧技能重测。 |
 | 通用跨本体真机执行与长期独立运行 | unknown | [[Papers/2610-RobotWorld]]、[[Papers/2611-AMP1]] | RobotWorld C1–C2，AMP1 v4 §4F | 多任务、多本体的广度与真机硬件对照尚未联合覆盖 |
 
 ## Key Takeaways
@@ -169,6 +181,8 @@ Robot Daily Exam 把 MuJoCo 里的同一工作场所连续运行十个工作日�
 **Observed Tension — 如何解决机器人报告成功但物理状态未达成。** 把同一组失败分别交给模型自判、独立传感 verifier、可计算的目标谓词，并固定重试和执行预算。分别测漏报、误报、检测时延和修复后的最终成功。RoboARCade 的误判完成与 PLanAR 的效果检查提供直接可对照的实验。[[Papers/2611-RoboARCade]] · [PLanAR §§3–4](https://arxiv.org/html/2602.01662v4)
 
 **Observed Tension — 什么在换机器人后还能用。** 将技能级接口、ROS 2 接口和连续动作接口置于同一组机械臂和移动机器人任务中，保留目标语义而改变可达性、视角或夹持能力。分别报告工具调用协议迁移、新硬件首次成功、为新本体写适配的时间。最接近的证据来自 RobotWorld 的多本体仿真、OpenRUA 的原生接口和 PEAR 的真机迁移。[[Papers/2610-RobotWorld]] · [[Papers/2610-OpenRUA]] · [[Papers/2611-PEAR]]
+
+**Observed Tension — 经验资产的价值与旧能力保持是否一致。** 把环境地图、当前任务历史、通用可执行技能分开保留及清除，控制初始物理状态和开发/推理预算，分别在同一工作台、新布局与学习后旧任务的未见实例中测量真实终态、耗时及以前成功的能力是否回退。ContinualRUA 与 WorldRUA 显示同场景状态复用的收益；GrimoDex 的硬件相关探索说明跨本体任务仍有额外适配成本。[[Papers/2612-ContinualRUA]] · [[Papers/2612-WorldRUA]] · [[Papers/2612-GrimoDex]]
 
 ## 核心论文索引
 
@@ -188,3 +202,5 @@ Robot Daily Exam 把 MuJoCo 里的同一工作场所连续运行十个工作日�
 - **文献计数** 6 篇既有笔记，9 篇新 digest。近作含预印本，数字按文中可定位版本解读。
 - **留待检验** 匹配预算的异构真机迁移、长时间自主运行、在线失败与复原。可将接口与反馈证据纳入 EmbodiedAI Domain Map。
 - **2026-12-25 增量刷新** 并入 [[Papers/2612-StreamRUA]] 与 [[Papers/2612-Lento]]（均为 `full-text` / `source-checked`），补充流式 DSL 提交前几何核对、单 cell 最小接口闭环 SFT、运动中视觉监测中断及动态扰动计时边界，同步更新 Key Evidence Matrix 与 `papers_analyzed`（24）。
+
+- **2026-12-28 增量刷新** 整合 [[Papers/2612-GrimoDex]]、[[Papers/2612-ContinualRUA]]、[[Papers/2612-WorldRUA]]、[[Papers/2612-GroundedRUA]]：补充本体适配、持续空间记忆、几何预演与局部效果验证，增加待检验的旧技能保持边界；`papers_analyzed` 24→28，正文唯一论文链接 31→35（既有口径差额保留）。

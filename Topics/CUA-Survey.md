@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-25"
+date_updated: "2026-12-28"
 year_range: 1997-2026
-papers_analyzed: 288
+papers_analyzed: 290
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -1053,6 +1053,8 @@ per-step reflection 该怎么实现，本身有了成对的定量证据。[[Pape
 
 CUA safety 已从筛查用户指令，扩展到环境内容、跨应用信息流、动作后果、运行时权限和持久记忆。Human control 也不能简化为每步 confirmation；有效监督需要决定何时 act、ask、wait、abstain，以及人类介入时应看到哪些证据。
 
+实时用户干预需要区分目标状态、过程合规与动作发生时的信息。[[Papers/2612-DuplexOne]] 以 1 Hz 单策略并行接收语音、更新的屏幕与工具反馈，再选择 listen、speak、delegate 或 act；在 live Ubuntu Desktop 834 个 episode（87 个 base tasks、170 Standard / 664 full-duplex，中英变体；360 s/100-action 上限）上，SFT→RL 的 Overall SR 为 47.7%→56.1%，FD SR 为 46.5%→55.7%。最强 cascade 的 Overall 为 55.2%，Standard 为 67.1%（DuplexOne RL 为 57.6%），后者的紧急停止成功率为 78.4%（69/88），但 correction 和 append 不占优。96.7% FD retention 是聚合 FD/Standard SR 的比值，不是跨任务经验保持。程序化验收结合终态与特定时序限制；构造的 49 个暂停违规案例中，终态检查接受 30 个，追加过程检测拒绝 49 个且接受全部 49 个合规对照，不能外推真实自然违规率。模型、训练、提示及像素输入设置与前后台组合不完全匹配；桌面测试停用波形 TTS，成功非 stop 回合的末次指令后 median completion 13.8 s 对 31.4–53.3 s，并非匹配全量回合耗时。[[Papers/2612-DuplexOne#Evidence Ledger|C4–C9、C14]]
+
 #### 6.11.1 风险面分类与控制位置
 
 这一问题并非从 CUA 才出现。[[Papers/9905-MixedInitiative]] 已将 act、ask、wait 建模为不确定性下的效用决策；[[Papers/9706-AutomationMisuse]] 区分 use、misuse、disuse 与 abuse，并指出低 base-rate 告警会造成 cry-wolf effect。CUA 的新增难点是视觉 observation、长程副作用、跨应用隐私和多 agent 状态交接。
@@ -1586,6 +1588,8 @@ Long-horizon 的难度不等于 step 数增加。真正的专业任务把业务�
 
 因此专业能力至少要同时报告 strict completion、partial checkpoint、dependency depth、cross-app/channel switches、run consistency、side effects、cost 与 human time。Step cap 提高只说明给了更多尝试机会；若 verifier、scaffold 或环境同时变化，就不能把增益归因于长程 reasoning。此外，给足预算并不自动转化为持续执行：在 [[Papers/2612-WebsiteBench]] 的 16 小时全栈重建预算下，8 个前沿模型的中位运行时长仅 0.99–10.36 小时、68.1%–100.0% 主动早停（6 个模型中位低于 5 小时）；从 GPT-6.1 Sol（\$35.8 / 136.5M tokens）到 Claude Opus 5.5（\$305.1 / 1,095.6M tokens），8.0× token 与 8.5× 费用仅换来 +5.9 pp 总分（20.2%→26.1%），而在单站案例中加装 `/goal` 与退出钩子才把 Grok 4.6 的运行时间从 1.0 h 拉到 10.9 h、得分从 0% 提到 31.2%（单站单模型案例，跨模型泛化未测）。
 
+专业 CAD 的完整交付需要原生项目可编辑、部件功能完整与外观质量同时满足。CADFlow 汇总 130 项中英 FreeCAD/KiCad 工程委托，主协议使用 native MCP/Python，而 20 项 FreeCAD 子集另外测试 GUI-only 与 CadQuery-only；两者失去的原生可操作能力不同，不能把分差直接解释为 GUI/API 通道本身因果效应。功能、工程、视觉验收细节见 §8.12。[[Papers/2612-CADFlow#Evidence Ledger|C1、C3、C9–C10]]
+
 ### 8.8 Personalization
 
 Personalization benchmark 需要区分四件事：读取个人历史、遵循稳定偏好、跨会话适应，以及在 authority/privacy 边界内使用这些状态。当前 benchmark 多覆盖前两项，对状态撤销、共享设备、多用户冲突和 least disclosure 的覆盖仍薄弱。
@@ -1712,6 +1716,8 @@ Reliability 一行要同时报告汇总量与配对量。[[Papers/2604-Reliabili
 CUA-SEE 在 OSWorld 的自托管桌面上沿同一任务谱系同时改写要求和程序化 verifier。五个模型、100 条谱系和 50 步上限保持一致，R0 用原生 verifier，R1–R4 使用 CanonicalState。即便只看演化轮，宏平均分从 R1 的 60.6 到 R4 的 47.5 仍包含任务难度与覆盖的变化。比较同一模型的两次部署时，需要冻结任务版本与验收条件。[[Papers/2611-CUASEE#Evidence Ledger|CUASEE C2–C6]]
 
 Verifier 的根本差异不在判定模型大小，而在证据访问能力。越接近 hidden functional state，判定越确定但覆盖越窄；越依赖截图和 rubric，适用范围越广但更易受 partial observability、prompt bias 与 hallucination 影响。
+
+CADFlow（[[Papers/2612-CADFlow]]）把 5,173 个 CAD 验收点拆为 340 个确定性检查和 4,833 个独立 Agent 主动检查；后者可在工程副本中改变参数、检查装配状态后取证。三维度中功能单元内部以合取计分，工程与视觉按权重评分，总分对每题先相乘后平均（不是 SR）。12 模型最高 71.93/100；交付物中 38 个设计质量（工程/视觉均分）≥75 而功能<60，另有 13 个功能≥90 而设计质量<60。这是多维 rubric 的分歧，而非截图 judge 对实际状态的误判率。100 份分层提交的专家评价中，judge 与专家的视觉/功能 Pearson r 为 .57/.79。该验证器有私有清单、强模型及最高 6 小时/300-turn 预算；不能把主动验收等同于低成本自检。20 项下游同 rubric 的 continuation 中，给入 GPT-6 Astra 的有效中间项目使 Sol 68.41→69.94、Qwen 26.32→34.80，是改变起始状态与剩余工作量的对照，不是冻结模型利用历史技能复用在同一原始起点获得的收益。[[Papers/2612-CADFlow#Evidence Ledger|C1、C3–C5、C7、C9、C11–C12]]
 
 下表给出 verifier 谱系及其适用协议。
 

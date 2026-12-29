@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-28"
+date_updated: "2026-12-29"
 year_range: 1997-2026
-papers_analyzed: 290
+papers_analyzed: 291
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -858,6 +858,8 @@ UI-TARS 系列说明 native model 可以形成统一的 data flywheel；ScaleCUA
 [[Papers/2609-MintAct]] 将共享参数与联合在线优化的范围分开：UI 域以 screenshot 为观察、不读取 DOM 或 accessibility tree，visual tool use 采用结构化 function calling；web 与 tool-use 能力通过 joint RL 之前的训练阶段进入模型，最终联合更新仅含 mobile 与 desktop（C1–C3）。这与本节既有跨平台 native 路线相接，但不能据此把它归为已验证的 hybrid GUI/API routing policy。复现配方仍有未澄清处：正文按每次更新的 group quota 描述配比，附录 Table B 则列 mini-batch 与目标比例，未交代 mini-batch 的计量单位及两处配置对应的实验；不能把两处直接作同单位比较，或任选一处作为实际设置（C12）。原文一致性已核查，尚未见独立复现。
 
 [[Papers/2611-NorthCUA]] 把 9B / 35B / 397B 三档模型与完整训练 harness 一起释出（训练数据未声明发布），可引用的价值集中在阶段对比而非 headline。Pro 在 OSWorld-Verified 得 88.6（361 任务、排除 8 个 Google Drive 任务、100 步），高出 Qwen-CUA-Max 报告的 87.6 一点，但后者是 360 任务上的 earned credit，两者口径不同；OSWorld-G 的 91.0 取三次完整运行中最好的一次，三次均值 90.2±0.80，只比作者自测的 Claude Opus 5.5（89.9）高 0.3。OSWorld 2.0 全 108 任务上 Pro 为 30.6 binary / 66.8 partial，同表 Claude Opus 5、Fable 5 与 Fable 5.1 都更高（41.7 / 77.9 为最高）。阶段对比给出的信息更硬：mid-training 到约 3,000 条 verified 长程 SFT 轨迹这一步让 Pro 的 OSWorld 2.0 binary 从 9.3 升到 27.3，而随后的联合 RL 在 OSWorld-Verified 上只再加 2.0–2.9、在 WebArena-Verified 上加 2.5–4.3，Mini 的 OSWorld 2.0 binary 在 RL 后停在 18.5 不动；反过来 web 侧 SFT 几乎不涨（Pro 69.1→69.6），WebArena-Verified 的 cross-site 子集只完成 17/48（35.4%，single-site 为 76.3%）。这与 [[Papers/2608-UIVenus2]] 的 OSWorld-Verified 80.5 / OSWorld 2.0 binary 2.8 构成对照：长程完成率的落差可以被少量经过验证的长轨迹大幅收窄，但 NorthCUA 没有改变 SFT 数据量的对照，"数据质量主导、RL 只做微调"仍是推测。零 ablation 在本节出现第四个实例，交互式 benchmark 均为单次运行、无方差，OSWorld-Verified 上 1 点约合 3.6 个任务，RL 的 2–4 点增益是否超出 run-to-run 噪声无从判断；正文也没有针对 OSWorld / WebArena 任务与站点的去污染声明，而其环境构造会从公开 URL 重建网站。原文一致性已核查，尚未见独立复现。
+
+模型级实时语音接入与训练自由的共享上下文架构是两条不同路线。[[Papers/2612-SkydiveNeo]] 冻结27B内部 VLM/ViT，通过可训练音频 adapter、slot-selective CrossLink 和单时序 interleaving 增加连续听觉，再以 MTP 与预编码并行降低响应延迟（C1–C6）。同1 GPU/Skydive-12 下无MTP 44.5 TPS、1714.7ms server EOT，加MTP 80.3 TPS、1059.1ms；2 GPU + overlap + MTP 为208.5 TPS、470.2ms，但12题各设置均6/12。另 Real-20 为13/20；4个真机 macOS 试验的 voice EOT 到动作低于1秒，不代表广泛实机任务通过率。自制 voice OSWorld-Verified 的 Clean-40 47.5% 和全部64题39.06%应区别，Skydive约51.76%是非匹配参考，TTS缺词与字面参数语音化构成偏差。12月29日核对官方 release（C7）：完整 OSS 是另一套 Qwen4-35B-A3B + 音频模块的架构，论文 Internal 私有15B声学 trunk 取消公开。不能把内部评测当公开版本可复现结果，也不把权重冻结当作长期经验自演化保持。对照 [[Papers/2612-MiniSkydive]] 的框架级方案与 §6.11 DuplexOne 的过程合规实验；各自数据、硬件、时钟、成功判据不同，不做横排名次。
 
 ### 6.4 Modular Agent Systems
 
@@ -2364,6 +2366,10 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | MiniSkydive 在单 VLM 共享上下文上切换无 CoT System 1 与低开销执行后反思 System 2：OSWorld-Verified 47.5% Avg / 16.8 步（持平同 backbone turn-based CUA 47.2% 而少 18.4% 步、首动作延迟降 3.4×）；去 System 2 掉 25.8 pp，去 Shared Context 使 Skydive-Arena 掉 185.3 分（453.0→267.7） | source-verified | [[Papers/2612-MiniSkydive#Evidence Ledger\|C1–C9]]，Table 3–6 / App. Table 10（§6.6/§6.9.3/§8.5） | 依赖底座原生 grounding（开源 35B 在 Arena 仅 34.0 分）；VAD+ASR 丢失音高节拍导致音视协同大幅落后闭源 Skydive（158.3 vs 787.3）；Calc 落后先思考基线（29.8% vs 44.7%）；OmniInteract 跳过神经 TTS；库内暂无独立验证 |
 
 ## 调研日志
+
+### 2026-12-29 survey-refresh
+- 新并入 Skydive-Neo：desktop / interactive-proactive / model-architecture §6.3 / self-hosted + live / programmatic task evaluation / direct end-to-end。原文和正式 release 一致性核查；公开模型与论文内部模型不同。唯一 Papers wikilink 290→291，原 taxonomy 和已有 Key Takeaways 不变。
+
 
 ### 2026-12-25 survey-refresh（并入 4 篇，281 → 285）
 

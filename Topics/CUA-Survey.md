@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-30"
+date_updated: "2026-12-31"
 year_range: 1997-2026
-papers_analyzed: 292
+papers_analyzed: 293
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -1201,6 +1201,8 @@ GPL 固定任务指令和动作历史，替换当前截图的一个元素，或�
 
 改动最小的是 first-failure 或 fork-point 定位：不改变 reward 形式，只把成功与失败轨迹的最早分叉转为局部监督，但需要可比较的成对轨迹。[[Papers/2601-EvoCUA]] Milestone/progress reward 进一步把可验证中间状态转成中间信用，信号更密集，却可能奖励与最终目标脱钩的局部进展。Tree rollout 利用兄弟子树的 outcome 差异生成 step-level signal，把 reward-design 成本转移到环境的 fork、reset 与并行能力。最后，interactive verifier 主动读取截图、文件、进程或 GUI 状态，以更高验证成本换取 hidden evidence。[[Papers/2602-VAGEN]]
 
+进度奖励也可以同时回答两个问题：几次尝试中哪次走得更远，一次尝试中哪些操作值得保留。[[Papers/2612-PAGE]] 从成功示范抽取跨轨迹共用的检查点，再按每条实际路径分段，以子任务完成值相对本条轨迹段均值的偏差修正组内优势。在三个自建桌面工作流内更换任务变量，训练 rollout 上限 45 步，从同一 Qwen3-VL-8B-Instruct 的 SFT 检查点出发，平均成功率由 GRPO 的 63.3% 升至 79.3%；但 Browser Search 为 64.7%，未超过按步号对齐的 GiGPO（65.0%）。同一 Doubao-Seed-2.0-Pro 参与示范、过程监督和终局裁判。检索任务的进度清单要求复制到剪贴板，终局规则却未单列这一步：即使文件结果相同，路径是否合规和任务是否完成也需要不同证据。这组结果支持已知流程内的训练收益，不能推出清单能跨应用迁移。[[Papers/2612-PAGE#Evidence Ledger|PAGE C1–C5、C9、C13]]
+
 AgentRewardBench 表明 rule-based evaluator 与通用 LLM judge 会分别产生漏判和误判，因此 reward model 不能默认等同于 ground truth。[[Papers/2504-AgentRewardBench]] [[Papers/2607-OSReward]] 把这一判断从"有噪声"收紧为"有方向"：1019 条 human-gold 轨迹上跨 27 个 judge 的同协议对照显示，over-accept（把未完成判为完成）占全部错误约三分之二且是每个 judge 的首要错误模式，而该偏差主要由"读 agent 自述多于读屏"造成（去掉每步 thought+action 文本 −7.2pp、翻转 22.7% 判定，视觉侧改动 <0.5pp）。对 RL 而言这不是可被平均掉的噪声——reward labeling 逐条消费标签，聚合稳定性帮不上忙（同 judge 同输入在 T=0.7 已翻转 6–9% 判定），而一个系统性偏宽松、且主要读文本的 reward 最先教会 policy 的恰恰是把成功宣言写得更可信。该文没有做下游 policy 训练实验，因此"judge 的 fail recall 与策略训练效果之间的函数关系"在库内仍是空的；其 verifier 侧的完整测量与边界见 §8.12。EvoCUA-1.5 进一步报告 PRM score 上升而 executable outcome 停滞的负结果，说明 process score 必须锚定环境状态变化。[[Papers/2607-EvoCUA15]] VAGEN 支持主动取证路线，但只验证了 evaluator 与 Best-of-N，未进入训练闭环。[[Papers/2602-VAGEN]] 这一缺口已被 [[Papers/2607-InteractiveRewardAgent]] 部分补上：IRA 先由 VLM 从指令与首尾截图 propose 任务完成条件，再经 system（shell/文件/accessibility tree）、application（结构化文档检查）与 GUI 三类工具在 post-execution 环境中逐条核验，以其为 reward 用 DART 方法做 RL 训练在 OSWorld 达 34.0% success（同设置 script reward 34.9%），并在无 script 的自动生成任务上达 33.5%——interactive verifier reward 可近似替代 script reward 的 RL 闭环证据（尚未见独立验证；单 backbone Qwen3.6-35B-A3B、Ubuntu-only，34.0% 是接近而非超越）。其失败分析同时把瓶颈移到上游：主要错误来自 condition proposal 失准（granularity 不当、过度字面化、遗漏 persistence 要求），而非核验环节。与 [[Papers/2607-SeekJudge]] 对照，两条路线从相反方向收敛于"model-based reward 可进 RL 闭环"：SeekJudge 靠证据选择（少而准的截图判定），IRA 靠证据获取（主动环境取证），等证据预算下孰优尚无对照。"可进闭环"与"可替代 rule reward"是两件事，后者被 [[Papers/2608-GSAR]] 的第三个数据点重新打开，见本节末。
 
 主动取证是绕开"读自述"偏差的一条路线，[[Papers/2610-VeriCUA]] 给出了它进入训练闭环后的数字：可训练的 4B Judge 决定何时调用冻结 Probe 去终态环境核查，以它作 Actor RL reward 时 Pass@4 从 43.93 升到 47.14、MultiApp OOD 从 17.57 升到 22.97，同表以 ZeroGUI 作 reward 为 45.36；Actor RL 为单次运行，判定评测集也只保留六次重执行结果一致的轨迹（判定侧测量见 §10.4）。另一个边界来自状态分布：UI-Genie 训练的 BT reward model 在其自身测试集上准确率 0.90–0.92，在 [[Papers/2610-AndroidFlux]] 从真实失败状态构造的 100 对 recovery 偏好上只有 0.49–0.52，接近随机。reward model 的离线准确率并不迁移到失败之后的状态，而这恰是 RL 中最需要信用分配的区段（§10.5）。
@@ -2368,6 +2370,10 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | MiniSkydive 在单 VLM 共享上下文上切换无 CoT System 1 与低开销执行后反思 System 2：OSWorld-Verified 47.5% Avg / 16.8 步（持平同 backbone turn-based CUA 47.2% 而少 18.4% 步、首动作延迟降 3.4×）；去 System 2 掉 25.8 pp，去 Shared Context 使 Skydive-Arena 掉 185.3 分（453.0→267.7） | source-verified | [[Papers/2612-MiniSkydive#Evidence Ledger\|C1–C9]]，Table 3–6 / App. Table 10（§6.6/§6.9.3/§8.5） | 依赖底座原生 grounding（开源 35B 在 Arena 仅 34.0 分）；VAD+ASR 丢失音高节拍导致音视协同大幅落后闭源 Skydive（158.3 vs 787.3）；Calc 落后先思考基线（29.8% vs 44.7%）；OmniInteract 跳过神经 TTS；库内暂无独立验证 |
 
 ## 调研日志
+
+### 2026-12-31 survey-refresh
+- [[Papers/2612-PAGE]]：desktop / cross-app long-horizon / training-RL §7.6 / self-hosted（按自建桌面工作流归类，具体托管方式未说明）/ visual-rubric judge / direct end-to-end。同 SFT 起点，45 步为训练上限；未给跨流程保持结论。
+- 以去掉锚点和别名后的唯一 Papers 链接计，含调研日志 292 → 293，正文含证据矩阵 291 → 292。差额为仅在历史勘误中出现的 MemoryLies。未改变综述主判断。
 
 ### 2026-12-30 survey-refresh
 - 新并入 [[Papers/2612-SpeedCUA]]，desktop / interactive-proactive / modular agent systems §6.4 / self-hosted + live / programmatic / direct end-to-end。原文九项核验，非复现；区分任务得分、墙钟时间与实时子集，保留正文与 Table C2 的矛盾。正文唯一引用 291 → 292。

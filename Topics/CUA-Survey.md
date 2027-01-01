@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2026-12-31"
+date_updated: "2027-01-01"
 year_range: 1997-2026
-papers_analyzed: 293
+papers_analyzed: 296
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -883,6 +883,8 @@ Agent S2 支持"专用模块可以优于一个模型兼任所有角色"的单工
 
 [[Papers/2612-SpeedCUA]] 给出不同于单模型共享上下文的训练型快慢分工：4B executor 支持 GUI / code 动作，27B supervisor 后台 plan/watch 并按需干预；review 与 takeover 仍阻塞。两个角色交替冻结，并使用环境终态分数及步数奖励训练。50 题 OSWorld-Verified 子集的平均任务得分与墙钟时间为 65.6% / 146.2 s，对比 27B-only 的 62.6% / 313.0 s；52 题 OSWorld 2.0 则为 26.5% / 2568.5 s，对比 28.6% / 4301.8 s（论文 Table 2，四 H20/task、同环境限制，计时排除环境初始化和最终 evaluator）。因此分工提供时间—准确率权衡，而非普遍精度提升。公开 Realtime-Bench 20 题只有 35%，Skydive 90%；Table C2 的 7 项成功均被后者覆盖，4B-only 的 game 子类也高于双模型（37.5% vs 25%）。论文未独立控制同一对模型的同步/异步调度，训练期协同不能当作部署期的技能积累或长期保持。未发现该方法正式公开的代码/权重，未复现。
 
+快慢分工也可以发生在同一基座内。[[Papers/2612-SkyCUA]] 的快速路径直接选动作和落点；若提议不确定或执行停滞，冻结的原生策略只替换当步动作，可留一条短计划，下一屏即交回。相对同基座逐步推理，四个交互套件、两个规模的模型时间均缩短，但两组 WebGames 都掉分；单屏定位改用原生直接生成为对照时，六组得分均未超过基线（C2–C3、C5–C10）。前者按整题累计策略调用，包含慢路但不含环境等待；后者只测一次预测。不能把整题加速解释为单屏更准，也不能与 SpeedCUA 的墙钟时间直接排名。
+
 ### 6.5 Multi-Agent Systems
 
 Multi-agent CUA 将单 agent 的长程串行执行拆成任务分解、并行探索与状态交接。现有两类证据并不矛盾：可分解任务可能从并行中获益，而顺序依赖强、共享状态频繁变化的任务会放大协调与验证成本。
@@ -1003,6 +1005,8 @@ Memory 研究已经从"是否保存历史"转向"保存什么证据、何时失�
 外置路线的首个 RL 实例是 [[Papers/2604-ActiveContextCurator]]：7B curator（MT-GRPO，稀疏任务完成 reward）配冻结 executor，WebArena 上 Gemini-3.0-flash 36.4→41.2%、GPT-4o-mini 12.7→21.8%——因执行权重全程冻结，这是"只改 context 内容"的干净因果对照，且 RL 后的 7B 追平 GPT-4o 作 curator（curation 是可训练专门技能的证据）。证据边界：其 token 节省口径仅计 executor 侧输入 context，curator 自身推理开销未入账，不能读作端到端成本下降；论文正文与结果表的 WebArena 域数不一致（四 vs 五），无多 run 方差。
 
 检索式 memory 的收益落在哪一步，决定了它能否支撑长程执行。[[Papers/2609-ExpActivator]] 在 AndroidIntent（82 名用户、775 个 episode、离线 teacher-forced 单步评测）上拆分了四种个性化 memory baseline 的增益：Qwen3-VL-8B 的首步准确率从 28.26% 提到约 62%，但在其后 7,140 个轨迹内动作上增益为 −0.80 至 −0.07 个百分点，置信区间均跨零；16 个 baseline × backbone 组合中轨迹内增益从未超过 2.4 个百分点。也就是说，按任务相关性检索到的历史主要帮助选对 app，而不帮助后续操作。该文改为每步按当前屏选取历史中的单个动作作参考，轨迹内增益 +8.24 [6.51, 10.16]，每步 history token 只有 144.6（baseline 为 417.8–843.7）；同样只给一条历史时，选中一步比整条追加高 5.36 个百分点（23.84 vs 18.47）。[[Papers/2601-AppCards]] 的整 app 知识卡处在另一端：在 DroidRun + AndroidWorld（116 tasks、同 harness）上，GPT-5 从 84.5% 提到 88.8%、Gemini 2.5 Pro 两个版本各约 +6 个百分点，Grok-4-fast 却从 61.2% 降到 60.3%，Hard 子集上 GPT-5 +21.0、Grok-4-fast −21.0 个百分点（各 19 题）。两者合起来说明，memory 的有效单位是与当前状态对齐的步骤级证据，而非整段经验或整 app 说明；静态知识注入的净效应取决于 backbone 能否消化额外 context，这与 SkillMemoryBudget 的预算匹配结论方向一致。证据边界：ExpActivator 的首步采用 app 投票而非视觉匹配，且未在在线闭环中验证；AppCards 无 seed、无方差，也无 curiosity 触发器的消融。
+
+同一份历史也可以只在意图未定时读取。[[Papers/2612-MiniMe]] 用模糊请求和操作日志训练共享适配器，在 AndroidIntent 的 4B 离线逐步评测里，仅首步检索本人记录时，选应用准确率为 72.52%；去掉检索后降到 46.45%，后续动作成功率却只从 36.16% 变为 35.99%。保留同一方法、把检索扩到每一步，每步提示从 724 增至 1,635 tokens，用户宏平均 CSR 从 50.95% 变为 50.55%（C1–C6、C8、C10）。这里检索的是个人任务记录，不是 ExpActivator 按当前屏幕挑出的动作示例。前者帮助选应用，后者尝试指导具体操作，两种证据不能合并成“历史只需在第一步读取”。日志给出下一屏，首步选错后能否恢复仍需在线检验。
 
 保留哪些截图，还可以由动作是否产生预期效果来决定。[[Papers/2609-AnchorGUI]] 让同一个 Qwen3-VL-8B 以三个 prompt 角色工作：policy 输出动作时附一句预期转移，evaluator 比对前后两屏给出二值 verdict，窗口内只有 verdict 为否的步保留原截图，其余步压成一行文本。AndroidWorld（116 题、T=30、3 seeds）上单次成功率 57.3%，同 backbone 的 ReAct 43.7%、Mobile-Agent-v3 55.2%，每步 13.7k token 对 ReAct 的 91.4k；三种保留策略在第三次尝试的成功率为纯文本 62.1、全截图 64.9、非对称 69.2，窗口从 k=2 扩到 k=8 反而从 57.3 降到 49.6。这与 ExpActivator 的步骤级证据结论同向，但选取准则不同：ExpActivator 按当前屏相似度从历史里选动作，AnchorGUI 按预期落空从当前轨迹里选截图，后者天然把保留集合对准失败证据，因而可以直接作为跨尝试反思的输入（§7.14）。边界在 verdict 的参照物：它比的是 policy 自己写的预期，预期本身错了但被执行，verdict 全程为是，记忆里不留任何锚点；论文附录的失败案例正属此类，这类失败在全部失败中的占比未报告。evaluator 经 535 步人工审计 precision 99.2%、recall 94.1%；全篇无置信区间，强 backbone 的结果只有柱状图没有数字。
 
@@ -1497,6 +1501,8 @@ Web benchmark 的演进由 static trajectory 推向 self-hosted functional state
 原版 WebArena 上的 [[Papers/2410-AgentOccam]] 与 WebArena-Verified 上的 [[Papers/2606-SkillNb]] 不能仅凭同名 benchmark family 横向排序；release、checker、backbone、step cap 与 scaffold 都必须同时对齐。[[Papers/2504-OnlineMind2Web]] 提供了 static-to-live 失效的单工作证据，足以否定"静态高分自动代表 live 能力"，但尚不足以给所有 agent 估计统一折损率。
 
 网站本身也可能是混淆变量。[[Papers/2607-AgentReadyWeb]] 用合成双站点探索结构化标记、语义 actionability 与 API/MCP 暴露对 agent 的影响，但该工作仍是单一电商 proof-of-concept；它更适合作为 website-side ablation 的起点，而不是现实 web 总体水平的估计。[[Papers/2609-Affora]] 把这类 ablation 做到了四个独立第三方应用，结果说明界面一侧的改动在不同站点上方向不一（详见 §4.5）：同一套规则在一个应用上把某类任务由 23% 提到 64%，在另外两个应用上近零。website-side 改动因此应被视为与 backbone、scaffold 同级的实验条件。
+
+固定任务和后端，前端实现的影响仍需在同题上看。[[Papers/2612-WebVariants]] 在 9 个受控站点构造 5 种实现，保留能用同一语义操作序列通过后端检查的 228 题。每次最多 60 步，每种实现独立三次全对才算通过。Qwen3.5-35B-A3B 使用元素编号操作、读取无障碍树与截图时，把截图换成带元素标记的版本，五版全过的题占比从 6.14% 升到 8.33%，至少一版通过的题占比却从 41.67% 降到 36.84%（C2–C8、C19–C20）。稳定解出的交集扩大，可解题目的并集反而缩小。判断原有能力是否保持，还要逐题追踪哪些题退出了原来的集合；这里没有测真实站点随时间演变造成的损失。
 
 本综述未检索到同一 backbone、scaffold、step budget 与 verifier 下 static-to-live 的 source-verified paired rerun 数字，这是本节的主要开放缺口。
 
@@ -2370,6 +2376,11 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | MiniSkydive 在单 VLM 共享上下文上切换无 CoT System 1 与低开销执行后反思 System 2：OSWorld-Verified 47.5% Avg / 16.8 步（持平同 backbone turn-based CUA 47.2% 而少 18.4% 步、首动作延迟降 3.4×）；去 System 2 掉 25.8 pp，去 Shared Context 使 Skydive-Arena 掉 185.3 分（453.0→267.7） | source-verified | [[Papers/2612-MiniSkydive#Evidence Ledger\|C1–C9]]，Table 3–6 / App. Table 10（§6.6/§6.9.3/§8.5） | 依赖底座原生 grounding（开源 35B 在 Arena 仅 34.0 分）；VAD+ASR 丢失音高节拍导致音视协同大幅落后闭源 Skydive（158.3 vs 787.3）；Calc 落后先思考基线（29.8% vs 44.7%）；OmniInteract 跳过神经 TTS；库内暂无独立验证 |
 
 ## 调研日志
+
+### 2027-01-01 survey-refresh
+- [[Papers/2612-SkyCUA]]：§6.4，cross-platform / app workflow / model-architecture / self-hosted（基准环境，具体托管未详）/ programmatic（按套件计分，未逐项披露判定器）/ direct end-to-end。唯一 Papers 引用（含日志）295 → 296，正文 294 → 295。
+- [[Papers/2612-WebVariants]]：§8.3，web / app workflow / evaluation-verifier / self-hosted / programmatic / direct end-to-end。唯一 Papers 引用（含日志）294 → 295，正文 293 → 294。
+- [[Papers/2612-MiniMe]]：§6.9.1，mobile / step / model-architecture / offline / programmatic（日志动作匹配）/ component-only。唯一 Papers 引用（含日志）293 → 294，正文 292 → 293。
 
 ### 2026-12-31 survey-refresh
 - [[Papers/2612-PAGE]]：desktop / cross-app long-horizon / training-RL §7.6 / self-hosted（按自建桌面工作流归类，具体托管方式未说明）/ visual-rubric judge / direct end-to-end。同 SFT 起点，45 步为训练上限；未给跨流程保持结论。

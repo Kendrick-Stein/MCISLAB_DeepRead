@@ -2,9 +2,9 @@
 title: Vision-Language-Action Models
 description: 从 2022 RT-1 到 2026 π0.7 / GEN-1 的 VLA 全景——按 action 表示与 data recipe 双轴组织，覆盖 AR token / 连续 flow matching / hierarchical / latent / reasoning-augmented / hybrid / world-model-conditioned / RL-post-trained 八类技术路线，重点分析 scaling law、cross-embodiment 统一、real-world RL、reasoning-action 融合、data engine 工学术分化等前沿议题
 tags: [VLA, manipulation, embodied-reasoning]
-date_updated: "2026-12-22"
+date_updated: "2027-01-01"
 year_range: 2022-2026
-papers_analyzed: 128
+papers_analyzed: 129
 keywords: [vla, vision-language-action, robot policy]
 domain_map: EmbodiedAI
 ---
@@ -422,6 +422,7 @@ LIBERO-RECOVER 直接从执行失败的中间状态重新开始，部分恢复�
 - **Metric 口径不齐**：[[2410-Pi0\|π0]] 50 Hz 是 chunk-level、[[2406-OpenVLA\|OpenVLA]] 6 Hz 是 token-level；TL（trajectory length）只算成功 episode → selection bias（[[2604-BiCoord]]）；partial SR / subgoal-weighted score 不同工作定义不同。
 - **OOD 定义模糊**：[[2604-Pi07]] 自承"训练集太大无法严格定义 unseen"，compositional generalization claim 难证伪。
 - **Oracle 终止信号的隐性依赖**：[[2606-RehearseVLA|RehearseVLA]] 禁用 ground-truth 终止信号（所有方法跑满 horizon）后 OpenVLA-OFT 从 74.85 掉到 63.05——post-success 冗余动作破坏已完成状态，现行 benchmark 数字系统性高估部署性能，无 oracle 评测协议值得推广。
+- **事后报警与在线恢复要分开计分**：[[Papers/2612-VisualSignalDeficit]] 从动作生成时的视觉更新估计失败风险，需要访问内部向量，并用成功轨迹校准。在 AgileX 双臂开盒的同一批测试轨迹上，VSD 的平衡准确率为 90.50%，高于 PCA-KMeans 的 79.24%，失败召回率却较低（88.89% 对 94.44%，Fig. 4，C1、C6）。这只能比较检测器。即便报警更早，剩余动作窗口也不等于机器人实际有机会挽救任务（C8）；检验恢复还需在报警状态分叉，对照干预与继续执行。
 - **World model 成为 policy evaluator**：[[2607-GigaWorld1|GigaWorld-1]] 用 WMBench 的 2,989 条 paired real/WM rollouts 把 surrogate 评测的成功标准从视频观感改为 real-world outcome agreement，综合 evaluator score 超最强 Wan baseline 14.9%；结论是 evaluator 质量取决于 long-horizon action fidelity、可迁移 physical prior 与空间对齐 action control，但 video WM 对 contact-sensitive failure 有 optimistic bias——policy evaluator 最危险的误差类型。
 
 ## Open Problems
@@ -526,6 +527,10 @@ MEM（video encoder + language memory 解耦，15min 任务）、EchoVLA（PHC+h
 这条缺口随后第一次被测了一个中间量。[[Papers/2610-WAVE0|WAVE-0]] 量的是 world model 对动作的敏感度：把正确动作换成错配动作后预测误差的差距，不加 counterfactual ranking 时只有 0.0020（margin 满足率 0%），加上后 0.1648 / 89.5%。action-conditioned 的 latent 预测器可以只靠当前观测把未来预测得不错、同时完全忽略动作条件，只报下游成功率时这种退化看不见。同一篇也给第一条缺口补了一个数量：同一冻结 world model 只当辅助 loss 已拿到总增益的约八成（RoboTwin 2.0 上 80.38→89.51→91.47），而 [[Papers/2609-FOCAL-VLA|FOCAL-VLA]] 的同类拆分给出相反比例（只监督 58.5、接入动作条件 63.4，对照 π0.5 55.2），说明"增益来自训练期还是推理期"随被预测的内容而变。[[Papers/2609-WISE|WISE]] 从 post-training 一侧提了一个醒：在全部状态上均匀做 imagination 只比 base 高约 2.6 分，学习到的调度才把增益拉到约 10 分，可它的调度器标签就是 gripper 状态，缺一个零成本的夹爪规则对照，学到的到底是什么仍没被隔离。三篇都还缺同算力下的无意义正则对照。
 
 ## 调研日志
+
+### 2027-01-01 survey-refresh
+
+- [[Papers/2612-VisualSignalDeficit]]：在评测一节区分失败检测、可干预时间和实际恢复。按既有文献计数增一；单个真机任务不改全局结论。
 
 ### 2026-11-13 survey-refresh 增量并入 14 篇
 

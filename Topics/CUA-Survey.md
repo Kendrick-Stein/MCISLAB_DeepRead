@@ -1,9 +1,9 @@
 ---
 title: "Computer-Use Agents: A Unified Survey of Models, Learning, Environments, Evaluation, and Deployment"
 tags: [survey, gui-agent, computer-use, web-agent, mobile-agent, os-agent, agentic-RL]
-date_updated: "2027-01-01"
+date_updated: "2027-01-02"
 year_range: 1997-2026
-papers_analyzed: 296
+papers_analyzed: 298
 keywords: [gui-agent, gui grounding, computer-use, computer use agent, cua, web agent, browser agent, mobile agent, desktop agent, os agent]
 exclude_tags: [deep-research]
 exclude_keywords: [deep research, information seeking, browsecomp, research agent, search agent]
@@ -1653,6 +1653,8 @@ Safety benchmark 应至少分开报告 attack success、executed violation、ben
 
 ### 8.10 Efficiency and Cost
 
+减少观察轮次时，还要检查省掉的是哪一次观察。BatchBench 在三个桌面系统上构造 139 对同指令任务，隐藏信息出现后，两版至少有一步必须采取不同动作。主评每版运行一次，最多 40 轮、每轮 150 个动作，程序检查保存状态和操作日志。Qwen3.8-27B 在两版各过 4 题，却没有一对同时通过。反过来，首次画面不同也不一定要立即停下。作者复查两款模型在 Linux 上越过这一点的 32 次执行，20 次后续动作仍可共用，另 12 次差异不涉及任务语义。报告分批效率时，可同时记录双版通过率和违规率，区分首次像素变化与首次需要新证据的决策。[[Papers/2612-BatchBench#Evidence Ledger|BatchBench C1–C6、C9、C14]]
+
 NightWatch 只改截图交给策略的时机。在 OSWorld-Verified 的自托管桌面环境，作者固定 MiMo-V2.6-Flash、动作接口、程序化终态评测与 100 步上限，对 100 个任务做配对。非推理时间由 197.4 秒降到 132.7 秒，成功率分别为 66.3% 与 68.0%，pass@3 均为 82.0%。因此等待策略的收益首先体现为完成一次交互所花的时间。[[Papers/2611-NightWatch#Evidence Ledger|NightWatch C1–C2]]
 
 效率评测至少包含三层：agent inference/deployment cost、benchmark evaluation cost、以及训练或长期上下文的计算成本。accuracy-only 排名会奖励 retry、更长 reasoning 和更重 scaffold，却无法回答这些调用是否带来经济上或科学上有意义的改进。
@@ -1690,6 +1692,8 @@ agent-side 也需要同样严格的 setting card。A11y-Compressor 在 OSWorld �
 这套报告集把 latency 当作成本项，却不把它当作**约束**。[[Papers/2607-AAPT]] 给出这一缺口的可测形式：当环境本身设定动作窗口时，成功判据是"正确且及时"，而现有 CUA benchmark 无一提供隔离该判据所需的毫秒级 deadline 控制。它实测 reactive 完整往返的 p50 为 567 ms（部分 block 730 ms），并把这一分位对齐到 19 个有官方文档的真实响应窗口（BIOS fast-boot 按键约 0–200 ms、Android double-tap 300 ms、Windows double-click 500 ms、Android Toast 2–3.5 s、GRUB 5 s、TOTP 30 s），论证亚秒级窗口在部署系统中确实存在；但它没有量化这类失败在现有 agent 失败构成中的占比，其外部 benchmark 上可预枚举的 deadline 任务也只占 9/39。因此本节采纳的是报告项而非优先级判断：效率报告应补上 decision-time latency 的分位（而非只报总 wall-clock），并标明任务是否存在环境侧 deadline。同一工作也提醒 latency 优化常常是把算力搬走而非消除——其 completion token 为 reactive 的 3.2×（342.8 vs 105.8），单 trial 墙钟 3.32 s vs 1.65 s，因此 latency 与 token 成本必须分列而不能互相代表。
 
 ### 8.11 Evaluation Metrics
+
+从多条成功轨迹抽出的共同节点，更适合定位值得复查的步骤。Procedo 离线分析 OSWorld-Verified 在 15 和 50 步预算下的截图轨迹，用任务条件下的视觉判等合并路径。严格要求所有参考路径经过时，只有 5/27 和 70/219 道入选任务能提取到起终点以外的里程碑。两名非作者评审还比较了同题、等长且路线距离相差至少 0.05 的 54 对成功轨迹；平均评分分出高下的 12 对里，只有 5 对更喜欢离参考较近的走法。这是跨智能体的筛选样本，非同基座干预。把参考图直接用作奖励，可能把合法捷径当成偏差。[[Papers/2612-Procedo#Evidence Ledger|Procedo C2–C6、C9、C13]]
 
 GUITAR-Bench 在 20 个可交互 Web 应用中分别记录功能异常的触发位置是否出现在屏幕上（Reach），以及 Agent 是否正确报告异常（Recall）。每个应用上限 300 个截图／像素动作。保持 Opus 5.5 不变时，两个 harness 的 Reach 为 94.7% 和 83.2%，Recall 为 72.6% 和 42.1%。达到触发位置后，两组的识别率仍有明显差距。报告由语言模型匹配，作者另对 60 个分层样本做了人工复核。[[Papers/2611-GUITARBench#Evidence Ledger|GUITARBench C1–C4]]
 
@@ -2376,6 +2380,10 @@ GUI/Computer-Use Agent 研究经历了五次可辨认的抽象升级——结构
 | MiniSkydive 在单 VLM 共享上下文上切换无 CoT System 1 与低开销执行后反思 System 2：OSWorld-Verified 47.5% Avg / 16.8 步（持平同 backbone turn-based CUA 47.2% 而少 18.4% 步、首动作延迟降 3.4×）；去 System 2 掉 25.8 pp，去 Shared Context 使 Skydive-Arena 掉 185.3 分（453.0→267.7） | source-verified | [[Papers/2612-MiniSkydive#Evidence Ledger\|C1–C9]]，Table 3–6 / App. Table 10（§6.6/§6.9.3/§8.5） | 依赖底座原生 grounding（开源 35B 在 Arena 仅 34.0 分）；VAD+ASR 丢失音高节拍导致音视协同大幅落后闭源 Skydive（158.3 vs 787.3）；Calc 落后先思考基线（29.8% vs 44.7%）；OmniInteract 跳过神经 TTS；库内暂无独立验证 |
 
 ## 调研日志
+
+### 2027-01-02 survey-refresh
+- [[Papers/2612-BatchBench]]：§8.10，cross-platform / app workflow / evaluation-verifier / self-hosted（受控桌面，非公开线上任务）/ programmatic / direct end-to-end。唯一 Papers 引用（含日志）297 → 298，正文 296 → 297。
+- [[Papers/2612-Procedo]]：§8.11，desktop / app workflow / evaluation-verifier / offline / visual-rubric judge（截图判等，另有人工偏好对照）/ component-only。唯一 Papers 引用（含日志）296 → 297，正文 295 → 296。
 
 ### 2027-01-01 survey-refresh
 - [[Papers/2612-SkyCUA]]：§6.4，cross-platform / app workflow / model-architecture / self-hosted（基准环境，具体托管未详）/ programmatic（按套件计分，未逐项披露判定器）/ direct end-to-end。唯一 Papers 引用（含日志）295 → 296，正文 294 → 295。

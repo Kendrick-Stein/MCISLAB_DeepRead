@@ -1,9 +1,9 @@
 ---
 title: Embodied AI Survey
 tags: [survey, VLA, manipulation, navigation, embodied-ai, robotics, embodied-reasoning, mobile-manipulation]
-date_updated: "2026-12-27"
+date_updated: "2027-01-02"
 year_range: 2022-2026
-papers_analyzed: 198
+papers_analyzed: 202
 keywords: [embodied ai, robot learning, manipulation, embodied reasoning, spatial reasoning, mobile manipulation, language-conditioned, instruction following, 3d scene, scene graph, slam, spatial memory, 3d reconstruction, real-to-sim, sim-to-real, agentic manipulation, agentic robot, robotic arm, robot arm, gui manipulation, physical gui, robotic computer use]
 domain_map: EmbodiedAI
 ---
@@ -966,6 +966,8 @@ STAGE 允许在一个尚未完成的子目标内交替使用 VLA 与代码，并
 
 RoboClaw 用状态判断区分能直接重试的操作与需要先恢复场景的失败。Harness VLA 把几何前置动作、运输和可观察的局部 VLA 接触操作组合起来。它的 LIBERO-Pro Table 3 在同一内部协议下报告直接运行冻结策略 50.0%，few-shot Codex 72.1%、Claude Code 82.4%。方向并非在每个场景一致。标准 LIBERO 上的整体平均变化较小，某些子集下降。真机实验由人完成初态重置与结果验收。[[Papers/2603-RoboClaw]] · [[Papers/2607-HarnessVLA#Evidence Ledger|C1–C4]]
 
+把监控器和接管动作分开，才能看清一次报警的价值。Reflex-RUA 让本地模型筛查异常，高层再决定是否换用三维路点控制。在 RoboDojo 五维评测中，保留辅助模型但移除慢分支，Turbo 的成功率从 80.1% 降至 29.8%。这个对照同时拿走了另一种控制手段。TaskJev 则把未完成分成等待和失败，交由高层复核或重规划。AgileX Piper 上三项任务各 30 次，按录像终态人工判断，周期查询和 TaskJev 分别成功 12/90、19/90；耗时只比较各自成功的回合。两项工作都没有在同一报警状态下同时观察继续执行和立即接管的后果。[[Papers/2612-ReflexRUA#Evidence Ledger|Reflex-RUA C2、C6、C10]] · [[Papers/2612-TaskJev#Evidence Ledger|TaskJev C1–C4、C15–C16]]
+
 这些结果表明，改动 VLA 之外的执行方式可以改变成功率。要判断收益由什么产生，需要固定 checkpoint、传感器和重试预算，并分别移除几何原语、记忆、验证器或额外观测。用解析动作完成原本交给 VLA 的阶段，也是系统级收益的一部分。[[Papers/2607-HarnessVLA]] · [Auriga 的 planning–execution 诊断](https://arxiv.org/html/2611.01112v1)
 
 #### 3.3 让 VLM 直接执行语义动作
@@ -978,6 +980,8 @@ AMP1 同样让通用模型借助 harness 读图与发动作，并比较基础接
 
 PyRUA-Coder 把多步控制写进一个可执行的代码块。作者在本地 LIBERO 测得 0.91 秒的单轮模型推理延迟。双臂 Franka 的连续真机试验测的是另一种时长：目标图堆叠与杂物寻物各做十次，分别成功七次和八次，成功试次的整任务均值为 99.6 和 108.8 秒。比较实时性时，需要同时说明每轮生成多少动作、整项任务何时完成，以及失败试次是否计入耗时。[[Papers/2612-PyRUACoder#Evidence Ledger|PyRUA-Coder C1、C4–C5]]
 
+PodeRUA 的 2B 模型给出图像点、接触偏移和 Python 程序，深度反投影和运动学由执行接口负责。开启代码模板加速后，四套 LIBERO-PRO 的单轮推理从 1.17 秒降至 0.22 秒，成功率从 58.5% 变为 58.3%。这个对照测的是生成开销；Franka 真机另用遥操作数据训练了 LoRA，不能据此推导仿真到真机的零样本成功率。[[Papers/2612-PodeRUA#Evidence Ledger|PodeRUA C1–C4、C7]]
+
 把推理与机械臂运动重叠时，规划器与运行时之间出现了三种分工。[[Papers/2612-StreamRUA|StreamRUA]] 让默认规划器 DeepSeek-V4.1-Flash-1214 每轮流式输出至多六行受限 DSL（单执行器运行几何动作，LIBERO 系列可调用冻结 π0.5），每条命令携带场景版本并在提交前按动作阈值（抓取 3.5 cm、预抓取 6 cm）本地复核，小漂移就地重定位，换目标或异常则停流、清队并重规划；静态消融关闭 thinking 时，流式与阻塞的首动均时（排除初扫）接近（290.9 vs 295.3 ms），平均回合耗时从 15.65 s 降到 9.42 s（各成功 7/10），开启 low thinking 后两组回合耗时接近（16.45 vs 16.18 s，各成功 8/10），且全部评估仅限仿真。[[Papers/2612-Lento|Lento 1.0]] 以 6,253 条纯仿真闭环轨迹（102,865 个保留恢复过程的规范化 Python cell）对 Qwen3.8-27B 做语言注意力 LoRA 微调，每轮生成单个可按回执分支的 cell，并由共享权重的 Observer 在运动中比对参考图与实时图、连续两次确认异常后中止运动与后续代码；LIBERO-Dynamic（目标 0.03 m/s 漂移）总成功率由 44.2 ± 2.9% 升至 49.2 ± 5.8%（Long 子集均为 33.3%），四套静态 Franka 任务成功率 82.5%（GPT-6 Astra 为 97.5%），8 × H100 上排除预热与上传的稳态单动作均时为 0.89 s，不可与人为干扰实验中含传输的 1.74 s 中位数直接相减。[[Papers/2611-RART|RA-RT]] 把“提交”与“执行”拆开：物理技能启动即返回 `pending`，实参已知且触发条件可由前驱回执与机器人状态核验时写入 `run_if` 提前排队（条件满足后本地启动约 4 ms），未知位姿则等待新图；训练在 2,593 条异步仿真轨迹（55,412 个决策样本）初训后引入 Time-aligned DAgger，在学生决策时刻暂停仿真取教师标注并按学生延迟推进物理，使监督对齐学生可见状态。固定 DeepSeek-V4.1-Flash、保护逻辑与 600 s 上限时，串行切异步使 LIBERO / LIBERO-Pro / LIBERO-Plus 三基准均值从 80.2% 升至 86.8%、全任务中位完成时间从 158.5 s 降至 60.0 s；四套真机九任务上，单张 RTX PRO 5000 的本地 Qwen3.5-9B 串行与异步分别成功 25/60 和 37/60（单轮首 token 393 vs 395 ms），异步教师为 48/60（938 ms），但双臂 RealMan 折盒两种 9B 均为 0/5（教师 3/5），且作者指出技能交界仍有停顿，Time-aligned DAgger 与权重合并在同一行消融中也无法拆分单因素收益。[[Papers/2612-StreamRUA#Evidence Ledger|StreamRUA C1–C10]] · [[Papers/2612-Lento#Evidence Ledger|Lento C1–C9]] · [[Papers/2611-RART#Evidence Ledger|RA-RT C1–C7]]
 
 [[Papers/2612-GroundedRUA]] 在局部坐标中用零物理步推进的 IK 预览、动作后停滞诊断和多臂连续性保护追踪任务效果。BEHAVIOR-1K 机制富集的 S20 单实例单 seed，固定 GPT-6.2-Sol Max 时整组接口 15/20 vs 最简 RGB 无保护 6/20（近似 token 体量 2.14B vs 2.18B）；单去动作前后反馈仅 15→14/20，更广比较 32→29/49（C5–C6 / Table 2）。动作到位和目标物体效果不等同；独立离线轨迹审计中 231/2128 到位单臂抬举未抬起物体、359/591 未到位仍抬升（C8 / Table 3），并非在线 oracle 准确率。系统只在回合内诊断和继续恢复，原文明确没有跨 episode 自演化。
@@ -987,6 +991,8 @@ PyRUA-Coder 把多步控制写进一个可执行的代码块。作者在本地 L
 SEEK 在同一任务多次尝试间保存条件程序与动作后果；PyRUA-Dex 把探索所得写成每个任务专属的冻结程序，测试时无需语言模型。前者检验复用反馈能否改善后一次尝试，后者检验改好的程序能否应对未见布局。RoboEvo² 再把成功轨迹与同状态动作对写回策略，分别评测独立策略和带 harness 的系统，见 [[Topics/SelfEvolvingAgents-Survey#7.4 天花板：scaffold vs weights|策略与 harness 的归因]]。[[Papers/2611-SEEK#Evidence Ledger|SEEK C1–C4]] · [[Papers/2611-PyRUADex#Evidence Ledger|PyRUADex C1–C4]] · [[Papers/2611-RoboEvo2#Evidence Ledger|RoboEvo2 C1–C4]]
 
 一次回合内纠正抓取、跨回合写入经验和重训低层 policy 是三种干预。Embodied-Harness 使用冻结的 Actor 和 Reflector，将轨迹诊断写回 harness。预印本报告 Piper 真机三任务各 10 次，系统成功 29/30、π0.5 12/30。逐轮改进曲线来自仿真，因而真机横向对照和跨轮学习是两份证据。ENPIRE 及后续 ASPIRE 提供另一类研究设置，允许编码 Agent 通过试验改动控制程序或积累可复用技能。任务验证、自动重置覆盖与人为提供的执行基础设施决定这类循环的适用范围。[[Papers/2611-EmbodiedHarness#Evidence Ledger|C1–C3]] · [ENPIRE](https://research.nvidia.com/labs/gear/enpire/) · [ASPIRE](https://research.nvidia.com/labs/gear/aspire/)
+
+修订文字策略和改写感知程序也要分开验收。Obs2Act 把前提和验收规则留在文本中，把几何计算封装成工具，三轮后冻结两类经验。RoboDojo 子集从 5/15 提至 8/15，但叠碗和放瓶反而退步。总成功数无法说明哪类修改保住了原有能力，回合级工具也无法取代连续力控制。[[Papers/2612-Obs2Act#Evidence Ledger|Obs2Act C1、C3、C7]]
 
 证明跨任务改进需要冻结一次改动后的系统，在预先隔离的任务和机器人条件上重新评测。还需与同预算重试、只扩充示范和人工维护的 harness 比较，区分持久改进与对同一批试验的适配。[[Papers/2611-EmbodiedHarness]] · [[Papers/2611-AMP1]]
 
@@ -1266,6 +1272,11 @@ Robot Daily Exam 同时记录模拟用户是否验收、仿真物理状态是否
 ---
 
 ## 调研日志
+
+### 2027-01-02 survey-refresh
+- **merged**：机械臂 3.2（Reflex-RUA、TaskJev 的报警和接管）、3.3（PodeRUA 的接口开销）、3.4（Obs2Act 的修订对象），均为全文来源核查，不是独立复现。按原口径 198 → 202。
+- **跳过**：MiniMe 研究 Android 历史偏好及动作预测，没有机械臂或物理执行证据。
+- **范围**：增补现有小节，未改变技术分类、主要结论或关键证据矩阵。
 
 ### 2026-12-27 survey-refresh
 - **merged**：VisualSignalDeficit（检测与恢复区分）、SKIM（回合内历史选择）、WorldRUA（几何预演与主动观察）、GroundedRUA（局部物理效果诊断）、RePract（离线恢复程序优化）；均 full-text/source-checked。
